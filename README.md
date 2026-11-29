@@ -2,6 +2,13 @@
 
 Монорепозиторий с BFF-частью Matreshka, общими контрактами протокола, gateway и универсальным клиентом.
 
+## Ссылки
+
+- [Сайт](https://matreshka.dev/)
+- [npm](https://www.npmjs.com/org/matreshka)
+- [Telegram-канал](https://t.me/matreshkadev)
+- [Связаться](https://t.me/DmitriyTretyakov)
+
 ## Что здесь находится
 
 - `bff` — server-driven UI runtime: роутинг, страницы, контексты, DSL компонентов, platform API.
