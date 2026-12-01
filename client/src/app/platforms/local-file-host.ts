@@ -1,9 +1,15 @@
+import {
+  HttpClient,
+  HttpErrorResponse,
+  HttpEventType,
+} from '@angular/common/http';
 import type { AnyBffToClientMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message';
 import { LocalFileDestroyMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-destroy-message';
 import { LocalFileUploadAbortMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-upload-abort-message';
 import { LocalFileUploadMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-upload-message';
 import { LocalFileUploadProgressMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/local-file-upload-progress-message';
 import { LocalFileUploadSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/local-file-upload-success-message';
+import { Subscription } from 'rxjs';
 import { PostmanService } from '../services/postman.service';
 import {
   completeTargetedAction,
@@ -21,9 +27,12 @@ type LocalFileEntry = {
  */
 export class ClientLocalFileHost {
   private readonly files = new Map<string, LocalFileEntry>();
-  private readonly uploads = new Map<string, XMLHttpRequest>();
+  private readonly uploads = new Map<string, Subscription>();
 
-  constructor(private readonly postman: PostmanService) {}
+  constructor(
+    private readonly postman: PostmanService,
+    private readonly http: HttpClient,
+  ) {}
 
   handle(message: AnyBffToClientMessage): boolean {
     if (message instanceof LocalFileUploadMessage) {
@@ -73,73 +82,68 @@ export class ClientLocalFileHost {
     }
     data.append(fieldName ?? 'file', entry.data, entry.name);
 
-    const xhr = new XMLHttpRequest();
-    this.uploads.set(message.target, xhr);
-
     let progress = 0;
-    xhr.upload.onprogress = (event) => {
-      if (!event.lengthComputable) {
-        return;
-      }
-      const nextProgress = Math.floor((event.loaded / event.total) * 100);
-      if (nextProgress > progress) {
-        progress = nextProgress;
-        this.postman.outcomingMessage$.next(
-          new LocalFileUploadProgressMessage(message.target, {
-            progress,
-          }),
-        );
-      }
-    };
+    const subscription = this.http
+      .post(url, data, {
+        headers,
+        observe: 'events',
+        reportUploadProgress: true,
+        responseType: 'text',
+      })
+      .subscribe({
+        next: (event) => {
+          if (event.type === HttpEventType.UploadProgress) {
+            if (event.total == null || event.total === 0) {
+              return;
+            }
+            const nextProgress = Math.floor((event.loaded / event.total) * 100);
+            if (nextProgress > progress) {
+              progress = nextProgress;
+              this.postman.outcomingMessage$.next(
+                new LocalFileUploadProgressMessage(message.target, {
+                  progress,
+                }),
+              );
+            }
+            return;
+          }
+          if (event.type !== HttpEventType.Response) {
+            return;
+          }
+          this.uploads.delete(message.target);
+          let response: unknown = event.body;
+          try {
+            response = event.body ? JSON.parse(event.body) : null;
+          } catch {
+            // оставляем текст ответа
+          }
+          this.postman.outcomingMessage$.next(
+            new LocalFileUploadSuccessMessage(message.target, { response }),
+          );
+          completeTargetedAction(this.postman, message.target);
+        },
+        error: (error: unknown) => {
+          this.uploads.delete(message.target);
+          const status = error instanceof HttpErrorResponse ? error.status : 0;
+          failTargetedAction(
+            this.postman,
+            message.target,
+            new Error(
+              status
+                ? `Upload failed (${status})`
+                : 'Upload failed (network error)',
+            ),
+          );
+        },
+      });
 
-    xhr.onload = () => {
-      this.uploads.delete(message.target);
-      if (xhr.status >= 200 && xhr.status < 300) {
-        let response: unknown = xhr.responseText;
-        try {
-          response = xhr.responseText ? JSON.parse(xhr.responseText) : null;
-        } catch {
-          // оставляем текст ответа
-        }
-        this.postman.outcomingMessage$.next(
-          new LocalFileUploadSuccessMessage(message.target, { response }),
-        );
-        completeTargetedAction(this.postman, message.target);
-        return;
-      }
-      failTargetedAction(
-        this.postman,
-        message.target,
-        new Error(`Upload failed (${xhr.status})`),
-      );
-    };
-
-    xhr.onerror = () => {
-      this.uploads.delete(message.target);
-      failTargetedAction(
-        this.postman,
-        message.target,
-        new Error('Upload failed (network error)'),
-      );
-    };
-
-    xhr.onabort = () => {
-      this.uploads.delete(message.target);
-    };
-
-    xhr.open('POST', url);
-    if (headers) {
-      for (const [key, value] of Object.entries(headers)) {
-        xhr.setRequestHeader(key, value);
-      }
-    }
-    xhr.send(data);
+    this.uploads.set(message.target, subscription);
   }
 
   private abortUpload(target: string): void {
-    const xhr = this.uploads.get(target);
-    if (xhr) {
-      xhr.abort();
+    const subscription = this.uploads.get(target);
+    if (subscription) {
+      subscription.unsubscribe();
       this.uploads.delete(target);
     }
   }

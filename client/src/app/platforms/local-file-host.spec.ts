@@ -1,10 +1,13 @@
+import '@angular/compiler';
+
+import { HttpEventType } from '@angular/common/http';
 import { LocalFileDestroyMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-destroy-message';
 import { LocalFileUploadAbortMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-upload-abort-message';
 import { LocalFileUploadMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-upload-message';
 import { ActionCompletedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/action-completed-message';
 import { LocalFileUploadProgressMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/local-file-upload-progress-message';
 import { LocalFileUploadSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/local-file-upload-success-message';
-import { Subject } from 'rxjs';
+import { Observable, Subject, Subscription } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ClientLocalFileHost } from './local-file-host';
 
@@ -24,7 +27,10 @@ describe('ClientLocalFileHost', () => {
       revokeObjectURL: revoke,
     });
 
-    const host = new ClientLocalFileHost({ outcomingMessage$ } as never);
+    const host = new ClientLocalFileHost(
+      { outcomingMessage$ } as never,
+      { post: vi.fn() } as never,
+    );
     host.register('file-1', new Blob(['x']), 'blob:file-1', 'a.txt');
     expect(host.get('file-1')?.name).toBe('a.txt');
 
@@ -36,44 +42,27 @@ describe('ClientLocalFileHost', () => {
     expect(next.mock.calls[0][0]).toBeInstanceOf(ActionCompletedMessage);
   });
 
-  it('upload sends progress and success, abort cancels xhr', () => {
+  it('upload sends progress and success, abort cancels request', () => {
     const outcomingMessage$ = new Subject();
     const next = vi.fn();
     outcomingMessage$.subscribe(next);
 
-    let uploadedProgress: ((event: ProgressEvent) => void) | null = null;
-    let onload: (() => void) | null = null;
-    let onabort: (() => void) | null = null;
-    const abort = vi.fn(() => {
-      onabort?.();
+    const subscriptions: Subscription[] = [];
+    let lastEvents$: Subject<unknown> | undefined;
+    const post = vi.fn(() => {
+      const events$ = new Subject<unknown>();
+      lastEvents$ = events$;
+      return new Observable((subscriber) => {
+        const subscription = events$.subscribe(subscriber);
+        subscriptions.push(subscription);
+        return () => subscription.unsubscribe();
+      });
     });
-    const send = vi.fn();
-    const open = vi.fn();
-    const setRequestHeader = vi.fn();
 
-    class FakeXHR {
-      status = 200;
-      responseText = '{"id":1}';
-      upload = {
-        set onprogress(handler: (event: ProgressEvent) => void) {
-          uploadedProgress = handler;
-        },
-      };
-      set onload(handler: () => void) {
-        onload = handler;
-      }
-      set onerror(_handler: () => void) {}
-      set onabort(handler: () => void) {
-        onabort = handler;
-      }
-      open = open;
-      setRequestHeader = setRequestHeader;
-      send = send;
-      abort = abort;
-    }
-    vi.stubGlobal('XMLHttpRequest', FakeXHR);
-
-    const host = new ClientLocalFileHost({ outcomingMessage$ } as never);
+    const host = new ClientLocalFileHost(
+      { outcomingMessage$ } as never,
+      { post } as never,
+    );
     host.register('file-1', new Blob(['x']), 'blob:file-1', 'a.txt');
 
     host.handle(
@@ -85,12 +74,19 @@ describe('ClientLocalFileHost', () => {
       }),
     );
 
-    expect(open).toHaveBeenCalledWith('POST', '/upload');
-    expect(setRequestHeader).toHaveBeenCalledWith('X-Test', '1');
-    expect(send).toHaveBeenCalled();
+    expect(post).toHaveBeenCalledWith(
+      '/upload',
+      expect.any(FormData),
+      expect.objectContaining({
+        headers: { 'X-Test': '1' },
+        observe: 'events',
+        reportUploadProgress: true,
+        responseType: 'text',
+      }),
+    );
 
-    uploadedProgress?.({
-      lengthComputable: true,
+    lastEvents$!.next({
+      type: HttpEventType.UploadProgress,
       loaded: 50,
       total: 100,
     });
@@ -102,21 +98,26 @@ describe('ClientLocalFileHost', () => {
         .progress,
     ).toBe(50);
 
-    onload?.();
+    lastEvents$!.next({
+      type: HttpEventType.Response,
+      body: '{"id":1}',
+      status: 200,
+    });
     expect(next.mock.calls[1][0]).toBeInstanceOf(LocalFileUploadSuccessMessage);
     expect(
       (next.mock.calls[1][0] as LocalFileUploadSuccessMessage).payload.response,
     ).toEqual({ id: 1 });
     expect(next.mock.calls[2][0]).toBeInstanceOf(ActionCompletedMessage);
 
-    next.mockClear();
     host.handle(
       new LocalFileUploadMessage('platform-action-upload-2', {
         fileId: 'file-1',
         url: '/upload',
       }),
     );
+    const abortSubscription = subscriptions[1];
+    expect(abortSubscription.closed).toBe(false);
     host.handle(new LocalFileUploadAbortMessage('platform-action-upload-2'));
-    expect(abort).toHaveBeenCalled();
+    expect(abortSubscription.closed).toBe(true);
   });
 });

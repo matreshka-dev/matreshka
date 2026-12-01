@@ -1,3 +1,4 @@
+import { HttpClient } from '@angular/common/http';
 import { DOCUMENT, inject, InjectionToken, signal } from '@angular/core';
 import {
   NavigationCancel,
@@ -75,8 +76,9 @@ export abstract class Platform {
     this.popupService,
   );
   private readonly mediaStreamHost = new ClientMediaStreamHost(this.postman);
+  private readonly http = inject(HttpClient);
   /** Реестр LocalFile (picker / recording); команды upload/destroy с BFF. */
-  readonly localFileHost = new ClientLocalFileHost(this.postman);
+  readonly localFileHost = new ClientLocalFileHost(this.postman, this.http);
   private readonly recordingHost = new ClientRecordingHost(
     this.postman,
     this.mediaStreamHost,
