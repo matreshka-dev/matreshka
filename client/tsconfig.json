@@ -19,11 +19,16 @@
     "useDefineForClassFields": false,
     "typeRoots": [
       "./node_modules/@types",
+      "../node_modules/@types",
       "./node_modules/@yandex/ymaps3-types",
+      "../node_modules/@yandex/ymaps3-types",
       "./type-roots"
     ],
     "paths": {
-      "ymaps3": ["./node_modules/@yandex/ymaps3-types"]
+      "ymaps3": [
+        "./node_modules/@yandex/ymaps3-types",
+        "../node_modules/@yandex/ymaps3-types"
+      ]
     }
   },
   "angularCompilerOptions": {

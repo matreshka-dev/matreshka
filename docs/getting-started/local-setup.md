@@ -29,20 +29,17 @@ npm run build
 
 Чтобы поставить **готовый** production-бандл с npm (без `ng serve` из исходников) — см. [Клиент из npm](client-from-npm.md).
 
-Клиент из монорепозитория импортирует собранные `@matreshka/client-bff-protocol` и `@matreshka/shared`. Если пакеты ещё не собраны, из корня репозитория выполните `npm run build`.
+Клиент из монорепозитория — часть npm workspace: `npm install` в корне линкует локальные `@matreshka/client-bff-protocol` и `@matreshka/shared`. Если пакеты ещё не собраны, из корня репозитория выполните `npm run build`.
+
+Из `client/` скопируйте пример конфигурации transport и запустите:
 
 ```bash
 cd client
-npm install
-```
-
-Скопируйте пример конфигурации transport:
-
-```bash
 cp src/assets/config.ws.example.json src/assets/config.json
+ng serve
 ```
 
-Отредактируйте URL BFF. Для локального WebSocket без TLS обычно подходит:
+Отредактируйте URL BFF в `config.json`. Для локального WebSocket без TLS обычно подходит:
 
 ```json
 {
@@ -54,12 +51,6 @@ cp src/assets/config.ws.example.json src/assets/config.json
   },
   "debug": false
 }
-```
-
-Запуск:
-
-```bash
-ng serve
 ```
 
 Откройте приложение в браузере (по умолчанию `http://localhost:4200`).

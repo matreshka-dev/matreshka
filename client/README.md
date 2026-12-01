@@ -4,9 +4,10 @@
 
 ## Разработка
 
-Клиент зависит от собранных `@matreshka/client-bff-protocol` и `@matreshka/shared`. Из корня репозитория: `npm install && npm run build`, затем в `client/`:
+Клиент в npm workspace: зависит от локальных `@matreshka/client-bff-protocol` и `@matreshka/shared`. Из корня репозитория: `npm install && npm run build`, затем:
 
 ```bash
+cd client
 ng serve
 # или с автоматическим открытием браузера
 ng serve --open

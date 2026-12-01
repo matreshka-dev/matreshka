@@ -6,7 +6,7 @@ Semver для каждого пакета монорепозитория Matresh
 
 | Пакет                             | npm           | Роль                                           |
 | --------------------------------- | ------------- | ---------------------------------------------- |
-| `@matreshka/client`               | нет (private) | Исходное Angular-приложение (не в workspace)   |
+| `@matreshka/client`               | нет (private) | Исходное Angular-приложение                    |
 | `@matreshka/client-browser`       | да            | Production-бандл клиента для browser / PWA     |
 | `@matreshka/client-android`       | да            | Production-бандл клиента для Android           |
 | `@matreshka/client-ios`           | да            | Production-бандл клиента для iOS               |

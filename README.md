@@ -44,7 +44,7 @@ npm run build
 
 Собирает `@matreshka/shared`, `@matreshka/gateway` и `@matreshka/bff`.
 
-Клиент — отдельно, после `npm run build`: `cd client && npm install && ng serve`.
+Клиент — в том же workspace: после `npm run build` → `cd client && ng serve`.
 
 ## Angular MCP
 
