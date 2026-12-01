@@ -5,7 +5,6 @@ Matreshka — **server-driven UI** на BFF: вы описываете стра�
 ## Ссылки
 
 - [Сайт](https://matreshka.dev/)
-- [GitHub](https://github.com/matreshka-dev/matreshka)
 - [npm](https://www.npmjs.com/org/matreshka)
 - [Telegram-канал](https://t.me/matreshkadev)
 - [Связаться](https://t.me/DmitriyTretyakov)
