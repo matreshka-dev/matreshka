@@ -10,7 +10,7 @@ Overlay позиционируется через CSS (`position: absolute` / `f
 
 Браузер по умолчанию обходит фокусируемые элементы в **порядке DOM** (если не задан `tabindex`). Если все оверлеи рендерятся после `<ng-content>`, Tab сначала проходит основной контент страницы, хотя сверху уже видны header, badge или панель — и только потом попадает в верхние оверлеи. Для нижних FAB и footer-bar порядок случайно совпадал, для верхних — нет.
 
-Требование: автор BFF задаёт только `anchors` и `component`; **tab order не настраивает** (нет поля «порядок в DOM», нет обязательного `tabindex` в прикладных конфигах).
+Требование: автор BFF задаёт `anchors` и `component`; tab order по умолчанию следует из якорей. Опциональный `priority` явно двигает overlay внутри bucket, без обязательного `tabindex`.
 
 ## Решение
 
@@ -37,11 +37,11 @@ Overlay позиционируется через CSS (`position: absolute` / `f
 
 Один overlay попадает ровно в одну группу. При **конфликте осей** (например `Top + End`) побеждает **вертикаль** — иначе нельзя однозначно выбрать одну группу.
 
-| Условие (флаги якорей, см. `overlayAnchorFlags`) | DOM |
-| --- | --- |
-| `top === true` (в т.ч. `top + bottom`, полная оболочка) | **до** |
-| `bottom === true` и `top === false` (в т.ч. `middle + bottom`) | **после** |
-| только `middle` по вертикали (нет `top` / `bottom`) | **до** |
+| Условие (флаги якорей, см. `overlayAnchorFlags`)                                  | DOM                                           |
+| --------------------------------------------------------------------------------- | --------------------------------------------- |
+| `top === true` (в т.ч. `top + bottom`, полная оболочка)                           | **до**                                        |
+| `bottom === true` и `top === false` (в т.ч. `middle + bottom`)                    | **после**                                     |
+| только `middle` по вертикали (нет `top` / `bottom`)                               | **до**                                        |
 | нет вертикальных якорей (`top`, `bottom`, `middle` все false): только горизонталь | `end` без `start` → **после**; иначе → **до** |
 
 Примеры:
@@ -54,28 +54,33 @@ Overlay позиционируется через CSS (`position: absolute` / `f
 
 ### Сортировка внутри группы
 
-При равном ключе сохраняется **исходный индекс** в массиве `overlays()` (стабильная сортировка).
+1. **`priority`** (default `500`, константа `OVERLAY_DEFAULT_PRIORITY`) — по возрастанию. Меньше → раньше в DOM. Не меняет bucket.
+2. Ранги якорей (ниже).
+3. При равном ключе — **исходный индекс** в массиве `overlays()` (стабильная сортировка).
 
-**До контента:**
+**До контента (после `priority`):**
 
 1. Вертикаль: `top` → `middle` (без `top`) → прочее
 2. Inline: `start` (без `end`) → `start+end` / `center` → `end` (без `start`)
 
-**После контента:**
+**После контента (после `priority`):**
 
 1. Inline: как выше
 2. Tie-breaker: исходный индекс
 
+Пример: полноэкранный scrim с `priority: 100` окажется в DOM раньше UI с дефолтным `500` в том же bucket — даже если якоря scrim «выше» по рангу, чем у центральной кнопки.
+
 ## Что не меняется
 
-- CSS-позиционирование и z-index оверлеев — как раньше.
-- Порядок элементов в массиве `overlays()` на BFF по-прежнему влияет на tie-break при одинаковых якорях; менять массив ради tab order не нужно.
+- CSS-позиционирование и z-index оверлеев — как раньше (`z-index: 500`).
+- Bucket before/after — только от якорей.
+- `priority` действует внутри одного host `app-overlays` (page vs content-overlay — разные host’ы).
 
 ## Где смотреть в коде
 
-| Файл | Роль |
-| --- | --- |
-| [`overlay-dom-order.ts`](../../client/src/app/components/local/overlays/overlay-dom-order.ts) | bucket, сортировка, флаги якорей |
-| [`overlays.component.ts`](../../client/src/app/components/local/overlays/overlays.component.ts) | `overlaysBeforeContent` / `overlaysAfterContent` |
-| [`overlays.component.html`](../../client/src/app/components/local/overlays/overlays.component.html) | два прохода + `ng-content` |
-| [`_overlay-components.scss`](../../client/src/scss/_overlay-components.scss) | визуальные якоря |
+| Файл                                                                                                | Роль                                             |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| [`overlay-dom-order.ts`](../../client/src/app/components/local/overlays/overlay-dom-order.ts)       | bucket, сортировка, флаги якорей                 |
+| [`overlays.component.ts`](../../client/src/app/components/local/overlays/overlays.component.ts)     | `overlaysBeforeContent` / `overlaysAfterContent` |
+| [`overlays.component.html`](../../client/src/app/components/local/overlays/overlays.component.html) | два прохода + `ng-content`                       |
+| [`_overlay-components.scss`](../../client/src/scss/_overlay-components.scss)                        | визуальные якоря                                 |

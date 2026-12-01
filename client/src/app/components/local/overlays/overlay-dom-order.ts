@@ -1,4 +1,7 @@
-import { OverlayAnchor } from '@matreshka/client-bff-protocol/types/container-overlay';
+import {
+  OVERLAY_DEFAULT_PRIORITY,
+  OverlayAnchor,
+} from '@matreshka/client-bff-protocol/types/container-overlay';
 import type { Overlay } from '../../server/server-component-config';
 
 export type OverlayAnchorFlags = {
@@ -44,6 +47,10 @@ export function overlayDomBucket(flags: OverlayAnchorFlags): OverlayDomBucket {
   return 'before';
 }
 
+function overlayPriority(overlay: Overlay): number {
+  return overlay.priority ?? OVERLAY_DEFAULT_PRIORITY;
+}
+
 function horizontalRank(flags: OverlayAnchorFlags): number {
   if (flags.start && !flags.end) {
     return 0;
@@ -70,7 +77,13 @@ export function compareOverlayDomOrder(
   bucket: OverlayDomBucket,
   indexA: number,
   indexB: number,
+  priorityA: number = OVERLAY_DEFAULT_PRIORITY,
+  priorityB: number = OVERLAY_DEFAULT_PRIORITY,
 ): number {
+  const pDiff = priorityA - priorityB;
+  if (pDiff !== 0) {
+    return pDiff;
+  }
   if (bucket === 'before') {
     const vDiff = verticalRankBefore(flagsA) - verticalRankBefore(flagsB);
     if (vDiff !== 0) {
@@ -92,12 +105,21 @@ export function sortOverlaysForDom(
     overlay,
     index,
     flags: overlayAnchorFlags(overlay),
+    priority: overlayPriority(overlay),
   }));
   const filtered = indexed.filter(
     (item) => overlayDomBucket(item.flags) === bucket,
   );
   filtered.sort((a, b) =>
-    compareOverlayDomOrder(a.flags, b.flags, bucket, a.index, b.index),
+    compareOverlayDomOrder(
+      a.flags,
+      b.flags,
+      bucket,
+      a.index,
+      b.index,
+      a.priority,
+      b.priority,
+    ),
   );
   return filtered.map((item) => item.overlay);
 }

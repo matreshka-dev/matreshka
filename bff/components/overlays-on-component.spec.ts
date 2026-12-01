@@ -28,4 +28,29 @@ describe("overlays на любом компоненте", () => {
     const wire = JSON.parse(JSON.stringify(config));
     expect("overlays" in (wire.properties ?? {})).toBe(false);
   });
+
+  it("сериализует priority, если задан, и не пишет ключ по умолчанию", () => {
+    const client = new Client();
+    const withPriority = text({ value: "low" });
+    const withoutPriority = text({ value: "default" });
+    const s = stack({
+      content: [],
+      overlays: [
+        {
+          anchors: [OverlayAnchor.Top, OverlayAnchor.Start, OverlayAnchor.End],
+          component: withPriority,
+          priority: 100,
+        },
+        {
+          anchors: [OverlayAnchor.Middle, OverlayAnchor.Center],
+          component: withoutPriority,
+        },
+      ],
+    });
+    const config = runWithClient(client, () => s.serialize());
+    const overlays = config.properties?.overlays;
+    expect(overlays).toHaveLength(2);
+    expect(overlays?.[0].priority).toBe(100);
+    expect("priority" in (overlays?.[1] ?? {})).toBe(false);
+  });
 });

@@ -17,6 +17,7 @@ export function serializeOverlays(
   return overlays.map((o) => ({
     anchors: o.anchors,
     component: o.component.serialize(),
+    ...(o.priority !== undefined ? { priority: o.priority } : {}),
   }));
 }
 
