@@ -78,6 +78,18 @@ type LeafCondition =
     }
   | {
       type: ConditionType.NotDesktopDevice;
+    }
+  | {
+      type: ConditionType.NetworkOnline;
+    }
+  | {
+      type: ConditionType.NetworkOffline;
+    }
+  | {
+      type: ConditionType.ServerConnected;
+    }
+  | {
+      type: ConditionType.ServerDisconnected;
     };
 
 export type Condition =

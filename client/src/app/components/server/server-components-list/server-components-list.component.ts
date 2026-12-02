@@ -26,8 +26,13 @@ import {
 } from 'rxjs';
 import { ComponentHubService } from '../../../services/component-hub.service';
 import { ContextHubService } from '../../../services/context-hub.service';
+import { NetworkStatusService } from '../../../services/network-status.service';
 import { PostmanService } from '../../../services/postman.service';
 import { contextChangeAffectsRef } from '../../../utils/collect-context-ref-dependencies';
+import {
+  conditionsDependOnNetwork,
+  conditionsDependOnServer,
+} from '../../../utils/evaluate-conditions/evaluate-connection-condition';
 import { ServerComponent } from '../server-component';
 import { ServerComponentConfig } from '../server-component-config';
 import { ServerComponentWrapperComponent } from '../server-component-wrapper/server-component-wrapper.component';
@@ -55,6 +60,7 @@ export class ServerComponentsListComponent implements OnChanges {
   componentHub = inject(ComponentHubService);
   elementRef = inject(ElementRef);
   postman = inject(PostmanService);
+  networkStatus = inject(NetworkStatusService);
   conditions$ = new WeakMap<ServerComponentConfig, Observable<boolean>>();
   /** Учитывает leave-анимацию при переходе conditions true → false. */
   display$ = new WeakMap<ServerComponentConfig, Observable<boolean>>();
@@ -85,8 +91,9 @@ export class ServerComponentsListComponent implements OnChanges {
     const evaluate = (): boolean => this.componentHub.conditionsMet(conditions);
 
     const entryId = this.componentHub.getEntryId(config.id)!;
+    const untilEntryDestroy$ = this.componentHub.entryDestroy$(entryId);
     const contextValues$ = this.contextHub.change$.pipe(
-      takeUntil(this.componentHub.entryDestroy$(entryId)),
+      takeUntil(untilEntryDestroy$),
       filter((payload) =>
         conditions.some((condition) => {
           if (!('payload' in condition) || !condition.payload) {
@@ -102,6 +109,26 @@ export class ServerComponentsListComponent implements OnChanges {
       ),
     );
 
+    const connectionTriggers$: Observable<'connection'>[] = [];
+    if (conditionsDependOnServer(conditions)) {
+      connectionTriggers$.push(
+        this.postman.connected$.pipe(
+          takeUntil(untilEntryDestroy$),
+          distinctUntilChanged(),
+          map(() => 'connection' as const),
+        ),
+      );
+    }
+    if (conditionsDependOnNetwork(conditions)) {
+      connectionTriggers$.push(
+        this.networkStatus.online$.pipe(
+          takeUntil(untilEntryDestroy$),
+          distinctUntilChanged(),
+          map(() => 'connection' as const),
+        ),
+      );
+    }
+
     let lastMet = evaluate();
 
     /**
@@ -111,6 +138,7 @@ export class ServerComponentsListComponent implements OnChanges {
     return merge(
       of('initial' as const),
       contextValues$.pipe(map(() => 'context' as const)),
+      ...connectionTriggers$,
       this.componentHub.unfreezeConfig$.pipe(
         filter((id) => id === config.id),
         map(() => 'unfreeze' as const),

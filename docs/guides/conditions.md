@@ -1,13 +1,15 @@
 # Conditions
 
-Условия управляют тем, что видит и получает пользователь: показать компонент, переопределить его свойства или выполнить действие. Клиент проверяет условия по текущим данным `Context` и типу устройства.
+Условия управляют тем, что видит и получает пользователь: показать компонент, переопределить его свойства или выполнить действие. Клиент проверяет условия по текущим данным `Context`, типу устройства и статусу соединения.
 
 ```ts
-import { when, device } from "@matreshka/bff/core/conditions";
+import { when, device, network, server } from "@matreshka/bff/core/conditions";
 ```
 
 - `when` — условия по данным в контексте (значения и массивы);
-- `device` — условия по типу устройства.
+- `device` — условия по типу устройства;
+- `network` — глобальная сеть по `Navigator.onLine`;
+- `server` — открыт ли транспорт к BFF (WebSocket / EventSource).
 
 ## Быстрый старт
 
@@ -26,11 +28,11 @@ stack(
 
 ## Где применяются
 
-| Место | Что решают |
-| --- | --- |
-| `conditions` у компонента | Показывать компонент или нет |
-| `rules[].conditions` | Применять ли переопределения свойств (`overrides`) |
-| `conditions` у действия | Выполнять ли действие на **клиенте** после события (local action или отправка interaction) |
+| Место                       | Что решают                                                                                                                                     |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `conditions` у компонента   | Показывать компонент или нет                                                                                                                   |
+| `rules[].conditions`        | Применять ли переопределения свойств (`overrides`)                                                                                             |
+| `conditions` у действия     | Выполнять ли действие на **клиенте** после события (local action или отправка interaction)                                                     |
 | `conditions` у WebMCP-тулза | Регистрировать тулз в `document.modelContext`. Клиент снимает регистрацию, когда условия перестают выполняться. BFF при вызове их не проверяет |
 
 Проверка conditions для действий выполняется только на клиенте; BFF не повторяет их, а запускает те `ServerAction`, чьи индексы в `interactions[event][]` клиент передал в `handlers`. См. [События и действия](events-and-actions.md) и скилл `server-action-validate-in-handler`.
@@ -56,13 +58,13 @@ when.equals(this.context.ref("selectedId"), filters.ref("currentId"));
 
 ## Условия по значению (`when`)
 
-| Условие | Проверяет |
-| --- | --- |
-| `when.equals(ref, value)` | значение равно `value` |
-| `when.notEquals(ref, value)` | значение не равно `value` |
-| `when.oneOf(ref, [a, b, ...])` | значение входит в список |
-| `when.defined(ref)` | значение задано |
-| `when.notDefined(ref)` | значение не задано |
+| Условие                        | Проверяет                 |
+| ------------------------------ | ------------------------- |
+| `when.equals(ref, value)`      | значение равно `value`    |
+| `when.notEquals(ref, value)`   | значение не равно `value` |
+| `when.oneOf(ref, [a, b, ...])` | значение входит в список  |
+| `when.defined(ref)`            | значение задано           |
+| `when.notDefined(ref)`         | значение не задано        |
 
 ```ts
 when.oneOf(this.context.ref("status"), ["active", "pending"]);
@@ -71,17 +73,17 @@ when.defined(this.context.ref("name"));
 
 ## Условия по массиву (`when`)
 
-| Условие | Проверяет |
-| --- | --- |
-| `when.isEmpty(ref)` | массив пустой |
-| `when.notEmpty(ref)` | в массиве есть элементы |
-| `when.lengthEquals(ref, n)` | длина равна `n` |
-| `when.lengthLessThan(ref, n)` | длина меньше `n` |
-| `when.lengthAtMost(ref, n)` | длина не больше `n` |
-| `when.lengthGreaterThan(ref, n)` | длина больше `n` |
-| `when.lengthAtLeast(ref, n)` | длина не меньше `n` |
+| Условие                               | Проверяет                                                        |
+| ------------------------------------- | ---------------------------------------------------------------- |
+| `when.isEmpty(ref)`                   | массив пустой                                                    |
+| `when.notEmpty(ref)`                  | в массиве есть элементы                                          |
+| `when.lengthEquals(ref, n)`           | длина равна `n`                                                  |
+| `when.lengthLessThan(ref, n)`         | длина меньше `n`                                                 |
+| `when.lengthAtMost(ref, n)`           | длина не больше `n`                                              |
+| `when.lengthGreaterThan(ref, n)`      | длина больше `n`                                                 |
+| `when.lengthAtLeast(ref, n)`          | длина не меньше `n`                                              |
 | `when.includes(ref, itemPath, value)` | в массиве есть элемент, у которого поле `itemPath` равно `value` |
-| `when.excludes(ref, itemPath, value)` | в массиве нет такого элемента |
+| `when.excludes(ref, itemPath, value)` | в массиве нет такого элемента                                    |
 
 Про `includes` / `excludes`:
 
@@ -100,19 +102,40 @@ when.includes(user.ref("cart"), "offerId", offer.ref("id"));
 
 Аргументов нет — зависят только от устройства клиента.
 
-| Условие | Когда истинно |
-| --- | --- |
-| `device.mobile()` | телефон |
-| `device.tablet()` | планшет |
-| `device.desktop()` | десктоп |
-| `device.notMobile()` | не телефон |
-| `device.notTablet()` | не планшет |
-| `device.notDesktop()` | не десктоп |
+| Условие               | Когда истинно |
+| --------------------- | ------------- |
+| `device.mobile()`     | телефон       |
+| `device.tablet()`     | планшет       |
+| `device.desktop()`    | десктоп       |
+| `device.notMobile()`  | не телефон    |
+| `device.notTablet()`  | не планшет    |
+| `device.notDesktop()` | не десктоп    |
 
 ```ts
+stack({ conditions: [device.notMobile()] }, [text("Только не на телефоне")]);
+```
+
+## Условия по сети и серверу (`network`, `server`)
+
+Два независимых сигнала. `network.online()` **не** означает, что BFF доступен.
+
+| Условие                 | Когда истинно                                       |
+| ----------------------- | --------------------------------------------------- |
+| `network.online()`      | браузер считает, что сеть есть (`navigator.onLine`) |
+| `network.offline()`     | `navigator.onLine === false`                        |
+| `server.connected()`    | транспорт к BFF открыт (WS / EventSource `OPEN`)    |
+| `server.disconnected()` | транспорт к BFF не открыт                           |
+
+```ts
+stack({ conditions: [network.offline()] }, [text("Нет сети")]);
+
+stack({ conditions: [server.disconnected()] }, [text("Нет связи с сервером")]);
+
 stack(
-  { conditions: [device.notMobile()] },
-  [text("Только не на телефоне")],
+  {
+    conditions: [when.any([network.offline(), server.disconnected()])],
+  },
+  [text("Что-то не так с подключением")],
 );
 ```
 
@@ -122,9 +145,9 @@ stack(
 
 Для OR и вложенных комбинаций есть составные условия:
 
-| Хелпер | Смысл |
-| --- | --- |
-| `when.any([...])` | хотя бы одно из условий (OR) |
+| Хелпер            | Смысл                                                 |
+| ----------------- | ----------------------------------------------------- |
+| `when.any([...])` | хотя бы одно из условий (OR)                          |
 | `when.all([...])` | все условия (AND) — явная группа, удобна внутри `any` |
 
 ### OR между разными предикатами

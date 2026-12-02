@@ -19,9 +19,13 @@ import { contextValueNotEqual } from "./context-value-not-equal";
 import { contextValueUndefined } from "./context-value-undefined";
 import { desktopDevice } from "./desktop-device";
 import { mobileDevice } from "./mobile-device";
+import { networkOffline } from "./network-offline";
+import { networkOnline } from "./network-online";
 import { notDesktopDevice } from "./not-desktop-device";
 import { notMobileDevice } from "./not-mobile-device";
 import { notTabletDevice } from "./not-tablet-device";
+import { serverConnected } from "./server-connected";
+import { serverDisconnected } from "./server-disconnected";
 import { tabletDevice } from "./tablet-device";
 
 /**
@@ -81,4 +85,26 @@ export const device = {
   notTablet: notTabletDevice,
   /** Устройство не десктоп. */
   notDesktop: notDesktopDevice,
+} as const;
+
+/**
+ * Условия по глобальной сети клиента (`Navigator.onLine`).
+ * Не гарантируют доступность BFF — для канала к серверу см. {@link server}.
+ */
+export const network = {
+  /** Браузер считает, что сеть есть. */
+  online: networkOnline,
+  /** Браузер считает, что сети нет. */
+  offline: networkOffline,
+} as const;
+
+/**
+ * Условия по транспорту к BFF (WebSocket / EventSource открыт).
+ * Независимо от {@link network}: сервер может быть недоступен при online.
+ */
+export const server = {
+  /** Транспорт к BFF открыт. */
+  connected: serverConnected,
+  /** Транспорт к BFF не открыт. */
+  disconnected: serverDisconnected,
 } as const;

@@ -24,6 +24,8 @@ export class ComponentConfigRules {
     private readonly calculateConfigContextDependencies: (
       config: ServerComponentConfig,
     ) => ConfigEntry['contextDependencies'],
+    private readonly getServerConnected: () => boolean = () => false,
+    private readonly getNetworkOnline: () => boolean = () => true,
   ) {}
 
   /** Читает значение из контекста для условия; если контекст ещё не загружен — специальная «пустая» метка. */
@@ -54,6 +56,8 @@ export class ComponentConfigRules {
     return evaluateConditions(conditions, {
       getContextValue: (ref) => this.conditionValue(ref),
       getDeviceType: () => this.deviceType(),
+      getServerConnected: this.getServerConnected,
+      getNetworkOnline: this.getNetworkOnline,
       unloadedValue: UNLOADED_CONTEXT_VALUE,
     });
   }

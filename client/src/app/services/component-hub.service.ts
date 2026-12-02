@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { inject, Injectable } from '@angular/core';
 import type { Condition } from '@matreshka/client-bff-protocol/types/condition';
-import { Observable } from 'rxjs';
+import { distinctUntilChanged, merge, Observable, skip } from 'rxjs';
 import { ServerComponent } from '../components/server/server-component';
 import { ServerComponentConfig } from '../components/server/server-component-config';
 import { SERVER_COMPONENTS } from '../components/server/server-components-injection-token';
@@ -19,6 +19,8 @@ import { ComponentContextReaction } from './component-hub/component-context-reac
 import { ComponentEntryLifecycle } from './component-hub/component-entry-lifecycle';
 import { ComponentReadyLoader } from './component-hub/component-ready.loader';
 import { ContextHubService } from './context-hub.service';
+import { NetworkStatusService } from './network-status.service';
+import { PostmanService } from './postman.service';
 
 /**
  * Центральный сервис для server-driven UI на клиенте.
@@ -36,6 +38,8 @@ export class ComponentHubService {
   private readonly document = inject(DOCUMENT);
   private readonly serverComponents = inject(SERVER_COMPONENTS);
   private readonly contextHub = inject(ContextHubService);
+  private readonly postman = inject(PostmanService);
+  private readonly networkStatus = inject(NetworkStatusService);
   private readonly contextDependencyHolds = inject(
     ComponentContextDependencyHolds,
   );
@@ -62,6 +66,8 @@ export class ComponentHubService {
           this.contextHub,
           this.serverComponents,
         ),
+      () => this.postman.connected(),
+      () => this.networkStatus.online(),
     );
 
     this.readyLoader = new ComponentReadyLoader(
@@ -101,11 +107,41 @@ export class ComponentHubService {
     );
 
     this.contextReaction.start(this.contextHub.change$);
+
+    merge(
+      this.postman.connected$.pipe(distinctUntilChanged()),
+      this.networkStatus.online$.pipe(distinctUntilChanged()),
+    )
+      .pipe(skip(1))
+      .subscribe(() => this.refreshResolvedConfigsForConnectionChange());
   }
 
-  /** Проверка conditions (видимость, actions, rules) с учётом контекста и типа устройства. */
+  /** Проверка conditions (видимость, actions, rules) с учётом контекста, устройства и соединения. */
   conditionsMet(conditions: Condition[]): boolean {
     return this.rules.conditionsMet(conditions);
+  }
+
+  /**
+   * Пересчёт rules при смене server/network статуса
+   * (условия без context refs иначе не триггерятся).
+   */
+  private refreshResolvedConfigsForConnectionChange(): void {
+    this.store.forEachEntry((entry) => {
+      if (this.entryLifecycle.isEntryDestroyed(entry.entryId)) {
+        return;
+      }
+      if (this.freeze.isConfigFrozen(entry.config.id)) {
+        return;
+      }
+      if (!this.updateEntryResolvedConfig(entry)) {
+        return;
+      }
+      this.readyLoader
+        .rerender$(entry, (config) => this.store.ready$(config))
+        .subscribe(() => {
+          entry.configSubject.next(structuredClone(entry.config));
+        });
+    });
   }
 
   /**

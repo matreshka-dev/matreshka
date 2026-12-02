@@ -13,5 +13,9 @@ export enum ConditionType {
   NotTabletDevice = "not-tablet-device",
   NotMobileDevice = "not-mobile-device",
   NotDesktopDevice = "not-desktop-device",
+  NetworkOnline = "network-online",
+  NetworkOffline = "network-offline",
+  ServerConnected = "server-connected",
+  ServerDisconnected = "server-disconnected",
   Group = "condition-group",
 }

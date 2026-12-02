@@ -6,6 +6,8 @@ import {
   PLATFORM_ID,
 } from '@angular/core';
 import type { EntryServerComponentConfig } from '@matreshka/client-bff-protocol/types/entry-server-component-config';
+import { distinctUntilChanged, merge } from 'rxjs';
+import { NetworkStatusService } from '../../services/network-status.service';
 import { ServerComponent } from './server-component';
 import { registerWebMcpTools } from './webmcp/register-entry-tools';
 
@@ -17,6 +19,7 @@ export abstract class EntryServerComponent<
   T extends EntryServerComponentConfig,
 > extends ServerComponent<T> {
   protected readonly platformId = inject(PLATFORM_ID);
+  private readonly networkStatus = inject(NetworkStatusService);
   private unregisterWebMcpTools: () => void = () => undefined;
 
   override ngOnInit() {
@@ -32,6 +35,10 @@ export abstract class EntryServerComponent<
         conditionsMet: (conditions) =>
           this.componentHub.conditionsMet(conditions),
         contextChange$: this.contextHub.change$,
+        connectionChange$: merge(
+          this.postman.connected$.pipe(distinctUntilChanged()),
+          this.networkStatus.online$.pipe(distinctUntilChanged()),
+        ),
         replacePlaceholders: (key) => this.contextHub.replacePlaceholders(key),
       },
     );

@@ -6,6 +6,7 @@ import { fetchFromObject } from '@matreshka/shared/utils/fetch-from-object';
 import { resolveSerializedOperand } from '@matreshka/shared/utils/serialized-operand';
 import { arrayLengthMatches } from './array-length-matches';
 import type { EvaluateConditionsOptions } from './evaluate-conditions-options';
+import { evaluateConnectionCondition } from './evaluate-connection-condition';
 import { evaluateDeviceCondition } from './evaluate-device-condition';
 
 function resolveOperand(
@@ -121,6 +122,15 @@ export function evaluateSingleCondition(
     case ConditionType.DesktopDevice:
     case ConditionType.NotDesktopDevice:
       return evaluateDeviceCondition(condition, options.getDeviceType);
+    case ConditionType.ServerConnected:
+    case ConditionType.ServerDisconnected:
+    case ConditionType.NetworkOnline:
+    case ConditionType.NetworkOffline:
+      return evaluateConnectionCondition(
+        condition,
+        options.getServerConnected,
+        options.getNetworkOnline,
+      );
   }
 
   return false;

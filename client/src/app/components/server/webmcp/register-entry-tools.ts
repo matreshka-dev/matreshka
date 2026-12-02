@@ -6,9 +6,20 @@ import { WebMcpToolCallMessage } from '@matreshka/client-bff-protocol/messages/c
 import type { Condition } from '@matreshka/client-bff-protocol/types/condition';
 import type { WebMcpToolConfig } from '@matreshka/client-bff-protocol/types/web-mcp-tool-config';
 import { collectConditionPayloadRefs } from '@matreshka/shared/utils/serialized-operand';
-import { filter, firstValueFrom, Observable, Subscription, take } from 'rxjs';
+import {
+  filter,
+  firstValueFrom,
+  Observable,
+  skip,
+  Subscription,
+  take,
+} from 'rxjs';
 import type { ContextChangeEvent } from '../../../types/context-change-event';
 import { contextChangeAffectsRef } from '../../../utils/collect-context-ref-dependencies';
+import {
+  conditionsDependOnNetwork,
+  conditionsDependOnServer,
+} from '../../../utils/evaluate-conditions/evaluate-connection-condition';
 
 const emptyInputSchema = {
   type: 'object',
@@ -31,6 +42,8 @@ type ToolTransport = {
 export type WebMcpToolAvailability = {
   conditionsMet: (conditions: Condition[]) => boolean;
   contextChange$: Observable<ContextChangeEvent>;
+  /** Смена server/network статуса для conditions без context refs. */
+  connectionChange$?: Observable<unknown>;
   replacePlaceholders?: (key: string) => string;
 };
 
@@ -77,25 +90,39 @@ export function registerWebMcpTools(
   sync();
 
   const refs = list.flatMap((tool) => toolConditionRefs(tool.conditions));
-  let changeSubscription: Subscription | undefined;
+  const dependsOnConnection = list.some(
+    (tool) =>
+      conditionsDependOnServer(tool.conditions ?? []) ||
+      conditionsDependOnNetwork(tool.conditions ?? []),
+  );
+  const subscriptions: Subscription[] = [];
   if (availability && refs.length > 0) {
-    changeSubscription = availability.contextChange$
-      .pipe(
-        filter((payload) =>
-          refs.some((ref) =>
-            contextChangeAffectsRef(
-              payload,
-              ref,
-              availability.replacePlaceholders,
+    subscriptions.push(
+      availability.contextChange$
+        .pipe(
+          filter((payload) =>
+            refs.some((ref) =>
+              contextChangeAffectsRef(
+                payload,
+                ref,
+                availability.replacePlaceholders,
+              ),
             ),
           ),
-        ),
-      )
-      .subscribe(() => sync());
+        )
+        .subscribe(() => sync()),
+    );
+  }
+  if (availability?.connectionChange$ && dependsOnConnection) {
+    subscriptions.push(
+      availability.connectionChange$.pipe(skip(1)).subscribe(() => sync()),
+    );
   }
 
   return () => {
-    changeSubscription?.unsubscribe();
+    for (const subscription of subscriptions) {
+      subscription.unsubscribe();
+    }
     for (const registration of controllers.values()) {
       releaseToolName(registration);
     }

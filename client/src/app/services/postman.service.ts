@@ -36,6 +36,11 @@ export class PostmanService {
     this.incomingMessageSubject.asObservable();
   outcomingMessage$ = new Subject<ClientToBffMessage>();
   ping$ = new BehaviorSubject<number | undefined>(undefined);
+  /**
+   * Открыт ли транспорт к BFF (`Source.connected()`).
+   * false до attach / во время CONNECTING / после disconnect или detach.
+   */
+  connected$ = new BehaviorSubject<boolean>(false);
 
   constructor() {
     this.ping$.subscribe((ping) => {
@@ -43,10 +48,15 @@ export class PostmanService {
     });
   }
 
+  connected(): boolean {
+    return this.connected$.value;
+  }
+
   detachSource() {
     this.detach$.next();
     this.reliableDelivery?.destroy();
     this.ping$.next(undefined);
+    this.connected$.next(false);
     const source = this.source;
     delete this.reliableDelivery;
     delete this.source;
@@ -95,6 +105,15 @@ export class PostmanService {
         this.source!.outcomingMessage$.next(message);
       });
 
+    this.source.connect$
+      .pipe(takeUntil(this.detach$))
+      .subscribe(() => this.connected$.next(this.source!.connected()));
+
+    this.source.disconnect$
+      .pipe(takeUntil(this.detach$))
+      .subscribe(() => this.connected$.next(false));
+
+    this.connected$.next(this.source.connected());
     this.source.connect();
   }
 }

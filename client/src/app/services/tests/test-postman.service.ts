@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BffToClientMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message';
 import { ClientToBffMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { SourceConfig } from '../../types/source-config';
 
 /**
@@ -13,12 +13,17 @@ import { SourceConfig } from '../../types/source-config';
 export class TestPostmanService {
   incomingMessage$ = new Subject<BffToClientMessage>();
   outcomingMessage$ = new Subject<ClientToBffMessage>();
+  connected$ = new BehaviorSubject<boolean>(false);
+
+  connected(): boolean {
+    return this.connected$.value;
+  }
 
   attachSource(_source: SourceConfig) {
     // В тестовом сервисе соединение с реальным сервером не требуется.
   }
 
   detachSource() {
-    // Нет активного соединения, которое нужно разрывать в тестах.
+    this.connected$.next(false);
   }
 }

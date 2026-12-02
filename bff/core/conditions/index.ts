@@ -10,9 +10,13 @@ export * from "./context-value-not-equal";
 export * from "./context-value-undefined";
 export * from "./desktop-device";
 export * from "./mobile-device";
+export * from "./network-offline";
+export * from "./network-online";
 export * from "./not-desktop-device";
 export * from "./not-mobile-device";
 export * from "./not-tablet-device";
+export * from "./server-connected";
+export * from "./server-disconnected";
 export * from "./tablet-device";
 
 export * from "./groups";
