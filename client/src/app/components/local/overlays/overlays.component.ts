@@ -13,7 +13,11 @@ import {
   type Overlay,
 } from '../../server/server-component-config';
 import { calculateSizeStyles } from '../../server/utils/calculate-styles';
-import { overlayAnchorFlags, sortOverlaysForDom } from './overlay-dom-order';
+import {
+  overlayAnchorFlags,
+  overlayPriority,
+  sortOverlaysForDom,
+} from './overlay-dom-order';
 
 @Component({
   selector: 'app-overlays',
@@ -46,4 +50,5 @@ export class OverlaysComponent {
   listComponent = inject(SERVER_COMPONENTS_LIST_COMPONENT);
 
   overlayAnchorFlags = overlayAnchorFlags;
+  overlayPriority = overlayPriority;
 }

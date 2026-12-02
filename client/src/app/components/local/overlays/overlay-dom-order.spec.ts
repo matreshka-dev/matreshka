@@ -1,7 +1,10 @@
-import { OverlayAnchor } from '@matreshka/client-bff-protocol/types/container-overlay';
+import {
+  OVERLAY_DEFAULT_PRIORITY,
+  OverlayAnchor,
+} from '@matreshka/client-bff-protocol/types/container-overlay';
 import { describe, expect, it } from 'vitest';
 import type { Overlay } from '../../server/server-component-config';
-import { sortOverlaysForDom } from './overlay-dom-order';
+import { overlayPriority, sortOverlaysForDom } from './overlay-dom-order';
 
 function overlay(
   id: string,
@@ -14,6 +17,22 @@ function overlay(
     ...(priority !== undefined ? { priority } : {}),
   };
 }
+
+describe('overlayPriority', () => {
+  it('без priority возвращает OVERLAY_DEFAULT_PRIORITY', () => {
+    expect(
+      overlayPriority(overlay('a', [OverlayAnchor.Top, OverlayAnchor.Start])),
+    ).toBe(OVERLAY_DEFAULT_PRIORITY);
+  });
+
+  it('возвращает заданный priority', () => {
+    expect(
+      overlayPriority(
+        overlay('a', [OverlayAnchor.Top, OverlayAnchor.Start], 1000),
+      ),
+    ).toBe(1000);
+  });
+});
 
 describe('sortOverlaysForDom', () => {
   it('без priority сохраняет порядок по якорям: top до middle', () => {

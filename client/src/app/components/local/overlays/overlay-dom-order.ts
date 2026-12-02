@@ -47,7 +47,8 @@ export function overlayDomBucket(flags: OverlayAnchorFlags): OverlayDomBucket {
   return 'before';
 }
 
-function overlayPriority(overlay: Overlay): number {
+/** `priority` оверлея или {@link OVERLAY_DEFAULT_PRIORITY} — также CSS `z-index`. */
+export function overlayPriority(overlay: Overlay): number {
   return overlay.priority ?? OVERLAY_DEFAULT_PRIORITY;
 }
 

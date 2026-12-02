@@ -96,21 +96,17 @@ button {
     }
   }
 }
-// Overlays: клики проходят сквозь неинтерактивные обёртки (row/column/surface)
-// на страницу под ними. pointer-events не наследуется — без правила на *
-// потомки с дефолтным auto всё равно перехватывают hit.
+// Overlays: клики проходят сквозь .pointer-transparent на страницу под ними.
+// pointer-events наследуется, поэтому opaque/interactive потомки явно
+// возвращают auto — без широкого *:not(...), иначе служебные host'ы
+// (app-server-components-list и т.п.) перехватывают hit у декоративных surface.
 .component-overlay .pointer-transparent {
   pointer-events: none;
-  *:not(.pointer-transparent) {
-    pointer-events: auto; // Чтобы можно было указать у потомков
-  }
 }
-//   // button / link / image с click — единственные hit-target'ы внутри оверлея
-//   .interactive,
-//   .interactive * {
-//     pointer-events: auto;
-//   }
-// }
+.component-overlay .pointer-opaque,
+.component-overlay .interactive {
+  pointer-events: auto;
+}
 .interactive {
   cursor: pointer;
   &,

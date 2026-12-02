@@ -23,6 +23,7 @@ import { ServerComponentsListComponent } from '../server-components-list/server-
     class: 'grid',
     '[class.surface]': 'config.properties.surface',
     '[class.pointer-transparent]': 'isPointerTransparent',
+    '[class.pointer-opaque]': 'isPointerOpaque',
     '[style.grid-template-columns]': 'templateColumnsRule()',
     '[style.row-gap]': 'rowGapRule()',
     '[style.column-gap]': 'columnGapRule()',
@@ -45,6 +46,11 @@ export class GridComponent
       return pointerTransparent;
     }
     return !this.config.properties.surface;
+  }
+
+  /** В оверлее ловит hit; вне оверлея класс без эффекта. */
+  get isPointerOpaque(): boolean {
+    return !this.isPointerTransparent;
   }
 
   protected rowGapRule(): string | undefined {

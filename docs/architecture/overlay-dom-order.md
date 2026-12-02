@@ -72,9 +72,13 @@ Overlay позиционируется через CSS (`position: absolute` / `f
 
 ## Что не меняется
 
-- CSS-позиционирование и z-index оверлеев — как раньше (`z-index: 500`).
+- CSS-позиционирование якорей — как раньше.
 - Bucket before/after — только от якорей.
-- `priority` действует внутри одного host `app-overlays` (page vs content-overlay — разные host’ы).
+- `priority` действует внутри одного host `app-overlays` (page vs platform — разные host’ы и свои stacking context).
+
+## `z-index`
+
+Клиент ставит на обёртку overlay `z-index` равный `priority` (default `500`). Так полноэкранный scrim с `priority: 1000` перекрывает соседние overlays с дефолтным `500` даже если из‑за bucket он раньше в DOM.
 
 ## Где смотреть в коде
 

@@ -11,7 +11,8 @@
 
 .component-overlay {
   position: absolute;
-  z-index: 500;
+  // Fallback для узлов без inline z-index; у app-overlays — из overlay.priority.
+  z-index: var(--overlay-z-index, 500);
   display: block;
 }
 .component-overlay-anchor-top {

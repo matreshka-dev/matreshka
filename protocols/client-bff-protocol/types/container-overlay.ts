@@ -24,8 +24,8 @@ export type Overlay<TComponent> = {
   anchors: [OverlayAnchor, ...OverlayAnchor[]];
   component: TComponent;
   /**
-   * Порядок внутри before/after bucket (см. overlay-dom-order).
-   * Меньше — раньше в DOM (ниже при общем z-index). Default {@link OVERLAY_DEFAULT_PRIORITY}.
+   * Порядок внутри before/after bucket (см. overlay-dom-order) и CSS `z-index` на клиенте.
+   * Меньше — раньше в DOM и ниже по слою. Default {@link OVERLAY_DEFAULT_PRIORITY}.
    * Не переносит overlay в другой bucket.
    */
   priority?: number;

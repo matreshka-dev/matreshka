@@ -72,6 +72,7 @@ import { waitForElementScrollEnd } from '../utils/wait-for-element-scroll-end';
     '[class.shadow-outline]': 'hasShadowOutline',
     '[class.border-outline]': 'hasBorderOutline',
     '[class.pointer-transparent]': 'isPointerTransparent', // В оверлее клики сквозь layout; вне оверлея класс без эффекта.
+    '[class.pointer-opaque]': 'isPointerOpaque',
     '[style.--border-width.px]': 'borderOutlineWidth',
     '[class.interactive]': 'isStackInteractive',
     '[class.stack--native-action]': 'useNativeClickButton',
@@ -280,6 +281,11 @@ export class StackComponent extends ServerComponent<StackConfig> {
       return pointerTransparent;
     }
     return !this.config.properties.surface;
+  }
+
+  /** В оверлее ловит hit; вне оверлея класс без эффекта. */
+  get isPointerOpaque(): boolean {
+    return !this.isPointerTransparent;
   }
 
   /** Не задано или false с BFF — считаем активным; отключение только при явном `true`. */

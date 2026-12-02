@@ -27,7 +27,7 @@ type Overlay<TComponent> = {
 
 Опционально:
 
-- `priority` — порядок внутри на клиенте (default `500`). Меньше — раньше в DOM.
+- `priority` — порядок в DOM и CSS `z-index` на клиенте (default `500`). Меньше — раньше в DOM и ниже по слою.
 
 ## `OverlayAnchor`
 
@@ -68,7 +68,7 @@ type Overlay<TComponent> = {
 
 ## Порядок в DOM и Tab
 
-Якоря задают и **визуальное** место (CSS), и **bucket** относительно основного содержимого: клиентский `app-overlays` сам размещает в DOM overlays с `Top` (и аналогичные «верхние» связки) до контента, с `Bottom` — после, чтобы Tab/Shift+Tab шли сверху вниз без ручного `tabindex`. Внутри bucket порядок: `priority` (default `500`), затем ранги якорей, затем индекс в массиве. Полные правила — в [`../architecture/overlay-dom-order.md`](../architecture/overlay-dom-order.md).
+Якоря задают и **визуальное** место (CSS), и **bucket** относительно основного содержимого: клиентский `app-overlays` сам размещает в DOM overlays с `Top` (и аналогичные «верхние» связки) до контента, с `Bottom` — после, чтобы Tab/Shift+Tab шли сверху вниз без ручного `tabindex`. Внутри bucket порядок: `priority` (default `500`), затем ранги якорей, затем индекс в массиве. Тот же `priority` клиент пишет в CSS `z-index`. Полные правила — в [`../architecture/overlay-dom-order.md`](../architecture/overlay-dom-order.md).
 
 ## Overlays у обычных компонентов
 

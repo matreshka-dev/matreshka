@@ -18,6 +18,7 @@
       [class.component-overlay-anchor-start]="flags.start"
       [class.component-overlay-anchor-end]="flags.end"
       [class.component-overlay-anchor-center]="flags.center"
+      [style.z-index]="overlayPriority(overlay)"
     >
       <ng-container
         [ngComponentOutlet]="listComponent"
