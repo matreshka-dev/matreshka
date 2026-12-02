@@ -16,7 +16,7 @@ app-overlays {
     overflow: hidden;
   }
 }
-/* Глобальный .component-overlay задаёт position: absolute — full-screen слой как у страницы */
-.component-overlay.page-overlay {
+/* Глобальный .overlay задаёт position: absolute — full-screen слой как у страницы */
+.page-overlay, .app-overlay {
   position: fixed;
 }

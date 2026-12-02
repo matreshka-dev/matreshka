@@ -100,11 +100,11 @@ button {
 // pointer-events наследуется, поэтому opaque/interactive потомки явно
 // возвращают auto — без широкого *:not(...), иначе служебные host'ы
 // (app-server-components-list и т.п.) перехватывают hit у декоративных surface.
-.component-overlay .pointer-transparent {
+.overlay .pointer-transparent {
   pointer-events: none;
 }
-.component-overlay .pointer-opaque,
-.component-overlay .interactive {
+.overlay .pointer-opaque,
+.overlay .interactive {
   pointer-events: auto;
 }
 .interactive {

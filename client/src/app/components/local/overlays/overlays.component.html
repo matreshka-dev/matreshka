@@ -10,7 +10,7 @@
     @let flags = overlayAnchorFlags(overlay);
     <div
       [class]="
-        'component-overlay ' + (parent()?.class ?? 'page') + '-overlay stack'
+        'overlay ' + (parent()?.class ?? 'app') + '-overlay stack'
       "
       [class.component-overlay-anchor-top]="flags.top"
       [class.component-overlay-anchor-bottom]="flags.bottom"
