@@ -15,7 +15,7 @@ import {
 import { calculateSizeStyles } from '../../server/utils/calculate-styles';
 import {
   overlayAnchorFlags,
-  overlayPriority,
+  overlayStackZIndex,
   sortOverlaysForDom,
 } from './overlay-dom-order';
 
@@ -50,5 +50,5 @@ export class OverlaysComponent {
   listComponent = inject(SERVER_COMPONENTS_LIST_COMPONENT);
 
   overlayAnchorFlags = overlayAnchorFlags;
-  overlayPriority = overlayPriority;
+  overlayStackZIndex = overlayStackZIndex;
 }

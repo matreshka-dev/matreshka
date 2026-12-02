@@ -52,6 +52,21 @@ export function overlayPriority(overlay: Overlay): number {
   return overlay.priority ?? OVERLAY_DEFAULT_PRIORITY;
 }
 
+/**
+ * Прибавка к z-index platform overlays (раньше слой `.app-platform-overlays-layer`).
+ * Исторически ~чтобы перекрывать Yandex Maps; позже, возможно, убрать/пересмотреть.
+ */
+export const PLATFORM_OVERLAY_Z_OFFSET = 5000;
+
+/** CSS z-index: для platform — priority + {@link PLATFORM_OVERLAY_Z_OFFSET}. */
+export function overlayStackZIndex(
+  overlay: Overlay,
+  platform: boolean,
+): number {
+  const priority = overlayPriority(overlay);
+  return platform ? priority + PLATFORM_OVERLAY_Z_OFFSET : priority;
+}
+
 function horizontalRank(flags: OverlayAnchorFlags): number {
   if (flags.start && !flags.end) {
     return 0;

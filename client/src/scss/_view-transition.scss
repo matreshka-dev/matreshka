@@ -46,17 +46,29 @@
 }
 
 /*
- * Платформенные оверлеи: без slide/fade и поверх слоёв root (иначе на время
- * анимации корень перекрывает группу — выглядит как исчезновение оверлеев).
+Во время page transition браузер поднимает псевдо-дерево ::view-transition со снимками групп (root, каждый named overlay). Без этих правил оверлеи ведут себя как обычные VT-группы и «ломаются» навигацией.
+
+animation: none / animation-duration: 0s
+На ::view-transition-group(*) уже стоит duration 0.3s. У UA для old/new ещё дефолтный cross-fade.
+Оверлей должен стоять на месте пока root слайдится/фейдится — поэтому анимацию группы и old/new гасят. Иначе FAB/snackbar ехали бы или мигали вместе со страницей.
+
+opacity: 1 !important
+Дефолтный VT cross-fade крутит opacity old→0 / new→0→1. Даже при animation-name: none иногда остаётся влияние fill/дефолтов. Жёсткий opacity: 1 — оверлей не прозрачнеет на время перехода.
+
+z-index: 10000
+Слои VT рисуются в порядке групп. root (особенно ::view-transition-new(root) при slide) легко оказывается выше группы оверлея → на 300ms кажется, что оверлей пропал (его просто перекрыли). Высокий z-index держит снимок оверлея поверх анимирующегося root.
+Зачем и на group, и на old/new: stacking задаётся и контейнеру группы, и самим снимкам; дубль — страховка, что ни один псевдоэлемент не уедет под root.
+
+Итого блок говорит: не анимируй app-overlay, не фейдь его, держи поверх root. Живой z-index в DOM (priority + 5000) к этому почти не относится — это только про порядок псевдоэлементов внутри активного view transition.
  */
-::view-transition-group(app-platform-overlays-layer) {
+::view-transition-group(.vt-app-overlay) {
   z-index: 10000;
   animation: none !important;
   animation-duration: 0s !important;
 }
 
-::view-transition-old(app-platform-overlays-layer),
-::view-transition-new(app-platform-overlays-layer) {
+::view-transition-old(.vt-app-overlay),
+::view-transition-new(.vt-app-overlay) {
   z-index: 10000;
   animation: none !important;
   opacity: 1 !important;

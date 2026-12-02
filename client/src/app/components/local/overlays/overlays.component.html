@@ -8,6 +8,7 @@
   <!-- stack у host чтобы содержимое растягивалось-->
   <ng-template #overlayItem let-overlay="overlay">
     @let flags = overlayAnchorFlags(overlay);
+    @let platform = !parent();
     <div
       [class]="
         'overlay ' + (parent()?.class ?? 'app') + '-overlay stack'
@@ -18,7 +19,11 @@
       [class.component-overlay-anchor-start]="flags.start"
       [class.component-overlay-anchor-end]="flags.end"
       [class.component-overlay-anchor-center]="flags.center"
-      [style.z-index]="overlayPriority(overlay)"
+      [style.z-index]="overlayStackZIndex(overlay, platform)"
+      [style.view-transition-name]="
+        platform ? 'overlay-' + overlay.component.id : null
+      "
+      [style.view-transition-class]="platform ? 'vt-app-overlay' : null"
     >
       <ng-container
         [ngComponentOutlet]="listComponent"

@@ -4,7 +4,12 @@ import {
 } from '@matreshka/client-bff-protocol/types/container-overlay';
 import { describe, expect, it } from 'vitest';
 import type { Overlay } from '../../server/server-component-config';
-import { overlayPriority, sortOverlaysForDom } from './overlay-dom-order';
+import {
+  overlayPriority,
+  overlayStackZIndex,
+  PLATFORM_OVERLAY_Z_OFFSET,
+  sortOverlaysForDom,
+} from './overlay-dom-order';
 
 function overlay(
   id: string,
@@ -31,6 +36,26 @@ describe('overlayPriority', () => {
         overlay('a', [OverlayAnchor.Top, OverlayAnchor.Start], 1000),
       ),
     ).toBe(1000);
+  });
+});
+
+describe('overlayStackZIndex', () => {
+  it('для page возвращает priority без offset', () => {
+    expect(
+      overlayStackZIndex(
+        overlay('a', [OverlayAnchor.Top, OverlayAnchor.Start], 1000),
+        false,
+      ),
+    ).toBe(1000);
+  });
+
+  it('для platform прибавляет PLATFORM_OVERLAY_Z_OFFSET', () => {
+    expect(
+      overlayStackZIndex(
+        overlay('a', [OverlayAnchor.Top, OverlayAnchor.Start]),
+        true,
+      ),
+    ).toBe(OVERLAY_DEFAULT_PRIORITY + PLATFORM_OVERLAY_Z_OFFSET);
   });
 });
 

@@ -20,3 +20,7 @@ app-overlays {
 .page-overlay, .app-overlay {
   position: fixed;
 }
+.app-overlay {
+  // Бывший app-platform-overlays-layer: клики сквозь сам box, контент — через .overlay > *.
+  pointer-events: none;
+}
