@@ -87,6 +87,11 @@ export type StackProperties = {
   scroll?: StackScroll;
   safeArea?: SafeAreaSide[];
   surface?: boolean;
+  /**
+   * Если true — клики проходят сквозь контейнер в оверлее (`pointer-events: none`).
+   * Если false — контейнер ловит hit. Если не передано — на клиенте как `!surface`.
+   */
+  pointerTransparent?: boolean;
   outline?: ComponentOutline[];
   focusWithinStyle?: boolean;
   /**
@@ -115,6 +120,7 @@ export type StackProperties = {
  * @property onResize Обработчики изменения размера контейнера. Payload тот же, что у `onScroll`.
  * @property overlays Наложения поверх контейнера.
  * @property surface Фон контейнера (`--background-color`).
+ * @property pointerTransparent Пропуск кликов сквозь контейнер в оверлее. Без поля — на клиенте как `!surface`.
  * @property outline Стиль внешней границы контейнера.
  * @property focusWithinStyle Использовать focus-цвета палитры, когда фокус находится на потомках.
  * @property disabled Неинтерактивное состояние (как у HTML button disabled). Без поля — значение по умолчанию задаётся на клиенте.
@@ -161,6 +167,7 @@ export type StackInitConfig<
   scroll?: StackScroll;
   safeArea?: SafeAreaSide[];
   surface?: boolean;
+  pointerTransparent?: boolean;
   outline?: ComponentOutline[];
   focusWithinStyle?: boolean;
   disabled?: boolean;
@@ -273,6 +280,7 @@ export class Stack<
       scroll: initValues.scroll,
       safeArea: initValues.safeArea,
       surface: initValues.surface,
+      pointerTransparent: initValues.pointerTransparent,
       outline: initValues.outline,
       focusWithinStyle: initValues.focusWithinStyle,
       disabled: initValues.disabled,

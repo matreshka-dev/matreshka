@@ -16,6 +16,7 @@ export type GridConfig = {
       | { min: number; max: number }
       | (GridColumnSize | number | { min: number; max: number })[];
     surface?: boolean;
+    pointerTransparent?: boolean;
     flexItem?: FlexItemSpec;
   };
 } & ServerComponentConfig;

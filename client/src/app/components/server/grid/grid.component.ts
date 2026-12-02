@@ -22,6 +22,7 @@ import { ServerComponentsListComponent } from '../server-components-list/server-
   host: {
     class: 'grid',
     '[class.surface]': 'config.properties.surface',
+    '[class.pointer-transparent]': 'isPointerTransparent',
     '[style.grid-template-columns]': 'templateColumnsRule()',
     '[style.row-gap]': 'rowGapRule()',
     '[style.column-gap]': 'columnGapRule()',
@@ -33,6 +34,18 @@ export class GridComponent
 {
   templateColumnsRule = signal<string>('');
   protected readonly rem = rem;
+
+  /**
+   * Явный `pointerTransparent` перекрывает эвристику; иначе как `!surface`
+   * (layout-обёртки в оверлее пропускают клики).
+   */
+  get isPointerTransparent(): boolean {
+    const pointerTransparent = this.config.properties.pointerTransparent;
+    if (pointerTransparent !== undefined) {
+      return pointerTransparent;
+    }
+    return !this.config.properties.surface;
+  }
 
   protected rowGapRule(): string | undefined {
     const gap = this.config.properties.gap;

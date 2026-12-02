@@ -71,7 +71,7 @@ import { waitForElementScrollEnd } from '../utils/wait-for-element-scroll-end';
     '[class.focused-container]': 'config.properties.focusWithinStyle',
     '[class.shadow-outline]': 'hasShadowOutline',
     '[class.border-outline]': 'hasBorderOutline',
-    '[class.pointer-transparent]': '!config.properties.surface', // Сделано чтобы клики по таким контейнерам внутри оверлея проходили сквозь них, вне оверлея это будет незаметно.
+    '[class.pointer-transparent]': 'isPointerTransparent', // В оверлее клики сквозь layout; вне оверлея класс без эффекта.
     '[style.--border-width.px]': 'borderOutlineWidth',
     '[class.interactive]': 'isStackInteractive',
     '[class.stack--native-action]': 'useNativeClickButton',
@@ -268,6 +268,18 @@ export class StackComponent extends ServerComponent<StackConfig> {
   /** Нажатие клавиши уходит на BFF только когда фокус на host app-stack. */
   get hasServerKeyDownInteraction(): boolean {
     return !!this.config.interactions?.['keydown']?.length;
+  }
+
+  /**
+   * Явный `pointerTransparent` перекрывает эвристику; иначе как `!surface`
+   * (layout-обёртки в оверлее пропускают клики).
+   */
+  get isPointerTransparent(): boolean {
+    const pointerTransparent = this.config.properties.pointerTransparent;
+    if (pointerTransparent !== undefined) {
+      return pointerTransparent;
+    }
+    return !this.config.properties.surface;
   }
 
   /** Не задано или false с BFF — считаем активным; отключение только при явном `true`. */

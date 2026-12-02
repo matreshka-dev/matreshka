@@ -31,6 +31,7 @@ export type StackConfig = {
     safeArea?: SafeAreaSide[];
     radius?: RadiusPx;
     surface?: boolean;
+    pointerTransparent?: boolean;
     outline?: ComponentOutline[];
     focusWithinStyle?: boolean;
     disabled?: boolean;

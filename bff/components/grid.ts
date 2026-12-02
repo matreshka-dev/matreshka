@@ -44,6 +44,11 @@ export type GridProperties = {
    */
   flexItem?: FlexItemSpec;
   surface?: boolean;
+  /**
+   * Если true — клики проходят сквозь контейнер в оверлее (`pointer-events: none`).
+   * Если false — контейнер ловит hit. Если не передано — на клиенте как `!surface`.
+   */
+  pointerTransparent?: boolean;
 } & ComponentProperties;
 
 /**
@@ -54,6 +59,7 @@ export type GridProperties = {
  * @property gap Промежуток между элементами сетки: число или `{ row?, column? }`.
  * @property flexItem Поведение flex-item внутри родительского stack.
  * @property surface Фон контейнера
+ * @property pointerTransparent Пропуск кликов сквозь контейнер в оверлее. Без поля — на клиенте как `!surface`.
  */
 export type GridInitConfig<
   ComponentType extends Componentable = Grid,
@@ -64,6 +70,7 @@ export type GridInitConfig<
   gap?: GridGap;
   flexItem?: FlexItemSpec;
   surface?: boolean;
+  pointerTransparent?: boolean;
 } & ComponentInitConfig<ComponentType, PropertiesType>;
 
 type DefaultGridInitConfigType = GridInitConfig<Grid>;
@@ -128,6 +135,7 @@ export class Grid<
       gap: initValues.gap,
       flexItem: normalizeFlexItem(initValues.flexItem),
       surface: initValues.surface,
+      pointerTransparent: initValues.pointerTransparent,
     };
   }
 

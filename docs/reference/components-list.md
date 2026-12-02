@@ -385,24 +385,25 @@ popover(
 
 Свойства:
 
-| Свойство           | Тип                                                           | Назначение                                                                                                                                              |
-| ------------------ | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `content`          | `StandaloneComponent[]`                                       | Дочерние компоненты контейнера.                                                                                                                         |
-| `direction`        | `StackDirection?`                                             | Направление layout: горизонтальное или вертикальное.                                                                                                    |
-| `align`            | `{ main?: StackMainAxisAlign; cross?: StackCrossAxisAlign }?` | Выравнивание по главной и поперечной оси.                                                                                                               |
-| `gap`              | `number?`                                                     | Расстояние между дочерними компонентами.                                                                                                                |
-| `overflow`         | `Overflow?`                                                   | CSS `overflow`. Без значения клиент использует `auto`.                                                                                                  |
-| `wrap`             | `FlexWrap?`                                                   | CSS `flex-wrap`: `nowrap`, `wrap`, `wrap-reverse`, `balance` и комбинации с `balance`.                                                                  |
-| `flexItem`         | `FlexItemSpec?`                                               | Поведение внутри родительского `stack`.                                                                                                                 |
-| `radius`           | `RadiusPx?`                                                   | Скругление углов контейнера.                                                                                                                            |
-| `padding`          | `PaddingPx?`                                                  | Внутренние отступы: число, `{ vertical, horizontal }`, отдельные стороны; оси и стороны можно комбинировать (например `{ horizontal: 16, bottom: 8 }`). |
-| `scroll`           | `{ padding?: PaddingPx }?`                                    | Прокрутка: `padding` — CSS `scroll-padding` (та же схема значений, что у `padding`).                                                                    |
-| `safeArea`         | `SafeAreaSide[]?`                                             | Стороны, на которых к padding добавляется safe area.                                                                                                    |
-| `overlays`         | `Overlay[]?`                                                  | Оверлеи поверх контейнера.                                                                                                                              |
-| `surface`          | `boolean?`                                                    | Включает фон поверхности.                                                                                                                               |
-| `outline`          | `ComponentOutline[]?`                                         | Рамка, тень или другой outline-эффект.                                                                                                                  |
-| `focusWithinStyle` | `boolean?`                                                    | Применяет `focus`-цвета палитры при `:focus-within` (фокус на потомках).                                                                                |
-| `disabled`         | `boolean?`                                                    | Делает контейнер неинтерактивным.                                                                                                                       |
+| Свойство             | Тип                                                           | Назначение                                                                                                                                              |
+| -------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `content`            | `StandaloneComponent[]`                                       | Дочерние компоненты контейнера.                                                                                                                         |
+| `direction`          | `StackDirection?`                                             | Направление layout: горизонтальное или вертикальное.                                                                                                    |
+| `align`              | `{ main?: StackMainAxisAlign; cross?: StackCrossAxisAlign }?` | Выравнивание по главной и поперечной оси.                                                                                                               |
+| `gap`                | `number?`                                                     | Расстояние между дочерними компонентами.                                                                                                                |
+| `overflow`           | `Overflow?`                                                   | CSS `overflow`. Без значения клиент использует `auto`.                                                                                                  |
+| `wrap`               | `FlexWrap?`                                                   | CSS `flex-wrap`: `nowrap`, `wrap`, `wrap-reverse`, `balance` и комбинации с `balance`.                                                                  |
+| `flexItem`           | `FlexItemSpec?`                                               | Поведение внутри родительского `stack`.                                                                                                                 |
+| `radius`             | `RadiusPx?`                                                   | Скругление углов контейнера.                                                                                                                            |
+| `padding`            | `PaddingPx?`                                                  | Внутренние отступы: число, `{ vertical, horizontal }`, отдельные стороны; оси и стороны можно комбинировать (например `{ horizontal: 16, bottom: 8 }`). |
+| `scroll`             | `{ padding?: PaddingPx }?`                                    | Прокрутка: `padding` — CSS `scroll-padding` (та же схема значений, что у `padding`).                                                                    |
+| `safeArea`           | `SafeAreaSide[]?`                                             | Стороны, на которых к padding добавляется safe area.                                                                                                    |
+| `overlays`           | `Overlay[]?`                                                  | Оверлеи поверх контейнера.                                                                                                                              |
+| `surface`            | `boolean?`                                                    | Включает фон поверхности.                                                                                                                               |
+| `pointerTransparent` | `boolean?`                                                    | В оверлее: `true` — клики сквозь контейнер, `false` — ловит hit; без поля — как `!surface`.                                                             |
+| `outline`            | `ComponentOutline[]?`                                         | Рамка, тень или другой outline-эффект.                                                                                                                  |
+| `focusWithinStyle`   | `boolean?`                                                    | Применяет `focus`-цвета палитры при `:focus-within` (фокус на потомках).                                                                                |
+| `disabled`           | `boolean?`                                                    | Делает контейнер неинтерактивным.                                                                                                                       |
 
 События:
 
@@ -475,13 +476,14 @@ safe area прибавляется к нулю. `Start` и `End` автомат�
 
 Свойства:
 
-| Свойство   | Тип                                               | Назначение                                                   |
-| ---------- | ------------------------------------------------- | ------------------------------------------------------------ |
-| `content`  | `ComponentSequence<unknown, StandaloneComponent>` | Ячейки сетки. Может включать обычные компоненты и `forEach`. |
-| `columns`  | `GridTemplateColumnsValue`                        | Описание колонок grid.                                       |
-| `gap`      | `GridGap?`                                        | Отступы между строками и колонками.                          |
-| `flexItem` | `FlexItemSpec?`                                   | Поведение внутри родительского `stack`.                      |
-| `surface`  | `boolean?`                                        | Включает фон поверхности у grid.                             |
+| Свойство             | Тип                                               | Назначение                                                                    |
+| -------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `content`            | `ComponentSequence<unknown, StandaloneComponent>` | Ячейки сетки. Может включать обычные компоненты и `forEach`.                  |
+| `columns`            | `GridTemplateColumnsValue`                        | Описание колонок grid.                                                        |
+| `gap`                | `GridGap?`                                        | Отступы между строками и колонками.                                           |
+| `flexItem`           | `FlexItemSpec?`                                   | Поведение внутри родительского `stack`.                                       |
+| `surface`            | `boolean?`                                        | Включает фон поверхности у grid.                                              |
+| `pointerTransparent` | `boolean?`                                        | В оверлее: `true` — клики сквозь, `false` — ловит hit; без поля — `!surface`. |
 
 Как понимать `columns`:
 

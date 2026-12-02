@@ -317,7 +317,10 @@ stacks: {
 Ниже реальный паттерн:
 
 ```ts
-import { AppFontsConfig, FontFaceStyle } from "@matreshka/client-bff-protocol/types/fonts";
+import {
+  AppFontsConfig,
+  FontFaceStyle,
+} from "@matreshka/client-bff-protocol/types/fonts";
 
 export const appFonts: AppFontsConfig = {
   faces: {
@@ -531,6 +534,8 @@ import { local } from "@matreshka/bff/core/local";
 
 surface(
   {
+    // Декоративный blur без hit-target: клики проходят сквозь surface в оверлее.
+    pointerTransparent: true,
     onShow: local.animate({
       duration: 0,
       effects: {
