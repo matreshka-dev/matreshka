@@ -278,6 +278,40 @@ stack(
 
 Такой рецепт удобен для enter-анимации карточек, баннеров и всплывающих блоков.
 
+## Зацикленная анимация (pulse)
+
+Задача: мягко «дышать» индикатором загрузки, пока он виден.
+
+```ts
+import {
+  local,
+  AnimationDirection,
+  AnimationIterations,
+  ComponentAnimationEffect,
+  TimingFunction,
+} from "@matreshka/bff/core";
+
+stack(
+  {
+    onShow: local.animate({
+      duration: 900,
+      iterations: AnimationIterations.Infinite,
+      direction: AnimationDirection.Alternate,
+      timingFunction: TimingFunction.EaseInOut,
+      effects: {
+        [ComponentAnimationEffect.Opacity]: {
+          0: 0.4,
+          100: 1,
+        },
+      },
+    }),
+  },
+  [text("Загрузка…")],
+);
+```
+
+`AnimationIterations.Infinite` не блокирует hide/leave: клиент снимает looping-анимацию при скрытии. Не используйте `Infinite` на `onHide` / `onLeave`.
+
 ## Реакция на наведение курсора
 
 Задача: показать подсказку или изменить состояние при наведении — например, синхронизировать флаг в `Context` или запустить анимацию.

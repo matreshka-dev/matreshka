@@ -7,6 +7,8 @@ export { DimensionalUnit } from "@matreshka/client-bff-protocol/enums/dimensiona
 export type { DimensionalValue } from "@matreshka/client-bff-protocol/types/dimensional-value";
 export {
   animate,
+  AnimationDirection,
+  AnimationIterations,
   ComponentAnimationEffect,
   TimingFunction,
 } from "../actions/animate-component";

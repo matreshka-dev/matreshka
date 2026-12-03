@@ -217,6 +217,34 @@ button({
 Анимации тоже можно запускать как клиентское действие на событие. В примере
 выше `bounceAnimation` выполняется на клиенте, а отправка аналитики — на BFF.
 
+Можно задать число проходов (`iterations`) и направление (`direction`). Для
+бесконечного цикла используйте `AnimationIterations.Infinite` — клиент не ждёт
+`finished` и отменяет такую анимацию при hide/leave. Не ставьте `Infinite` на
+`onHide` / `onLeave`: leave-анимация должна быть конечной.
+
+```ts
+import {
+  local,
+  AnimationDirection,
+  AnimationIterations,
+  ComponentAnimationEffect,
+  TimingFunction,
+} from "@matreshka/bff/core";
+
+local.animate({
+  duration: 900,
+  iterations: AnimationIterations.Infinite,
+  direction: AnimationDirection.Alternate,
+  timingFunction: TimingFunction.EaseInOut,
+  effects: {
+    [ComponentAnimationEffect.Opacity]: {
+      0: 0.4,
+      100: 1,
+    },
+  },
+});
+```
+
 ## `conditions` у действий
 
 У действий тоже могут быть `conditions`. Это полезно, когда событие должно оставаться тем же, но конкретное действие нужно выполнять только в определенном состоянии контекста или на определенном типе устройства.

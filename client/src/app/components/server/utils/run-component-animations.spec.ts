@@ -1,10 +1,15 @@
+import { AnimationDirection } from '@matreshka/client-bff-protocol/enums/animation-direction';
+import { AnimationIterations } from '@matreshka/client-bff-protocol/enums/animation-iterations';
 import { ComponentAnimationEffect } from '@matreshka/client-bff-protocol/enums/component-animation-effect';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  cancelLoopingComponentAnimations,
   getActiveAnimationsTowardHidden,
   getComponentAnimationPurpose,
   isAnimationTowardShown,
+  isLoopingComponentAnimation,
   markComponentAnimations,
+  markLoopingComponentAnimations,
   reverseComponentAnimations,
   runComponentAnimations,
   selectAnimationsToReverse,
@@ -131,5 +136,126 @@ describe('runComponentAnimations', () => {
       ],
       expect.objectContaining({ duration: 300, fill: 'forwards' }),
     );
+  });
+
+  it('пробрасывает iterations и direction в WAAPI', async () => {
+    const animate = vi.fn(() => ({
+      finished: Promise.resolve(),
+    }));
+    const element = { animate } as unknown as HTMLElement;
+
+    await runComponentAnimations(element, [
+      {
+        duration: 400,
+        iterations: 3,
+        direction: AnimationDirection.Alternate,
+        effects: {
+          [ComponentAnimationEffect.Opacity]: {
+            0: 0.5,
+            100: 1,
+          },
+        },
+      },
+    ]);
+
+    expect(animate).toHaveBeenCalledWith(
+      [
+        { offset: 0, opacity: 0.5 },
+        { offset: 1, opacity: 1 },
+      ],
+      expect.objectContaining({
+        duration: 400,
+        iterations: 3,
+        direction: AnimationDirection.Alternate,
+        fill: 'forwards',
+      }),
+    );
+  });
+
+  it('Infinite не ждёт finished и помечает looping', async () => {
+    let finishedAccessed = false;
+    const anim = {
+      get finished() {
+        finishedAccessed = true;
+        return new Promise(() => undefined);
+      },
+    };
+    const animate = vi.fn(() => anim);
+    const element = { animate } as unknown as HTMLElement;
+
+    const result = await runComponentAnimations(
+      element,
+      [
+        {
+          duration: 900,
+          iterations: AnimationIterations.Infinite,
+          direction: AnimationDirection.Alternate,
+          effects: {
+            [ComponentAnimationEffect.Opacity]: {
+              0: 0.4,
+              100: 1,
+            },
+          },
+        },
+      ],
+      'show',
+    );
+
+    expect(animate).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.objectContaining({
+        iterations: Infinity,
+        direction: AnimationDirection.Alternate,
+      }),
+    );
+    expect(finishedAccessed).toBe(false);
+    expect(isLoopingComponentAnimation(result[0]!)).toBe(true);
+    expect(getComponentAnimationPurpose(result[0]!)).toBeUndefined();
+  });
+
+  it('cancelLoopingComponentAnimations отменяет только looping', () => {
+    const looping = runningAnimation();
+    const hide = runningAnimation();
+    markLoopingComponentAnimations([looping]);
+    markComponentAnimations([hide], 'hide');
+    const cancelSpy = vi.spyOn(looping, 'cancel');
+    const hideCancelSpy = vi.spyOn(hide, 'cancel');
+    const element = mockElement([looping, hide]);
+
+    cancelLoopingComponentAnimations(element);
+
+    expect(cancelSpy).toHaveBeenCalledOnce();
+    expect(hideCancelSpy).not.toHaveBeenCalled();
+  });
+
+  it('при purpose hide отменяет looping до старта', async () => {
+    const looping = runningAnimation();
+    markLoopingComponentAnimations([looping]);
+    const cancelSpy = vi.spyOn(looping, 'cancel');
+    const animate = vi.fn(() => ({
+      finished: Promise.resolve(),
+    }));
+    const element = {
+      animate,
+      getAnimations: () => [looping],
+    } as unknown as HTMLElement;
+
+    await runComponentAnimations(
+      element,
+      [
+        {
+          duration: 200,
+          effects: {
+            [ComponentAnimationEffect.Opacity]: {
+              0: 1,
+              100: 0,
+            },
+          },
+        },
+      ],
+      'hide',
+    );
+
+    expect(cancelSpy).toHaveBeenCalledOnce();
   });
 });

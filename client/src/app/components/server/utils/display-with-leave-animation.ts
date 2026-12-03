@@ -9,6 +9,7 @@ import {
   switchMap,
 } from 'rxjs';
 import {
+  cancelLoopingComponentAnimations,
   getActiveAnimationsTowardHidden,
   getActiveAnimationsTowardShown,
   reverseComponentAnimations,
@@ -69,6 +70,9 @@ function displayTransition(
   element: HTMLElement,
   options: DisplayWithLeaveAnimationOptions,
 ): Observable<boolean> {
+  if (!wantVisible) {
+    cancelLoopingComponentAnimations(element);
+  }
   const toReverse = selectAnimationsToReverse(element, wantVisible);
   if (toReverse.length > 0) {
     return concat(

@@ -14,6 +14,8 @@ export * from "./context/context-ref";
 
 export type { DimensionalValue } from "@matreshka/client-bff-protocol/types/dimensional-value";
 export {
+  AnimationDirection,
+  AnimationIterations,
   ComponentAnimationEffect,
   DimensionalUnit,
   TimingFunction,

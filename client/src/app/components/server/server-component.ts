@@ -62,6 +62,7 @@ import {
 } from './utils/calculate-styles';
 import { executeLocalInteraction } from './utils/execute-local-interaction';
 import {
+  cancelLoopingComponentAnimations,
   runComponentAnimations,
   type ComponentAnimationPayload,
 } from './utils/run-component-animations';
@@ -424,6 +425,9 @@ export abstract class ServerComponent<T extends ServerComponentConfig>
       }
     });
     if (animateByTarget.size === 0) {
+      if (type === 'hide' || type === 'leave') {
+        cancelLoopingComponentAnimations(this.renderRoot());
+      }
       return Promise.resolve([]);
     }
 
@@ -440,6 +444,9 @@ export abstract class ServerComponent<T extends ServerComponentConfig>
       }
       for (const target of targets) {
         const el = target.renderRoot();
+        if (type === 'hide' || type === 'leave') {
+          cancelLoopingComponentAnimations(el);
+        }
         runs.push(
           runComponentAnimations(
             el,
