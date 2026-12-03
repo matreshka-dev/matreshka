@@ -33,6 +33,7 @@ import type {
   ServerComponentConfig,
 } from '../components/server/server-component-config';
 import { registerWebMcpTools } from '../components/server/webmcp/register-entry-tools';
+import { ColorSchemeStatusService } from '../services/color-scheme-status.service';
 import { ComponentHubService } from '../services/component-hub.service';
 import { ContextHubService } from '../services/context-hub.service';
 import { FontRegistryService } from '../services/font-registry.service';
@@ -89,6 +90,7 @@ export abstract class Platform {
   );
   private readonly fontRegistry = inject(FontRegistryService);
   protected readonly updateService = inject(UpdateService);
+  private readonly colorSchemeStatus = inject(ColorSchemeStatusService);
   private readonly nativePickerInputs = new Map<string, HTMLInputElement>();
 
   /** Конфиги платформенных оверлеев (вне страницы, переживают навигацию). */
@@ -107,6 +109,7 @@ export abstract class Platform {
   async boot(): Promise<this> {
     this.applyPlatformBodyClass();
     applyStoredColorSchemePreference(this.document);
+    this.colorSchemeStatus.refresh();
     this.postman.incomingMessage$.subscribe((message) => {
       if (this.mediaHost.handle(message)) {
         return;
@@ -208,6 +211,7 @@ export abstract class Platform {
       if (message instanceof PlatformSetColorSchemeMessage) {
         this.runPlatformAction(message.target, () => {
           applyColorSchemePreference(this.document, message.payload.mode, true);
+          this.colorSchemeStatus.refresh();
           this.onColorSchemePreferenceApplied(message.payload.mode);
         });
         return;

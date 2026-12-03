@@ -45,6 +45,7 @@ import { filter, Subject, take } from 'rxjs';
 import { CalendarEventPayload } from '../types/calendar-event-payload';
 import { convertToCsv } from '../utils/convert-to-csv';
 import { generateCalendarEvent } from '../utils/generate-calendar-event';
+import { getEffectiveColorScheme } from '../utils/get-effective-color-scheme';
 import { ClientPlatform } from './client-platform';
 
 class MobileStorage {
@@ -224,16 +225,7 @@ export abstract class MobilePlatform extends ClientPlatform {
   }
 
   protected setStatusBarStyle() {
-    const forced = document.documentElement.getAttribute('data-color-scheme');
-    const isDark =
-      forced === 'dark'
-        ? true
-        : forced === 'light'
-          ? false
-          : !!(
-              window.matchMedia &&
-              window.matchMedia('(prefers-color-scheme: dark)').matches
-            );
+    const isDark = getEffectiveColorScheme(document) === 'dark';
     StatusBar.setStyle({
       style: isDark ? Style.Dark : Style.Light,
     });

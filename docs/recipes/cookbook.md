@@ -346,7 +346,7 @@ const banner = text("Сохранено");
 
 Задача: отдельно анимировать окно диалога и его подложку (`::backdrop`).
 
-Подложка настраивается свойством `backdrop` у `Dialog`, а не через общий `animate`. У немодального диалога (`modal: false`) подложки нет. Для размытия фона за элементом используйте `ComponentAnimationEffect.BackdropBlur` (`backdrop-filter: blur(...)`); `Blur` размывает сам элемент (`filter: blur(...)`). Чтобы blur на `surface` в overlay затухал к краю (шапка/composer поверх скролла), задайте `mask` с `ColorTokenMaskType.LinearGradient` на color token — см. [client-settings.md](../reference/client-settings.md#mask-mask-image-для-linear-gradient).
+Подложка настраивается свойством `backdrop` у `Dialog`, а не через общий `animate`. У немодального диалога (`modal: false`) подложки нет. Для размытия фона за элементом используйте `ComponentAnimationEffect.BackdropBlur` (`backdrop-filter: blur(...)`); `Blur` размывает сам элемент (`filter: blur(...)`). В **overlay** `BackdropBlur` задавайте на host через `overlay({ onShow / onHide })`, а не на вложенном `component`: иначе `backdrop-filter` размывает только содержимое внутри оверлея — см. [overlays.md](../guides/overlays.md#backdropblur-только-на-host-overlay). Чтобы размытие к краю затухало (шапка/composer поверх скролла), задайте `mask` с `ColorTokenMaskType.LinearGradient` на color token — см. [client-settings.md](../reference/client-settings.md#mask-mask-image-для-linear-gradient).
 
 ```ts
 import { dialog, text } from "@matreshka/bff/components";
@@ -514,10 +514,10 @@ button(
 ```ts
 async boot() {
   currentClientPlatform().setOverlays([
-    {
+    overlay({
       anchors: [OverlayAnchor.Bottom, OverlayAnchor.Center],
       component: button([text("Создать")]),
-    },
+    }),
   ]);
 
   return super.boot();

@@ -17,5 +17,7 @@ export enum ConditionType {
   NetworkOffline = "network-offline",
   ServerConnected = "server-connected",
   ServerDisconnected = "server-disconnected",
+  ColorSchemeLight = "color-scheme-light",
+  ColorSchemeDark = "color-scheme-dark",
   Group = "condition-group",
 }

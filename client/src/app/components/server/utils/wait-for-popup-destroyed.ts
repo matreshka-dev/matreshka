@@ -1,5 +1,5 @@
 import { filter, firstValueFrom } from 'rxjs';
-import { PopupService } from '../../../services/popup.service';
+import type { PopupService } from '../../../services/popup.service';
 
 export function waitForPopupDestroyed(
   popupService: PopupService,

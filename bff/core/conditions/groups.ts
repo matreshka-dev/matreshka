@@ -1,3 +1,5 @@
+import { colorSchemeDark } from "./color-scheme-dark";
+import { colorSchemeLight } from "./color-scheme-light";
 import { conditionAll, conditionAny } from "./condition-group";
 import {
   contextArrayIncludes,
@@ -107,4 +109,15 @@ export const server = {
   connected: serverConnected,
   /** Транспорт к BFF не открыт. */
   disconnected: serverDisconnected,
+} as const;
+
+/**
+ * Условия по эффективной цветовой схеме клиента (`light` / `dark`).
+ * Не preference (`system`): учитывают `data-color-scheme` и `prefers-color-scheme`.
+ */
+export const colorScheme = {
+  /** Эффективная схема — light. */
+  light: colorSchemeLight,
+  /** Эффективная схема — dark. */
+  dark: colorSchemeDark,
 } as const;

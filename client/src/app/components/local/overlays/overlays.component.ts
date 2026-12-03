@@ -1,27 +1,22 @@
-import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  inject,
+  forwardRef,
   input,
   ViewEncapsulation,
 } from '@angular/core';
-import { SERVER_COMPONENTS_LIST_COMPONENT } from '../../../tokens/server-components-list-component';
 import {
   ServerComponentConfig,
   type Overlay,
 } from '../../server/server-component-config';
 import { calculateSizeStyles } from '../../server/utils/calculate-styles';
-import {
-  overlayAnchorFlags,
-  overlayStackZIndex,
-  sortOverlaysForDom,
-} from './overlay-dom-order';
+import { sortOverlaysForDom } from './overlay-dom-order';
+import { OverlayHostComponent } from './overlay-host.component';
 
 @Component({
   selector: 'app-overlays',
-  imports: [NgComponentOutlet, NgTemplateOutlet],
+  imports: [forwardRef(() => OverlayHostComponent)],
   templateUrl: './overlays.component.html',
   styleUrl: './overlays.component.scss',
   encapsulation: ViewEncapsulation.None,
@@ -47,8 +42,6 @@ export class OverlaysComponent {
     sortOverlaysForDom(this.overlays(), 'after'),
   );
 
-  listComponent = inject(SERVER_COMPONENTS_LIST_COMPONENT);
-
-  overlayAnchorFlags = overlayAnchorFlags;
-  overlayStackZIndex = overlayStackZIndex;
+  parentClass = computed(() => this.parent()?.class ?? 'app');
+  platform = computed(() => !this.parent());
 }

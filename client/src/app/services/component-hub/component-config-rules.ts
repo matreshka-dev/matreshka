@@ -6,6 +6,7 @@ import {
   evaluateConditions,
   UNLOADED_CONTEXT_VALUE,
 } from '../../utils/evaluate-conditions';
+import type { EffectiveColorScheme } from '../../utils/get-effective-color-scheme';
 import { mergeOverride } from '../../utils/merge-override';
 import {
   ContextHubService,
@@ -26,6 +27,7 @@ export class ComponentConfigRules {
     ) => ConfigEntry['contextDependencies'],
     private readonly getServerConnected: () => boolean = () => false,
     private readonly getNetworkOnline: () => boolean = () => true,
+    private readonly getColorScheme: () => EffectiveColorScheme = () => 'light',
   ) {}
 
   /** Читает значение из контекста для условия; если контекст ещё не загружен — специальная «пустая» метка. */
@@ -58,6 +60,7 @@ export class ComponentConfigRules {
       getDeviceType: () => this.deviceType(),
       getServerConnected: this.getServerConnected,
       getNetworkOnline: this.getNetworkOnline,
+      getColorScheme: this.getColorScheme,
       unloadedValue: UNLOADED_CONTEXT_VALUE,
     });
   }

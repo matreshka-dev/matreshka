@@ -128,7 +128,7 @@ export type ComponentInitConfig<
   textDecoration?: TextDecoration;
   /** Настройки размещения элемента, когда он находится внутри grid. */
   gridItem?: GridItem;
-  /** Наложения поверх компонента. */
+  /** Наложения поверх компонента (`overlay(...)`). */
   overlays?: Overlay[];
   conditions?: Condition[] | (() => Condition[]);
   rules?: {

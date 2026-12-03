@@ -146,6 +146,7 @@ describe('ServerComponent (abstract базовый компонент)', () => {
         flexItem: { basis: { value: 200, unit: DimensionalUnit.Px } },
         overlays: [
           {
+            id: 'overlay-1',
             anchors: [OverlayAnchor.Top],
             component: {
               id: 'overlay-child',

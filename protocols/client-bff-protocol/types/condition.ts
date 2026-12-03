@@ -90,6 +90,12 @@ type LeafCondition =
     }
   | {
       type: ConditionType.ServerDisconnected;
+    }
+  | {
+      type: ConditionType.ColorSchemeLight;
+    }
+  | {
+      type: ConditionType.ColorSchemeDark;
     };
 
 export type Condition =

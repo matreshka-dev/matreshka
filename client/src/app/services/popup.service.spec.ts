@@ -4,7 +4,8 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ServerComponentWrapperComponent } from '../components/server/server-component-wrapper/server-component-wrapper.component';
+import type { ServerComponentWrapperComponent } from '../components/server/server-component-wrapper/server-component-wrapper.component';
+import { SERVER_COMPONENT_WRAPPER_COMPONENT } from '../tokens/server-component-wrapper-component';
 import { ComponentHubService } from './component-hub.service';
 import { PopupService } from './popup.service';
 import { PostmanService } from './postman.service';
@@ -60,6 +61,10 @@ describe('PopupService', () => {
         {
           provide: DOCUMENT,
           useValue: document,
+        },
+        {
+          provide: SERVER_COMPONENT_WRAPPER_COMPONENT,
+          useValue: class {},
         },
       ],
     });

@@ -16,6 +16,7 @@ import {
 } from 'rxjs';
 import type { ContextChangeEvent } from '../../../types/context-change-event';
 import { contextChangeAffectsRef } from '../../../utils/collect-context-ref-dependencies';
+import { conditionsDependOnColorScheme } from '../../../utils/evaluate-conditions/evaluate-color-scheme-condition';
 import {
   conditionsDependOnNetwork,
   conditionsDependOnServer,
@@ -42,7 +43,7 @@ type ToolTransport = {
 export type WebMcpToolAvailability = {
   conditionsMet: (conditions: Condition[]) => boolean;
   contextChange$: Observable<ContextChangeEvent>;
-  /** Смена server/network статуса для conditions без context refs. */
+  /** Смена server/network/color-scheme статуса для conditions без context refs. */
   connectionChange$?: Observable<unknown>;
   replacePlaceholders?: (key: string) => string;
 };
@@ -93,7 +94,8 @@ export function registerWebMcpTools(
   const dependsOnConnection = list.some(
     (tool) =>
       conditionsDependOnServer(tool.conditions ?? []) ||
-      conditionsDependOnNetwork(tool.conditions ?? []),
+      conditionsDependOnNetwork(tool.conditions ?? []) ||
+      conditionsDependOnColorScheme(tool.conditions ?? []),
   );
   const subscriptions: Subscription[] = [];
   if (availability && refs.length > 0) {

@@ -14,8 +14,9 @@ import { PopoverShowMessage } from '@matreshka/client-bff-protocol/messages/bff-
 import type { DialogConfig } from '@matreshka/client-bff-protocol/types/dialog-config';
 import type { PopoverConfig } from '@matreshka/client-bff-protocol/types/popover-config';
 import { Subject, take } from 'rxjs';
-import { ServerComponent } from '../components/server/server-component';
-import { ServerComponentWrapperComponent } from '../components/server/server-component-wrapper/server-component-wrapper.component';
+import type { ServerComponent } from '../components/server/server-component';
+import type { ServerComponentWrapperComponent } from '../components/server/server-component-wrapper/server-component-wrapper.component';
+import { SERVER_COMPONENT_WRAPPER_COMPONENT } from '../tokens/server-component-wrapper-component';
 import { completeTargetedAction } from '../utils/targeted-action';
 import { ComponentHubService } from './component-hub.service';
 import { PostmanService } from './postman.service';
@@ -39,6 +40,9 @@ export class PopupService {
   private appRef = inject(ApplicationRef);
   private envInjector = inject(EnvironmentInjector);
   private document = inject(DOCUMENT);
+  private readonly wrapperComponent = inject(
+    SERVER_COMPONENT_WRAPPER_COMPONENT,
+  );
   close$ = new Subject<string>(); // parameter: component id
   readonly readyForDestroy$ = new Subject<string>();
   readonly destroyed$ = new Subject<string>();
@@ -141,7 +145,7 @@ export class PopupService {
           this.completePlatformAction(platformActionTarget);
           return;
         }
-        const ref = createComponent(ServerComponentWrapperComponent, {
+        const ref = createComponent(this.wrapperComponent, {
           environmentInjector: this.envInjector,
         });
         ref.setInput('id', config.id);
@@ -198,7 +202,7 @@ export class PopupService {
             }
             return;
           }
-          const ref = createComponent(ServerComponentWrapperComponent, {
+          const ref = createComponent(this.wrapperComponent, {
             environmentInjector: this.envInjector,
           });
           ref.setInput('id', config.id);

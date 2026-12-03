@@ -5,6 +5,7 @@ import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/serve
 import { OverlayAnchor } from '@matreshka/client-bff-protocol/types/container-overlay';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ComponentHubService } from '../../../services/component-hub.service';
+import { SERVER_COMPONENT_WRAPPER_COMPONENT } from '../../../tokens/server-component-wrapper-component';
 import { SERVER_COMPONENTS_LIST_COMPONENT } from '../../../tokens/server-components-list-component';
 import * as colorRegister from '../../../utils/register-colors';
 import { ServerComponentConfig } from '../server-component-config';
@@ -67,6 +68,10 @@ describe('ServerComponentWrapperComponent', () => {
         {
           provide: SERVER_COMPONENTS_LIST_COMPONENT,
           useValue: StubComponentsListComponent,
+        },
+        {
+          provide: SERVER_COMPONENT_WRAPPER_COMPONENT,
+          useValue: ServerComponentWrapperComponent,
         },
       ],
     }).compileComponents();
@@ -141,6 +146,7 @@ describe('ServerComponentWrapperComponent', () => {
           },
           overlays: [
             {
+              id: 'overlay-1',
               anchors: [OverlayAnchor.Bottom, OverlayAnchor.Center],
               component: overlayChild,
             },

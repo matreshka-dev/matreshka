@@ -526,30 +526,33 @@ const frostedHeaderColorToken: ColorToken = {
 
 → `--background-color-mask-image: linear-gradient(180deg, black, black 70%, transparent 100%)`
 
-Типичный сценарий — `surface` в overlay с полупрозрачным фоном и `ComponentAnimationEffect.BackdropBlur` в `onShow`: mask затухает к краю, чтобы размытие не обрывалось резкой границей.
+Типичный сценарий — полупрозрачный слой в overlay и `ComponentAnimationEffect.BackdropBlur` на **host** `overlay()` (не на вложенном `surface`): `backdrop-filter` иначе размывает только то, что внутри оверлея, а не UI под ним. Mask на color token затухает к краю, чтобы размытие не обрывалось резкой границей. Подробнее — [overlays.md](../guides/overlays.md#backdropblur-только-на-host-overlay).
 
 ```ts
-import { ComponentAnimationEffect } from "@matreshka/bff/core";
-import { local } from "@matreshka/bff/core/local";
+import { overlay, OverlayAnchor, surface } from "@matreshka/bff/components";
+import { ComponentAnimationEffect, local } from "@matreshka/bff/core";
 
-surface(
-  {
-    // Декоративный blur без hit-target: клики проходят сквозь surface в оверлее.
-    pointerTransparent: true,
-    onShow: local.animate({
-      duration: 0,
-      effects: {
-        [ComponentAnimationEffect.BackdropBlur]: { 0: 0, 100: 16 },
-      },
-    }),
-    colors: {
-      [ColorRole.Background]: frostedHeaderColorToken,
+overlay({
+  anchors: [OverlayAnchor.Top, OverlayAnchor.Start, OverlayAnchor.End],
+  onShow: local.animate({
+    duration: 0,
+    effects: {
+      [ComponentAnimationEffect.BackdropBlur]: { 0: 0, 100: 16 },
     },
-  },
-  [
-    /* контент */
-  ],
-);
+  }),
+  component: surface(
+    {
+      // Декоративный слой без hit-target: клики проходят сквозь surface.
+      pointerTransparent: true,
+      colors: {
+        [ColorRole.Background]: frostedHeaderColorToken,
+      },
+    },
+    [
+      /* контент */
+    ],
+  ),
+});
 ```
 
 ### Как зарегистрировать палитру

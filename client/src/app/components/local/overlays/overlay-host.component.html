@@ -1,0 +1,23 @@
+@if (display$ | async) {
+  @let flags = overlayAnchorFlags(overlay());
+  <div
+    #host
+    [class]="'overlay ' + parentClass() + '-overlay stack'"
+    [class.component-overlay-anchor-top]="flags.top"
+    [class.component-overlay-anchor-bottom]="flags.bottom"
+    [class.component-overlay-anchor-middle]="flags.middle"
+    [class.component-overlay-anchor-start]="flags.start"
+    [class.component-overlay-anchor-end]="flags.end"
+    [class.component-overlay-anchor-center]="flags.center"
+    [style.z-index]="overlayStackZIndex(overlay(), platform())"
+    [style.view-transition-name]="
+      platform() ? 'overlay-' + overlay().id : null
+    "
+    [style.view-transition-class]="platform() ? 'vt-app-overlay' : null"
+  >
+    <ng-container
+      [ngComponentOutlet]="listComponent"
+      [ngComponentOutletInputs]="{ components: [overlay().component] }"
+    ></ng-container>
+  </div>
+}

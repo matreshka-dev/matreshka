@@ -14,11 +14,7 @@ export function serializeComponentList(
 export function serializeOverlays(
   overlays: readonly Overlay[],
 ): SharedOverlay<ServerComponentConfig>[] {
-  return overlays.map((o) => ({
-    anchors: o.anchors,
-    component: o.component.serialize(),
-    ...(o.priority !== undefined ? { priority: o.priority } : {}),
-  }));
+  return overlays.map((o) => o.serialize());
 }
 
 /** Сериализует overlays для клиента; при отсутствии или пустом массиве — `undefined` (ключ не попадает в JSON). */

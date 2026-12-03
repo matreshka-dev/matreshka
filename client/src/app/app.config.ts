@@ -81,6 +81,7 @@ import { PageComponent } from './components/server/page/page.component';
 import { PopoverDependencies } from './components/server/popover/popover-config';
 import { PopoverComponent } from './components/server/popover/popover.component';
 import { ServerComponentDependencies } from './components/server/server-component-config';
+import { ServerComponentWrapperComponent } from './components/server/server-component-wrapper/server-component-wrapper.component';
 import { SERVER_COMPONENTS } from './components/server/server-components-injection-token';
 import { ServerComponentsListComponent } from './components/server/server-components-list/server-components-list.component';
 import { StackDependencies } from './components/server/stack/stack-config';
@@ -91,6 +92,7 @@ import { IosPlatform } from './platforms/ios-platform';
 import { PLATFORM } from './platforms/platform';
 import { registerBffToClientMessages } from './register-bff-to-client-messages';
 import { EnvironmentService } from './services/environment.service';
+import { SERVER_COMPONENT_WRAPPER_COMPONENT } from './tokens/server-component-wrapper-component';
 import { SERVER_COMPONENTS_LIST_COMPONENT } from './tokens/server-components-list-component';
 
 // Небольшой костыль чтобы отслеживать события back и forward в браузере и для них блокировать анимацию перехода
@@ -108,6 +110,10 @@ export const appConfig: ApplicationConfig = {
     {
       provide: SERVER_COMPONENTS_LIST_COMPONENT, // Чтобы избежать циклических зависимостей
       useValue: ServerComponentsListComponent,
+    },
+    {
+      provide: SERVER_COMPONENT_WRAPPER_COMPONENT,
+      useValue: ServerComponentWrapperComponent,
     },
     {
       provide: SERVER_COMPONENTS,

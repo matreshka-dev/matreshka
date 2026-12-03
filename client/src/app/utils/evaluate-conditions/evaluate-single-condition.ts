@@ -5,6 +5,7 @@ import type { SerializedOperand } from '@matreshka/client-bff-protocol/types/ser
 import { fetchFromObject } from '@matreshka/shared/utils/fetch-from-object';
 import { resolveSerializedOperand } from '@matreshka/shared/utils/serialized-operand';
 import { arrayLengthMatches } from './array-length-matches';
+import { evaluateColorSchemeCondition } from './evaluate-color-scheme-condition';
 import type { EvaluateConditionsOptions } from './evaluate-conditions-options';
 import { evaluateConnectionCondition } from './evaluate-connection-condition';
 import { evaluateDeviceCondition } from './evaluate-device-condition';
@@ -131,6 +132,9 @@ export function evaluateSingleCondition(
         options.getServerConnected,
         options.getNetworkOnline,
       );
+    case ConditionType.ColorSchemeLight:
+    case ConditionType.ColorSchemeDark:
+      return evaluateColorSchemeCondition(condition, options.getColorScheme);
   }
 
   return false;

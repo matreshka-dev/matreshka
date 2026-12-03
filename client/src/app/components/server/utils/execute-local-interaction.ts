@@ -1,7 +1,7 @@
 import type { ServerComponentInteraction } from '@matreshka/client-bff-protocol/types/server-component-interaction';
-import { ComponentHubService } from '../../../services/component-hub.service';
-import { ContextHubService } from '../../../services/context-hub.service';
-import { PopupService } from '../../../services/popup.service';
+import type { ComponentHubService } from '../../../services/component-hub.service';
+import type { ContextHubService } from '../../../services/context-hub.service';
+import type { PopupService } from '../../../services/popup.service';
 import {
   applyContextPatch,
   applyContextValueUpdates,

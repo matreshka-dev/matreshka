@@ -1,6 +1,5 @@
 export * from "./actions/server-action";
 
-export { OverlayAnchor } from "@matreshka/client-bff-protocol/types/container-overlay";
 export * from "./aliases/button";
 export * from "./aliases/column";
 export * from "./aliases/row";
@@ -11,7 +10,7 @@ export * from "./enum/scroll-to-position";
 export * from "./enum/text-input-kind";
 export * from "./enum/textarea-resize";
 
-export * from "./types/container-overlay";
+export * from "./overlay";
 
 export * from "./charts/bar-chart";
 export * from "./charts/chart";

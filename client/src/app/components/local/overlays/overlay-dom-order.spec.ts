@@ -17,6 +17,7 @@ function overlay(
   priority?: number,
 ): Overlay {
   return {
+    id: `overlay-${id}`,
     anchors,
     component: { id, class: 'text' } as Overlay['component'],
     ...(priority !== undefined ? { priority } : {}),

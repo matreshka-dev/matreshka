@@ -6,9 +6,10 @@
  *
  * Пакеты без зависимостей друг на друга публикуются параллельно.
  * Между волнами нет опроса registry: npm publish завершается после приёма tarball.
- * После workspace-пакетов собирает и публикует production-бандлы клиента
- * (@matreshka/client-<platform>). dist-tag совместимости ставится только на
- * пакеты, опубликованные в этом запуске (bff и/или client-*).
+ * Сначала собирает production-бандлы клиента (@matreshka/client-<platform>),
+ * затем публикует workspace-пакеты и уже собранные client-*. dist-tag
+ * совместимости ставится только на пакеты, опубликованные в этом запуске
+ * (bff и/или client-*).
  */
 import { execFile, spawn } from "node:child_process";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -318,6 +319,23 @@ const willPublish =
   workspaceToPublish.some((wave) => wave.length > 0) ||
   clientToPublish.length > 0;
 
+/** @type {{ name: string, platform: string, local: string, staging?: string }[]} */
+const clientReady = [];
+
+if (clientToPublish.length) {
+  logSection("build");
+  for (const item of clientToPublish) {
+    if (dryRun) {
+      logLine(`${item.name}@${item.local}  build ${item.platform}  (dry-run)`);
+      clientReady.push(item);
+      continue;
+    }
+    await buildClientPlatform(item.platform);
+    const { staging } = await prepareClientStaging(item.platform, item.local);
+    clientReady.push({ ...item, staging });
+  }
+}
+
 if (willPublish) {
   logSection("publish");
 }
@@ -329,13 +347,11 @@ for (const toPublish of workspaceToPublish) {
   published.push(...toPublish);
 }
 
-for (const item of clientToPublish) {
+for (const item of clientReady) {
   if (dryRun) {
-    logLine(`${item.name}@${item.local}  build ${item.platform}  (dry-run)`);
+    logLine(`${item.name}@${item.local}  (dry-run)`);
   } else {
-    await buildClientPlatform(item.platform);
-    const { staging } = await prepareClientStaging(item.platform, item.local);
-    await publishClientPackage(item.name, item.local, staging);
+    await publishClientPackage(item.name, item.local, item.staging);
   }
   published.push(item);
 }

@@ -18,6 +18,7 @@ import { ComponentContextDependencyHolds } from './component-hub/component-conte
 import { ComponentContextReaction } from './component-hub/component-context-reaction';
 import { ComponentEntryLifecycle } from './component-hub/component-entry-lifecycle';
 import { ComponentReadyLoader } from './component-hub/component-ready.loader';
+import { ColorSchemeStatusService } from './color-scheme-status.service';
 import { ContextHubService } from './context-hub.service';
 import { NetworkStatusService } from './network-status.service';
 import { PostmanService } from './postman.service';
@@ -40,6 +41,7 @@ export class ComponentHubService {
   private readonly contextHub = inject(ContextHubService);
   private readonly postman = inject(PostmanService);
   private readonly networkStatus = inject(NetworkStatusService);
+  private readonly colorSchemeStatus = inject(ColorSchemeStatusService);
   private readonly contextDependencyHolds = inject(
     ComponentContextDependencyHolds,
   );
@@ -68,6 +70,7 @@ export class ComponentHubService {
         ),
       () => this.postman.connected(),
       () => this.networkStatus.online(),
+      () => this.colorSchemeStatus.scheme(),
     );
 
     this.readyLoader = new ComponentReadyLoader(
@@ -111,18 +114,19 @@ export class ComponentHubService {
     merge(
       this.postman.connected$.pipe(distinctUntilChanged()),
       this.networkStatus.online$.pipe(distinctUntilChanged()),
+      this.colorSchemeStatus.scheme$.pipe(distinctUntilChanged()),
     )
       .pipe(skip(1))
       .subscribe(() => this.refreshResolvedConfigsForConnectionChange());
   }
 
-  /** Проверка conditions (видимость, actions, rules) с учётом контекста, устройства и соединения. */
+  /** Проверка conditions (видимость, actions, rules) с учётом контекста, устройства, соединения и схемы. */
   conditionsMet(conditions: Condition[]): boolean {
     return this.rules.conditionsMet(conditions);
   }
 
   /**
-   * Пересчёт rules при смене server/network статуса
+   * Пересчёт rules при смене server/network/color-scheme статуса
    * (условия без context refs иначе не триггерятся).
    */
   private refreshResolvedConfigsForConnectionChange(): void {

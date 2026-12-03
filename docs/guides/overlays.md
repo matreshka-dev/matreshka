@@ -10,24 +10,47 @@
 
 ## Базовая форма overlay
 
-На уровне типов overlay выглядит так:
+На BFF overlay — класс (не наследник `Component`) с фабрикой `overlay()`:
+
+```ts
+overlay({
+  anchors: [OverlayAnchor.Bottom, OverlayAnchor.End],
+  component: floatingActionComponent,
+  priority: 500, // optional
+  conditions: [server.disconnected()], // optional — показ host-слоя
+  onShow: local.animate({ ... }), // optional — lifecycle host
+  onHide: local.animate({ ... }), // optional
+});
+```
+
+В массивах `overlays` / `overlays()` / `setOverlays` допустимы только экземпляры класса (`overlay(...)` или `new Overlay(...)`), не plain object.
+
+На проводе (client) форма такая:
 
 ```ts
 type Overlay<TComponent> = {
+  id: string;
   anchors: [OverlayAnchor, ...OverlayAnchor[]];
   component: TComponent;
   priority?: number;
+  conditions?: Condition[];
+  interactions?: Partial<Record<"show" | "hide", ServerComponentInteraction[]>>;
 };
 ```
 
-То есть у overlay всегда есть:
+У overlay всегда есть:
 
+- `id` — instance id слоя (track, view-transition, target анимаций host);
 - `anchors` — якоря позиционирования;
 - `component` — компонент, который будет отображаться поверх.
 
 Опционально:
 
-- `priority` — порядок в DOM и CSS `z-index` на клиенте (default `500`). Меньше — раньше в DOM и ниже по слою.
+- `priority` — порядок в DOM и CSS `z-index` на клиенте (default `500`). Меньше — раньше в DOM и ниже по слою;
+- `conditions` — условия показа **host**-слоя (`div.overlay`), не вложенного component;
+- `interactions.show` / `interactions.hide` — lifecycle слоя (обычно `local.animate`, в т.ч. `BackdropBlur` / `Opacity` на host).
+
+Клики и остальная событийная модель остаются на `component`.
 
 ## `OverlayAnchor`
 
@@ -48,10 +71,10 @@ type Overlay<TComponent> = {
 Пример:
 
 ```ts
-{
+overlay({
   anchors: [OverlayAnchor.Bottom, OverlayAnchor.End],
   component: floatingActionComponent,
-}
+});
 ```
 
 Это означает: расположить overlay внизу у края `End` относительно доступной области данного контейнера. В LTR это будет нижний правый угол, а в RTL — нижний левый.
@@ -62,7 +85,8 @@ type Overlay<TComponent> = {
 
 - есть некоторый контейнер или visual host;
 - поверх него можно положить еще один компонент;
-- `anchors` задают, где именно этот overlay должен быть закреплен.
+- `anchors` задают, где именно этот overlay должен быть закреплен;
+- `conditions` / `onShow` / `onHide` относятся к **слою** (host), а layout/контент — к `component`.
 
 Это не то же самое, что `Popover`, потому что у `Popover` есть отдельный якорный компонент и своя логика открытия. Overlay — это именно встроенный механизм наложения компонента поверх контейнера или entry-узла.
 
@@ -80,10 +104,10 @@ type Overlay<TComponent> = {
 stack(
   {
     overlays: [
-      {
+      overlay({
         anchors: [OverlayAnchor.Top, OverlayAnchor.End],
         component: badgeComponent,
-      },
+      }),
     ],
   },
   [text("Карточка")],
@@ -107,10 +131,10 @@ stack(
 ```ts
 protected overlays() {
   return [
-    {
+    overlay({
       anchors: [OverlayAnchor.Bottom, OverlayAnchor.Center],
       component: floatingActionComponent,
-    },
+    }),
   ];
 }
 ```
@@ -133,10 +157,10 @@ protected overlays() {
 new Dialog({
   content: [text("Подтвердите действие")],
   overlays: [
-    {
+    overlay({
       anchors: [OverlayAnchor.Top, OverlayAnchor.End],
       component: closeButtonComponent,
-    },
+    }),
   ],
 });
 ```
@@ -155,10 +179,10 @@ new Dialog({
 
 ```ts
 currentClientPlatform().setOverlays([
-  {
+  overlay({
     anchors: [OverlayAnchor.Bottom, OverlayAnchor.Center],
     component: floatingActionComponent,
-  },
+  }),
 ]);
 ```
 
@@ -178,86 +202,61 @@ currentClientPlatform().setOverlays([
 
 Хорошо подходит для локальных наложений внутри одного блока.
 
-### 2. Overlay у `entry`-компонента
+### 2. Overlay у `Page` / `Dialog` / `Popover`
 
-Привязан к `Page`, `Dialog` или `Popover`.
+Относится ко всему entry-слою.
 
-Хорошо подходит для наложений внутри отдельного экрана или отдельного entry-слоя.
+Хорошо подходит для FAB, панелей и контролов, которые должны жить на уровне экрана или модального окна.
 
-### 3. Platform overlay
+### 3. Overlay у `clientPlatform`
 
-Привязан к платформенному уровню через `clientPlatform`.
+Глобален относительно клиента.
 
-Хорошо подходит для глобальных overlay-элементов приложения.
+Хорошо подходит для UI, который не должен исчезать при смене страницы.
 
-## Как выбрать правильный уровень
+## Conditions и анимации слоя
 
-Полезное короткое правило:
+Полный экранный «нет связи» и похожие mask-слои задавай на самом overlay, а не на inner `surface`.
 
-- если overlay относится к конкретной карточке, контейнеру или блоку — задавайте его у компонента;
-- если overlay относится ко всему экрану или отдельному dialog/popover — задавайте его у `Page` или другого `entry`-компонента;
-- если overlay должен жить над приложением как над платформой — используйте `currentClientPlatform().setOverlays(...)`.
+### `BackdropBlur` только на host overlay
 
-## Overlay и `Popover` — не одно и то же
+`ComponentAnimationEffect.BackdropBlur` — это CSS `backdrop-filter`: он размывает то, что **нарисовано позади элемента**. Host overlay (`div.overlay`) — внешний слой над страницей/контейнером; вложенный `component` лежит уже внутри этого слоя.
 
-Это важное различие:
-
-- overlay позиционируется через `anchors` внутри некоторого visual host;
-- `popover` открывается относительно якорного компонента и живёт как entry: `onEnter` / `onLeave`, а не `onShow` / `onHide`.
-
-Если нужен "плавающий компонент поверх контейнера" — обычно нужен overlay.
-
-Если нужно "всплывающее меню рядом с конкретной кнопкой" — обычно нужен `Popover`.
-
-## Практические примеры
-
-### Бейдж поверх карточки
+Если повесить `BackdropBlur` на вложенный `surface` / `stack`, фильтр чаще всего видит только содержимое **внутри** overlay (фон и соседей host), а не UI под оверлеем. Размытие фона приложения / страницы нужно задавать в **`onShow` / `onHide` самого `overlay()`**, на host.
 
 ```ts
-stack(
-  {
-    overlays: [
-      {
-        anchors: [OverlayAnchor.Top, OverlayAnchor.End],
-        component: text("NEW"),
+overlay({
+  anchors: [
+    OverlayAnchor.Top,
+    OverlayAnchor.Bottom,
+    OverlayAnchor.Start,
+    OverlayAnchor.End,
+  ],
+  priority: 1000,
+  conditions: [server.disconnected()],
+  onShow: [
+    local.animate({
+      duration: 0,
+      effects: {
+        [ComponentAnimationEffect.BackdropBlur]: { 0: 0, 100: 8 },
       },
-    ],
-  },
-  [text("Карточка товара")],
-);
-```
-
-### Floating action button на странице
-
-```ts
-protected overlays() {
-  return [
-    {
-      anchors: [OverlayAnchor.Bottom, OverlayAnchor.End],
-      component: createButton,
+    }),
+    local.animate({
+      duration: 300,
+      effects: {
+        [ComponentAnimationEffect.Opacity]: { 0: 0, 100: 1 },
+      },
+    }),
+  ],
+  onHide: local.animate({
+    duration: 100,
+    effects: {
+      [ComponentAnimationEffect.Opacity]: { 0: 1, 100: 0 },
     },
-  ];
-}
+  }),
+  // layout / цвет / дети — без BackdropBlur
+  component: surface({ colors: { ... } }, [/* контент */]),
+});
 ```
 
-### Глобальный platform overlay
-
-```ts
-async boot() {
-  currentClientPlatform().setOverlays([
-    {
-      anchors: [OverlayAnchor.Bottom, OverlayAnchor.Center],
-      component: globalActionComponent,
-    },
-  ]);
-
-  return super.boot();
-}
-```
-
-## Что читать дальше
-
-Основы пройдены.
-
-**Следующий шаг:** [Cookbook](../recipes/cookbook.md) — закрепите материал на
-коротких прикладных сценариях.
+Итог: `conditions` и `BackdropBlur` — на overlay; контент и обычный layout — на `component`.

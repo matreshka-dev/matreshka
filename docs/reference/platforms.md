@@ -344,10 +344,10 @@ await firstValueFrom(
 ```ts
 await firstValueFrom(
   currentClientPlatform().setOverlays([
-    {
+    overlay({
       anchors: [OverlayAnchor.Bottom, OverlayAnchor.Center],
       component: floatingActionComponent,
-    },
+    }),
   ]),
 );
 ```

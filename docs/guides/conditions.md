@@ -1,15 +1,22 @@
 # Conditions
 
-Условия управляют тем, что видит и получает пользователь: показать компонент, переопределить его свойства или выполнить действие. Клиент проверяет условия по текущим данным `Context`, типу устройства и статусу соединения.
+Условия управляют тем, что видит и получает пользователь: показать компонент, переопределить его свойства или выполнить действие. Клиент проверяет условия по текущим данным `Context`, типу устройства, статусу соединения и цветовой схеме.
 
 ```ts
-import { when, device, network, server } from "@matreshka/bff/core/conditions";
+import {
+  when,
+  device,
+  network,
+  server,
+  colorScheme,
+} from "@matreshka/bff/core/conditions";
 ```
 
 - `when` — условия по данным в контексте (значения и массивы);
 - `device` — условия по типу устройства;
 - `network` — глобальная сеть по `Navigator.onLine`;
-- `server` — открыт ли транспорт к BFF (WebSocket / EventSource).
+- `server` — открыт ли транспорт к BFF (WebSocket / EventSource);
+- `colorScheme` — эффективная светлая или тёмная тема клиента.
 
 ## Быстрый старт
 
@@ -137,6 +144,36 @@ stack(
   },
   [text("Что-то не так с подключением")],
 );
+```
+
+## Условия по цветовой схеме (`colorScheme`)
+
+Эффективная тема UI (`light` / `dark`), а не preference (`system`):
+
+1. если на `html` задан `data-color-scheme="light"|"dark"` — берётся он;
+2. иначе — `prefers-color-scheme` системы.
+
+| Условие               | Когда истинно           |
+| --------------------- | ----------------------- |
+| `colorScheme.light()` | эффективная схема light |
+| `colorScheme.dark()`  | эффективная схема dark  |
+
+```ts
+image(
+  {
+    rules: [
+      {
+        conditions: [colorScheme.dark()],
+        overrides: {
+          // тёмный вариант ассета
+        },
+      },
+    ],
+  },
+  lightAsset,
+);
+
+stack({ conditions: [colorScheme.dark()] }, [text("Только в тёмной теме")]);
 ```
 
 ## Группы условий (AND / OR)
