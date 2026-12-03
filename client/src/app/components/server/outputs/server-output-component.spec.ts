@@ -18,6 +18,7 @@ import { PostmanService } from '../../../services/postman.service';
 import { SsrService } from '../../../services/ssr.service';
 import { TestPostmanService } from '../../../services/tests/test-postman.service';
 import { TestSsrService } from '../../../services/tests/test-ssr.service';
+import { SERVER_COMPONENT_WRAPPER_COMPONENT } from '../../../tokens/server-component-wrapper-component';
 import { SERVER_COMPONENTS } from '../server-components-injection-token';
 import { ServerOutputComponent } from './server-output-component';
 import { TextOutputDependencies } from './text-output/text-output-config';
@@ -91,6 +92,10 @@ describe('ServerOutputComponent', () => {
           provide: PLATFORM,
           useClass: TestPlatform,
         },
+        {
+          provide: SERVER_COMPONENT_WRAPPER_COMPONENT,
+          useValue: class {},
+        },
       ],
     });
 
@@ -115,6 +120,31 @@ describe('ServerOutputComponent', () => {
         componentHub.deleteConfig(currentConfig);
       }
     }
+  });
+
+  describe('static value и config$', () => {
+    it('обновляет value при смене properties.value в config$ (rules / colorScheme)', () => {
+      config.properties.value = 'light-asset';
+      const { component } = createOutputComponent(config);
+      expect(component.value()).toBe('light-asset');
+
+      const entry = (
+        componentHub as unknown as {
+          store: {
+            getEntry: (id: string) => {
+              config: OutputConfig<string>;
+              configSubject: { next: (value: OutputConfig<string>) => void };
+            };
+          };
+        }
+      ).store.getEntry(config.id);
+      entry.config.properties.value = 'dark-asset';
+      entry.configSubject.next(
+        structuredClone(entry.config) as OutputConfig<string>,
+      );
+
+      expect(component.value()).toBe('dark-asset');
+    });
   });
 
   describe('инициализация и обновление через properties.key (ContextHub)', () => {

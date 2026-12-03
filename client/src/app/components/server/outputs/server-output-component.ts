@@ -27,11 +27,14 @@ export abstract class ServerOutputComponent<
 
   override ngOnInit() {
     super.ngOnInit();
+    const hasRef =
+      'ref' in this.config.properties && !!this.config.properties.ref;
+
     if ('value' in this.config.properties) {
       this.value.set(this.config.properties.value);
     }
-    if ('ref' in this.config.properties && this.config.properties.ref) {
-      const key = this.config.properties.ref;
+    if (hasRef) {
+      const key = this.config.properties.ref!;
       const initial = this.readContextRef(key);
       this.value.set(
         !initial.loaded || typeof initial.value === 'undefined'
@@ -62,7 +65,37 @@ export abstract class ServerOutputComponent<
         .subscribe(() => {
           this.applyContextRef(key);
         });
+      return;
     }
+
+    // Static value: rules (colorScheme / connection / …) меняют properties.value
+    // через config$ — без синхронизации value() остаётся от первого ngOnInit.
+    this.componentHub
+      .config$(this.id())
+      ?.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((config) => {
+        this.applyStaticValueFromConfig(config as T);
+      });
+  }
+
+  private applyStaticValueFromConfig(config: T): void {
+    const properties = config.properties;
+    if (!properties || !('value' in properties)) {
+      return;
+    }
+    const next = properties.value as ValueType;
+    const current = this.value();
+    if (current === next) {
+      return;
+    }
+    if (
+      typeof current === 'object' &&
+      typeof next === 'object' &&
+      JSON.stringify(current) === JSON.stringify(next)
+    ) {
+      return;
+    }
+    this.value.set(next);
   }
 
   /** loaded: false — индексный контекст плейсхолдера ещё не загружен. */
