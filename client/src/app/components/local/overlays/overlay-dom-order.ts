@@ -1,7 +1,7 @@
 import {
   OVERLAY_DEFAULT_PRIORITY,
   OverlayAnchor,
-} from '@matreshka/client-bff-protocol/types/container-overlay';
+} from '@matreshka/client-bff-protocol/types/overlay';
 import type { Overlay } from '../../server/server-component-config';
 
 export type OverlayAnchorFlags = {

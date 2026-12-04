@@ -17,6 +17,8 @@ overlay({
   anchors: [OverlayAnchor.Bottom, OverlayAnchor.End],
   component: floatingActionComponent,
   priority: 500, // optional
+  surface: true, // optional — класс `.surface` на host
+  colors: { [ColorRole.Background]: token }, // optional — paint / наследование на host
   conditions: [server.disconnected()], // optional — показ host-слоя
   onShow: local.animate({ ... }), // optional — lifecycle host
   onHide: local.animate({ ... }), // optional
@@ -33,6 +35,8 @@ type Overlay<TComponent> = {
   anchors: [OverlayAnchor, ...OverlayAnchor[]];
   component: TComponent;
   priority?: number;
+  surface?: boolean;
+  colors?: Partial<Record<ColorRole, string>>;
   conditions?: Condition[];
   interactions?: Partial<Record<"show" | "hide", ServerComponentInteraction[]>>;
 };
@@ -47,6 +51,8 @@ type Overlay<TComponent> = {
 Опционально:
 
 - `priority` — порядок в DOM и CSS `z-index` на клиенте (default `500`). Меньше — раньше в DOM и ниже по слою;
+- `surface` — класс `.surface` на host (рисует `background` / `mask-image` из CSS vars);
+- `colors` — color token id по ролям на host (как у Component); без `surface: true` фон host не рисуется, vars наследуются детям;
 - `conditions` — условия показа **host**-слоя (`div.overlay`), не вложенного component;
 - `interactions.show` / `interactions.hide` — lifecycle слоя (обычно `local.animate`, в т.ч. `BackdropBlur` / `Opacity` на host).
 
@@ -224,6 +230,25 @@ currentClientPlatform().setOverlays([
 
 Если повесить `BackdropBlur` на вложенный `surface` / `stack`, фильтр чаще всего видит только содержимое **внутри** overlay (фон и соседей host), а не UI под оверлеем. Размытие фона приложения / страницы нужно задавать в **`onShow` / `onHide` самого `overlay()`**, на host.
 
+Для frosted chrome (шапка/подвал поверх скролла) **blur, фон и `mask` должны быть на одном узле** — на host: `surface: true` + `colors.Background` (токен с `mask`) + `BackdropBlur` в `onShow`. Layout и контролы — в `component` без своего full-bleed Background.
+
+```ts
+overlay({
+  anchors: [OverlayAnchor.Top, OverlayAnchor.Start, OverlayAnchor.End],
+  surface: true,
+  colors: { [ColorRole.Background]: frostedHeaderColorToken },
+  onShow: local.animate({
+    duration: 0,
+    effects: {
+      [ComponentAnimationEffect.BackdropBlur]: { 0: 0, 100: 3 },
+    },
+  }),
+  component: /* layout / controls без Background */,
+});
+```
+
+Полный экранный mask-слой (например «нет связи») по-прежнему может красить вложенный `surface`, а blur держать на host:
+
 ```ts
 overlay({
   anchors: [
@@ -254,9 +279,8 @@ overlay({
       [ComponentAnimationEffect.Opacity]: { 0: 1, 100: 0 },
     },
   }),
-  // layout / цвет / дети — без BackdropBlur
   component: surface({ colors: { ... } }, [/* контент */]),
 });
 ```
 
-Итог: `conditions` и `BackdropBlur` — на overlay; контент и обычный layout — на `component`.
+Итог: `conditions`, `BackdropBlur` и (для frosted) `surface`/`colors` — на overlay; контент и обычный layout — на `component`.

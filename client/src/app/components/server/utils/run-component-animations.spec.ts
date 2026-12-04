@@ -138,6 +138,64 @@ describe('runComponentAnimations', () => {
     );
   });
 
+  it('мапит Rotate в transform rotate(...deg)', async () => {
+    const animate = vi.fn(() => ({
+      finished: Promise.resolve(),
+    }));
+    const element = { animate } as unknown as HTMLElement;
+
+    await runComponentAnimations(element, [
+      {
+        duration: 800,
+        effects: {
+          [ComponentAnimationEffect.Rotate]: {
+            0: 0,
+            100: 360,
+          },
+        },
+      },
+    ]);
+
+    expect(animate).toHaveBeenCalledWith(
+      [
+        { offset: 0, transform: 'rotate(0deg)' },
+        { offset: 1, transform: 'rotate(360deg)' },
+      ],
+      expect.objectContaining({ duration: 800, fill: 'forwards' }),
+    );
+  });
+
+  it('совмещает Translate и Rotate в одном transform', async () => {
+    const animate = vi.fn(() => ({
+      finished: Promise.resolve(),
+    }));
+    const element = { animate } as unknown as HTMLElement;
+
+    await runComponentAnimations(element, [
+      {
+        duration: 200,
+        effects: {
+          [ComponentAnimationEffect.TranslateX]: {
+            0: 0,
+            100: 8,
+          },
+          [ComponentAnimationEffect.Rotate]: {
+            0: 0,
+            100: 90,
+          },
+        },
+      },
+    ]);
+
+    expect(animate).toHaveBeenCalledWith(
+      [
+        { offset: 0, transform: 'translateX(0px) rotate(0deg)' },
+        { offset: 1, transform: 'translateX(8px) rotate(90deg)' },
+      ],
+      expect.objectContaining({ duration: 200, fill: 'forwards' }),
+    );
+  });
+
   it('пробрасывает iterations и direction в WAAPI', async () => {
     const animate = vi.fn(() => ({
       finished: Promise.resolve(),
@@ -209,8 +267,8 @@ describe('runComponentAnimations', () => {
       }),
     );
     expect(finishedAccessed).toBe(false);
-    expect(isLoopingComponentAnimation(result[0]!)).toBe(true);
-    expect(getComponentAnimationPurpose(result[0]!)).toBeUndefined();
+    expect(isLoopingComponentAnimation(result[0])).toBe(true);
+    expect(getComponentAnimationPurpose(result[0])).toBeUndefined();
   });
 
   it('cancelLoopingComponentAnimations отменяет только looping', () => {

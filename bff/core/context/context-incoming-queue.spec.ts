@@ -50,6 +50,19 @@ function sleep(ms: number) {
   });
 }
 
+async function waitUntil(
+  predicate: () => boolean,
+  timeoutMs = 1000,
+): Promise<void> {
+  const startedAt = Date.now();
+  while (!predicate()) {
+    if (Date.now() - startedAt > timeoutMs) {
+      throw new Error("waitUntil timeout");
+    }
+    await sleep(5);
+  }
+}
+
 describe("Context incoming message queue", () => {
   it("обрабатывает сообщения разных клиентов в порядке поступления в очередь", async () => {
     const applyOrder: string[] = [];
@@ -86,18 +99,20 @@ describe("Context incoming message queue", () => {
       ]),
     );
 
-    await sleep(60);
+    await waitUntil(() => applyOrder.length === 2);
 
     expect(applyOrder).toEqual(["slow", "fast"]);
     expect(ctx.get("name")).toBe("fast");
   });
 
   it("не применяет patch после отвязки клиента во время async-валидации", async () => {
+    let validationFinished = false;
     const ctx = createContext({
       persistent: true,
       schema: z.object({
         name: z.string().transform(async (value) => {
           await sleep(30);
+          validationFinished = true;
           return value;
         }),
       }),
@@ -114,7 +129,9 @@ describe("Context incoming message queue", () => {
       ]),
     );
     source.destroy$.next(undefined);
-    await sleep(50);
+    await waitUntil(() => validationFinished);
+    // Дать handleTargetedClientMessage завершить early-return после unbind.
+    await sleep(0);
 
     expect(ctx.get("name")).toBe("keep");
   });

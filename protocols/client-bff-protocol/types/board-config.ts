@@ -1,5 +1,5 @@
 import { ServerComponentClass } from "../enums/server-component-class";
-import type { Overlay } from "./container-overlay";
+import type { Overlay } from "./overlay";
 import type { FlexItemSpec } from "./flex-item";
 import type { NestedItemBase } from "./nested-item-base";
 import type { ServerComponentConfig } from "./server-component-config";

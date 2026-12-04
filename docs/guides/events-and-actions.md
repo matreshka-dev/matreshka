@@ -221,6 +221,8 @@ button({
 бесконечного цикла используйте `AnimationIterations.Infinite` — клиент не ждёт
 `finished` и отменяет такую анимацию при hide/leave. Не ставьте `Infinite` на
 `onHide` / `onLeave`: leave-анимация должна быть конечной.
+Эффекты: `Opacity`, `Blur`, `BackdropBlur`, `TranslateX`, `TranslateY`,
+`Rotate` (градусы → CSS `rotate(...deg)`).
 
 ```ts
 import {

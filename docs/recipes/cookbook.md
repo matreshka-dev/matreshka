@@ -312,6 +312,36 @@ stack(
 
 `AnimationIterations.Infinite` не блокирует hide/leave: клиент снимает looping-анимацию при скрытии. Не используйте `Infinite` на `onHide` / `onLeave`.
 
+## Вращение (spinner)
+
+`ComponentAnimationEffect.Rotate` — угол в градусах (`rotate(...deg)`). Для бесконечного спиннера:
+
+```ts
+import {
+  local,
+  AnimationIterations,
+  ComponentAnimationEffect,
+  TimingFunction,
+} from "@matreshka/bff/core";
+
+image(
+  {
+    onShow: local.animate({
+      duration: 1000,
+      iterations: AnimationIterations.Infinite,
+      timingFunction: TimingFunction.Linear,
+      effects: {
+        [ComponentAnimationEffect.Rotate]: {
+          0: 0,
+          100: 360,
+        },
+      },
+    }),
+  },
+  spinnerSrc,
+);
+```
+
 ## Реакция на наведение курсора
 
 Задача: показать подсказку или изменить состояние при наведении — например, синхронизировать флаг в `Context` или запустить анимацию.
@@ -380,7 +410,7 @@ const banner = text("Сохранено");
 
 Задача: отдельно анимировать окно диалога и его подложку (`::backdrop`).
 
-Подложка настраивается свойством `backdrop` у `Dialog`, а не через общий `animate`. У немодального диалога (`modal: false`) подложки нет. Для размытия фона за элементом используйте `ComponentAnimationEffect.BackdropBlur` (`backdrop-filter: blur(...)`); `Blur` размывает сам элемент (`filter: blur(...)`). В **overlay** `BackdropBlur` задавайте на host через `overlay({ onShow / onHide })`, а не на вложенном `component`: иначе `backdrop-filter` размывает только содержимое внутри оверлея — см. [overlays.md](../guides/overlays.md#backdropblur-только-на-host-overlay). Чтобы размытие к краю затухало (шапка/composer поверх скролла), задайте `mask` с `ColorTokenMaskType.LinearGradient` на color token — см. [client-settings.md](../reference/client-settings.md#mask-mask-image-для-linear-gradient).
+Подложка настраивается свойством `backdrop` у `Dialog`, а не через общий `animate`. У немодального диалога (`modal: false`) подложки нет. Для размытия фона за элементом используйте `ComponentAnimationEffect.BackdropBlur` (`backdrop-filter: blur(...)`); `Blur` размывает сам элемент (`filter: blur(...)`). В **overlay** `BackdropBlur` задавайте на host через `overlay({ onShow / onHide })`, а не на вложенном `component`: иначе `backdrop-filter` размывает только содержимое внутри оверлея — см. [overlays.md](../guides/overlays.md#backdropblur-только-на-host-overlay). Для frosted chrome (шапка/composer) на том же host нужны `surface: true` и `colors.Background`; чтобы размытие к краю затухало, задайте `mask` с `ColorTokenMaskType.LinearGradient` на color token — см. [client-settings.md](../reference/client-settings.md#mask-mask-image-для-linear-gradient).
 
 ```ts
 import { dialog, text } from "@matreshka/bff/components";

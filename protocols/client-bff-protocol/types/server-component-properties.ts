@@ -1,7 +1,7 @@
 import { ColorRole } from "../enums/color-role";
 import { TextAlign } from "../enums/text-align";
 import { TextDecoration } from "../enums/text-decoration";
-import type { Overlay as OverlayShape } from "./container-overlay";
+import type { Overlay as OverlayShape } from "./overlay";
 import type { FlexItemSpec } from "./flex-item";
 import type { FontStackToken } from "./fonts";
 import type { GridItem } from "./grid-item";

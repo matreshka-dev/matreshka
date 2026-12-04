@@ -1,4 +1,4 @@
-import { AsyncPipe, NgComponentOutlet } from '@angular/common';
+import { AsyncPipe, DOCUMENT, NgComponentOutlet } from '@angular/common';
 import {
   afterRenderEffect,
   ChangeDetectionStrategy,
@@ -21,6 +21,7 @@ import { NetworkStatusService } from '../../../services/network-status.service';
 import { PopupService } from '../../../services/popup.service';
 import { PostmanService } from '../../../services/postman.service';
 import { SERVER_COMPONENTS_LIST_COMPONENT } from '../../../tokens/server-components-list-component';
+import { syncConfigColorsToElement } from '../../../utils/sync-config-colors-to-element';
 import { watchConditions$ } from '../../../utils/watch-conditions';
 import type { Overlay } from '../../server/server-component-config';
 import {
@@ -53,6 +54,7 @@ export class OverlayHostComponent implements OnChanges {
 
   private readonly hostRef = viewChild<ElementRef<HTMLElement>>('host');
 
+  private readonly document = inject(DOCUMENT);
   private readonly contextHub = inject(ContextHubService);
   private readonly componentHub = inject(ComponentHubService);
   private readonly postman = inject(PostmanService);
@@ -65,6 +67,7 @@ export class OverlayHostComponent implements OnChanges {
   display$: Observable<boolean> = of(true);
   private showPlayed = false;
   private readonly destroyed$ = new Subject<void>();
+  private readonly appliedColorClasses = new Set<string>();
 
   readonly overlayAnchorFlags = overlayAnchorFlags;
   readonly overlayStackZIndex = overlayStackZIndex;
@@ -76,7 +79,17 @@ export class OverlayHostComponent implements OnChanges {
     });
     afterRenderEffect(() => {
       const host = this.hostRef()?.nativeElement;
-      if (!host || this.showPlayed) {
+      const overlay = this.overlay();
+      if (!host) {
+        return;
+      }
+      syncConfigColorsToElement(
+        this.document,
+        host,
+        overlay.colors,
+        this.appliedColorClasses,
+      );
+      if (this.showPlayed) {
         return;
       }
       this.showPlayed = true;

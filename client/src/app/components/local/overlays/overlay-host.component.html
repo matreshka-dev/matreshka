@@ -3,6 +3,7 @@
   <div
     #host
     [class]="'overlay ' + parentClass() + '-overlay stack'"
+    [class.surface]="overlay().surface === true"
     [class.component-overlay-anchor-top]="flags.top"
     [class.component-overlay-anchor-bottom]="flags.bottom"
     [class.component-overlay-anchor-middle]="flags.middle"

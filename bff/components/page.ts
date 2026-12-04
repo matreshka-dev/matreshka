@@ -15,7 +15,7 @@ import {
   EntryComponentInitConfig,
   EntryComponentProperties,
 } from "./entry-component";
-import type { Overlay } from "./types/container-overlay";
+import type { Overlay } from "./types/overlay";
 
 /**
  * Свойства страницы.

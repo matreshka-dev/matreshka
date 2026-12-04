@@ -2,7 +2,7 @@ import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ColorRole } from '@matreshka/client-bff-protocol/enums/color-role';
 import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/server-component-class';
-import { OverlayAnchor } from '@matreshka/client-bff-protocol/types/container-overlay';
+import { OverlayAnchor } from '@matreshka/client-bff-protocol/types/overlay';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ComponentHubService } from '../../../services/component-hub.service';
 import { SERVER_COMPONENT_WRAPPER_COMPONENT } from '../../../tokens/server-component-wrapper-component';

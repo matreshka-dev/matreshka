@@ -1,3 +1,4 @@
+import { ColorRole } from "../enums/color-role";
 import type { Condition } from "./condition";
 import type { ServerComponentInteraction } from "./server-component-interaction";
 
@@ -34,6 +35,16 @@ export type Overlay<TComponent> = {
    * Не переносит overlay в другой bucket.
    */
   priority?: number;
+  /**
+   * Класс `.surface` на host: рисует `background` / `mask-image` из CSS vars ролей.
+   * Для frosted chrome с `BackdropBlur` на host нужен вместе с {@link colors} Background.
+   */
+  surface?: boolean;
+  /**
+   * Color token id по ролям на host (как у Component.properties.colors).
+   * Без `surface: true` фон host не рисуется — vars только наследуются детям.
+   */
+  colors?: Partial<Record<ColorRole, string>>;
   /** Условия показа слоя (host), не вложенного component. */
   conditions?: Condition[];
   /**

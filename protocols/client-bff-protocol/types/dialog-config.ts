@@ -1,5 +1,5 @@
 import { ServerComponentClass } from "../enums/server-component-class";
-import type { OverlayAnchor } from "./container-overlay";
+import type { OverlayAnchor } from "./overlay";
 import type { DialogBackdropConfig } from "./dialog-backdrop-config";
 import type { EntryServerComponentConfig } from "./entry-server-component-config";
 import type {

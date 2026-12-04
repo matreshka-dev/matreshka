@@ -5,7 +5,7 @@ import { TextDecoration } from "@matreshka/client-bff-protocol/enums/text-decora
 import { ComponentCommandMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/component-command-message";
 import { ComponentInteractionMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/components/component-interaction-message";
 import { ColorToken } from "@matreshka/client-bff-protocol/types/color-token";
-import type { Overlay as ClientOverlayShape } from "@matreshka/client-bff-protocol/types/container-overlay";
+import type { Overlay as ClientOverlayShape } from "@matreshka/client-bff-protocol/types/overlay";
 import type { FontStackToken } from "@matreshka/client-bff-protocol/types/fonts";
 import type { GridItem } from "@matreshka/client-bff-protocol/types/grid-item";
 import type { ServerComponentConfig } from "@matreshka/client-bff-protocol/types/server-component-config";
@@ -39,7 +39,7 @@ import { assignSerializedOverlays } from "../core/utils/serialize-component-tree
 import { trackCreatedInstance } from "../core/utils/track-created-instances";
 import { ServerAction, ServerActionHandler } from "./actions/server-action";
 import type { EntryComponent } from "./entry-component";
-import type { Overlay } from "./types/container-overlay";
+import type { Overlay } from "./types/overlay";
 import { targetedClientComponentAction } from "./utils/targeted-client-component-action";
 /**
  * @prop colors - Цветовые схемы для раскраски

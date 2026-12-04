@@ -214,11 +214,13 @@ function formatDimensional(v: number | DimensionalValue): string {
 function buildTransformAtOffset(
   translateX: DimensionalKeyframeStops | undefined,
   translateY: DimensionalKeyframeStops | undefined,
+  rotate: Partial<Record<number, number>> | undefined,
   pct: number,
 ): string | undefined {
   const hasX = translateX && Object.keys(translateX).length > 0;
   const hasY = translateY && Object.keys(translateY).length > 0;
-  if (!hasX && !hasY) {
+  const hasRotate = rotate && Object.keys(rotate).length > 0;
+  if (!hasX && !hasY && !hasRotate) {
     return undefined;
   }
   const parts: string[] = [];
@@ -238,6 +240,10 @@ function buildTransformAtOffset(
         : 'translateY(0px)',
     );
   }
+  if (hasRotate) {
+    const rv = rotate[pct];
+    parts.push(rv !== undefined ? `rotate(${rv}deg)` : 'rotate(0deg)');
+  }
   return parts.join(' ');
 }
 
@@ -249,6 +255,7 @@ function buildKeyframesForPayload(
   const backdropBlur = payload.effects[ComponentAnimationEffect.BackdropBlur];
   const translateX = payload.effects[ComponentAnimationEffect.TranslateX];
   const translateY = payload.effects[ComponentAnimationEffect.TranslateY];
+  const rotate = payload.effects[ComponentAnimationEffect.Rotate];
 
   const merged = new Map<number, Keyframe>();
 
@@ -287,16 +294,24 @@ function buildKeyframesForPayload(
     }
   }
 
-  const translatePctSet = new Set<number>();
+  const transformPctSet = new Set<number>();
   for (const k of Object.keys(translateX ?? {})) {
-    translatePctSet.add(Number(k));
+    transformPctSet.add(Number(k));
   }
   for (const k of Object.keys(translateY ?? {})) {
-    translatePctSet.add(Number(k));
+    transformPctSet.add(Number(k));
   }
-  const sortedTranslate = [...translatePctSet].sort((a, b) => a - b);
-  for (const pct of sortedTranslate) {
-    const transform = buildTransformAtOffset(translateX, translateY, pct);
+  for (const k of Object.keys(rotate ?? {})) {
+    transformPctSet.add(Number(k));
+  }
+  const sortedTransform = [...transformPctSet].sort((a, b) => a - b);
+  for (const pct of sortedTransform) {
+    const transform = buildTransformAtOffset(
+      translateX,
+      translateY,
+      rotate,
+      pct,
+    );
     if (transform !== undefined) {
       mergeAtPercent(pct, { transform });
     }

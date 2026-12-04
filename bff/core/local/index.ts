@@ -17,6 +17,7 @@ export type {
   ComponentAnimationEffects,
   DimensionalKeyframeStops,
   OpacityKeyframeStops,
+  RotateKeyframeStops,
 } from "../actions/animate-component";
 
 /**

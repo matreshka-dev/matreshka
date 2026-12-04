@@ -11,6 +11,7 @@ export type {
   ComponentAnimationEffects,
   DimensionalKeyframeStops,
   OpacityKeyframeStops,
+  RotateKeyframeStops,
 } from "@matreshka/client-bff-protocol/types/component-animation";
 export type { DimensionalValue } from "@matreshka/client-bff-protocol/types/dimensional-value";
 export {

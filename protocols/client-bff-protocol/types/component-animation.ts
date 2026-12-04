@@ -6,6 +6,9 @@ export type { DimensionalValue } from "./dimensional-value";
 /** Прозрачность: безразмерное число 0…1. */
 export type OpacityKeyframeStops = Partial<Record<number, number>>;
 
+/** Угол поворота: число в градусах (CSS `rotate(...deg)`). */
+export type RotateKeyframeStops = Partial<Record<number, number>>;
+
 /**
  * Число — обратная совместимость: для blur трактуется как px на клиенте.
  */
@@ -20,4 +23,5 @@ export type ComponentAnimationEffects = Partial<{
   [ComponentAnimationEffect.BackdropBlur]: DimensionalKeyframeStops;
   [ComponentAnimationEffect.TranslateX]: DimensionalKeyframeStops;
   [ComponentAnimationEffect.TranslateY]: DimensionalKeyframeStops;
+  [ComponentAnimationEffect.Rotate]: RotateKeyframeStops;
 }>;

@@ -1,5 +1,7 @@
-import type { Overlay as WireOverlay } from "@matreshka/client-bff-protocol/types/container-overlay";
-import { OverlayAnchor } from "@matreshka/client-bff-protocol/types/container-overlay";
+import { ColorRole } from "@matreshka/client-bff-protocol/enums/color-role";
+import type { Overlay as WireOverlay } from "@matreshka/client-bff-protocol/types/overlay";
+import { OverlayAnchor } from "@matreshka/client-bff-protocol/types/overlay";
+import type { ColorToken } from "@matreshka/client-bff-protocol/types/color-token";
 import type { ServerComponentConfig } from "@matreshka/client-bff-protocol/types/server-component-config";
 import type { ServerComponentInteraction } from "@matreshka/client-bff-protocol/types/server-component-interaction";
 import * as crypto from "node:crypto";
@@ -7,6 +9,7 @@ import type { ComponentTreeNode } from "../core";
 import { LocalAction } from "../core/actions/local-action";
 import { Condition } from "../core/conditions";
 import { isComponentInstance } from "../core/types/component-tree-node";
+import { resolvePartialColorsToIds } from "../core/utils/color-roles-to-ids";
 
 export { OverlayAnchor };
 
@@ -15,6 +18,15 @@ export type OverlayInitConfig = {
   anchors: [OverlayAnchor, ...OverlayAnchor[]];
   component: ComponentTreeNode;
   priority?: number;
+  /**
+   * Класс `.surface` на host: рисует background/mask из CSS vars.
+   * Для frosted chrome с BackdropBlur на host — вместе с {@link colors} Background.
+   */
+  surface?: boolean;
+  /**
+   * Color tokens на host (как у Component). Без `surface: true` фон host не рисуется.
+   */
+  colors?: Partial<Record<ColorRole, ColorToken>>;
   conditions?: Condition[] | (() => Condition[]);
   /**
    * Lifecycle слоя (host): local actions, в т.ч. `local.animate` с BackdropBlur/Opacity.
@@ -34,6 +46,8 @@ export class Overlay {
   readonly anchors: [OverlayAnchor, ...OverlayAnchor[]];
   readonly component: ComponentTreeNode;
   readonly priority: number | undefined;
+  readonly surface: boolean | undefined;
+  readonly colors: Partial<Record<ColorRole, ColorToken>> | undefined;
 
   private readonly conditionsConfig:
     | Condition[]
@@ -48,6 +62,8 @@ export class Overlay {
     this.anchors = config.anchors;
     this.component = config.component;
     this.priority = config.priority;
+    this.surface = config.surface;
+    this.colors = config.colors;
     this.conditionsConfig = config.conditions;
     this.showActions = normalizeActions(config.onShow);
     this.hideActions = normalizeActions(config.onHide);
@@ -69,6 +85,17 @@ export class Overlay {
 
     if (this.priority !== undefined) {
       result.priority = this.priority;
+    }
+
+    if (this.surface === true) {
+      result.surface = true;
+    }
+
+    if (this.colors !== undefined) {
+      const colors = resolvePartialColorsToIds(this.colors);
+      if (Object.keys(colors).length > 0) {
+        result.colors = colors;
+      }
     }
 
     const conditions = this.resolveConditions();

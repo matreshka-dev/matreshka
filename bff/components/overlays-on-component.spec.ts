@@ -1,5 +1,6 @@
+import { ColorRole } from "@matreshka/client-bff-protocol/enums/color-role";
 import { ServerComponentClass } from "@matreshka/client-bff-protocol/enums/server-component-class";
-import { OverlayAnchor } from "@matreshka/client-bff-protocol/types/container-overlay";
+import { OverlayAnchor } from "@matreshka/client-bff-protocol/types/overlay";
 import { describe, expect, it } from "vitest";
 import {
   Client,
@@ -8,6 +9,7 @@ import {
   runWithClient,
   server,
 } from "../core";
+import { colorTokenId } from "../core/utils/color-token-id";
 import { overlay, stack, text } from "./index";
 
 describe("overlays на любом компоненте", () => {
@@ -62,6 +64,34 @@ describe("overlays на любом компоненте", () => {
     expect(overlays).toHaveLength(2);
     expect(overlays?.[0].priority).toBe(100);
     expect("priority" in (overlays?.[1] ?? {})).toBe(false);
+  });
+
+  it("сериализует surface и colors у overlay(), без ключей по умолчанию", () => {
+    const client = new Client();
+    const bg = { light: { default: "#edf0f2" } };
+    const withPaint = text({ value: "chrome" });
+    const plain = text({ value: "plain" });
+    const s = stack({
+      content: [],
+      overlays: [
+        overlay({
+          anchors: [OverlayAnchor.Top, OverlayAnchor.Start, OverlayAnchor.End],
+          surface: true,
+          colors: { [ColorRole.Background]: bg },
+          component: withPaint,
+        }),
+        overlay({
+          anchors: [OverlayAnchor.Bottom, OverlayAnchor.Center],
+          component: plain,
+        }),
+      ],
+    });
+    const config = runWithClient(client, () => s.serialize());
+    const overlays = config.properties?.overlays;
+    expect(overlays?.[0].surface).toBe(true);
+    expect(overlays?.[0].colors?.[ColorRole.Background]).toBe(colorTokenId(bg));
+    expect("surface" in (overlays?.[1] ?? {})).toBe(false);
+    expect("colors" in (overlays?.[1] ?? {})).toBe(false);
   });
 
   it("сериализует conditions и show/hide interactions у overlay()", () => {

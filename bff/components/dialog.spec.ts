@@ -1,5 +1,5 @@
 import { ColorRole } from "@matreshka/client-bff-protocol/enums/color-role";
-import { OverlayAnchor } from "@matreshka/client-bff-protocol/types/container-overlay";
+import { OverlayAnchor } from "@matreshka/client-bff-protocol/types/overlay";
 import { describe, expect, it } from "vitest";
 import {
   Client,

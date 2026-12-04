@@ -27,6 +27,7 @@ export type {
   ComponentAnimationEffects,
   DimensionalKeyframeStops,
   OpacityKeyframeStops,
+  RotateKeyframeStops,
 } from "./local";
 
 export * from "./types/client-settings";

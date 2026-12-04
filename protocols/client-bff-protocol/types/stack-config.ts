@@ -5,7 +5,7 @@ import { SafeAreaSide } from "../enums/safe-area-side";
 import { ServerComponentClass } from "../enums/server-component-class";
 import { StackCrossAxisAlign, StackMainAxisAlign } from "../enums/stack-align";
 import { StackDirection } from "../enums/stack-direction";
-import type { Overlay } from "./container-overlay";
+import type { Overlay } from "./overlay";
 import type { FlexItemSpec } from "./flex-item";
 import type { PaddingPx } from "./padding-px";
 import type { RadiusPx } from "./radius-px";

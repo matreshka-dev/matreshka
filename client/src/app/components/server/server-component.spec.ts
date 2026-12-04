@@ -10,7 +10,7 @@ import { TextDecoration } from '@matreshka/client-bff-protocol/enums/text-decora
 import { ContextInitMessage as BffToClientContextInitMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/context-init-message';
 import { ComponentClickMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-click-message';
 import { ComponentLeaveMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-leave-message';
-import { OverlayAnchor } from '@matreshka/client-bff-protocol/types/container-overlay';
+import { OverlayAnchor } from '@matreshka/client-bff-protocol/types/overlay';
 import type { ServerComponentInteraction } from '@matreshka/client-bff-protocol/types/server-component-interaction';
 import { PLATFORM } from '../../platforms/platform';
 import { TestPlatform } from '../../platforms/tests/test-platform';

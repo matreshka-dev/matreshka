@@ -17,7 +17,7 @@ import type { Observable, Subscription } from "rxjs";
 import { filter } from "rxjs";
 import { z } from "zod";
 import { Dialog, Popover } from "../components";
-import type { Overlay } from "../components/types/container-overlay";
+import type { Overlay } from "../components/types/overlay";
 import {
   dispatchWebMcpToolCall,
   type WebMcpTool,

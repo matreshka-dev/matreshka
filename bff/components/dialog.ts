@@ -1,6 +1,6 @@
 import { ServerComponentClass } from "@matreshka/client-bff-protocol/enums/server-component-class";
 import { DialogCloseMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/dialog/dialog-close-message";
-import { OverlayAnchor } from "@matreshka/client-bff-protocol/types/container-overlay";
+import { OverlayAnchor } from "@matreshka/client-bff-protocol/types/overlay";
 import type { DialogBackdropConfig } from "@matreshka/client-bff-protocol/types/dialog-backdrop-config";
 import type { DialogConfig } from "@matreshka/client-bff-protocol/types/dialog-config";
 import type { ServerComponentInteraction } from "@matreshka/client-bff-protocol/types/server-component-interaction";

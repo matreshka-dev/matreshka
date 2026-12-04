@@ -1,4 +1,4 @@
-import type { Overlay as OverlayShape } from '@matreshka/client-bff-protocol/types/container-overlay';
+import type { Overlay as OverlayShape } from '@matreshka/client-bff-protocol/types/overlay';
 import type {
   ServerComponentConfig,
   ServerComponentRule,
