@@ -3,7 +3,7 @@
   [class.server-components-list__overlay-host--dialog]="
     parent()?.class === 'dialog'
   "
-  [style]="overlayHostFlexStyles()"
+  [style]="overlayHostStyles()"
 >
   @for (overlay of overlaysBeforeContent(); track overlay.id) {
     <app-overlay-host

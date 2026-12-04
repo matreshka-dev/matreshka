@@ -9,6 +9,7 @@ import type {
   GridLine,
 } from '@matreshka/client-bff-protocol/types/grid-item';
 import type { RadiusPx } from '@matreshka/client-bff-protocol/types/radius-px';
+import { normalizeRadiusPx } from '../../../utils/normalize-radius-px';
 import { rem } from '../../../utils/rem';
 
 function gridLineToCss(value: GridLine): string {
@@ -89,6 +90,51 @@ export function calculateSizeStyles(opts: {
     styles['flex-shrink'] = flexItem.shrink;
   } else if (definiteBasis) {
     styles['flex-shrink'] = '0';
+  }
+  return styles;
+}
+
+/**
+ * Клип sibling-оверлеев на `.server-components-list__overlay-host` по radius родителя.
+ * Overlays — siblings контента (не children стека), поэтому radius/overflow стека их не
+ * ограничивают: без дубля на host BackdropBlur/surface вылезают за скруглённые углы.
+ */
+export function calculateOverlayHostClipStyles(opts: {
+  radius?: RadiusPx;
+}): Record<string, string> {
+  if (opts.radius === undefined) {
+    return {};
+  }
+
+  const corners = normalizeRadiusPx(opts.radius);
+  const values = [
+    corners.topStart,
+    corners.topEnd,
+    corners.bottomStart,
+    corners.bottomEnd,
+  ];
+  if (!values.some((value) => typeof value === 'number' && value > 0)) {
+    return {};
+  }
+
+  const styles: Record<string, string> = {
+    overflow: 'hidden',
+  };
+  const topStart = rem(corners.topStart);
+  const topEnd = rem(corners.topEnd);
+  const bottomStart = rem(corners.bottomStart);
+  const bottomEnd = rem(corners.bottomEnd);
+  if (topStart !== undefined) {
+    styles['border-start-start-radius'] = topStart;
+  }
+  if (topEnd !== undefined) {
+    styles['border-start-end-radius'] = topEnd;
+  }
+  if (bottomStart !== undefined) {
+    styles['border-end-start-radius'] = bottomStart;
+  }
+  if (bottomEnd !== undefined) {
+    styles['border-end-end-radius'] = bottomEnd;
   }
   return styles;
 }

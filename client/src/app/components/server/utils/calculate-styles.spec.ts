@@ -4,6 +4,7 @@ import { DimensionalUnit } from '@matreshka/client-bff-protocol/enums/dimensiona
 import {
   calculateGridItemStyles,
   calculateIconStyles,
+  calculateOverlayHostClipStyles,
   calculateSizeStyles,
 } from './calculate-styles';
 
@@ -41,6 +42,38 @@ describe('calculateIconStyles', () => {
       width: '1.5rem',
       height: '1.5rem',
       'flex-shrink': '0',
+    });
+  });
+});
+
+describe('calculateOverlayHostClipStyles', () => {
+  it('возвращает пустой объект без radius', () => {
+    expect(calculateOverlayHostClipStyles({})).toEqual({});
+  });
+
+  it('возвращает пустой объект при нулевом radius', () => {
+    expect(calculateOverlayHostClipStyles({ radius: 0 })).toEqual({});
+  });
+
+  it('дублирует числовой radius и ставит overflow:hidden', () => {
+    expect(calculateOverlayHostClipStyles({ radius: 24 })).toEqual({
+      overflow: 'hidden',
+      'border-start-start-radius': '1.5rem',
+      'border-start-end-radius': '1.5rem',
+      'border-end-start-radius': '1.5rem',
+      'border-end-end-radius': '1.5rem',
+    });
+  });
+
+  it('прокидывает только заданные углы', () => {
+    expect(
+      calculateOverlayHostClipStyles({
+        radius: { topStart: 8, topEnd: 16 },
+      }),
+    ).toEqual({
+      overflow: 'hidden',
+      'border-start-start-radius': '0.5rem',
+      'border-start-end-radius': '1rem',
     });
   });
 });

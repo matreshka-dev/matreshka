@@ -10,7 +10,10 @@ import {
   ServerComponentConfig,
   type Overlay,
 } from '../../server/server-component-config';
-import { calculateSizeStyles } from '../../server/utils/calculate-styles';
+import {
+  calculateOverlayHostClipStyles,
+  calculateSizeStyles,
+} from '../../server/utils/calculate-styles';
 import { sortOverlaysForDom } from './overlay-dom-order';
 import { OverlayHostComponent } from './overlay-host.component';
 
@@ -29,10 +32,16 @@ export class OverlaysComponent {
   /** Задан — основной контент в ng-content; префикс класса оверлея для якорных записей. */
   parent = input<ServerComponentConfig | undefined>(undefined);
 
-  /** Flex узла `overlay-host`: тот же расчёт, что у хоста из {@link ServerComponent.calculateStyles}. */
-  overlayHostFlexStyles = computed(() =>
-    calculateSizeStyles({ flexItem: this.parent()?.properties?.flexItem }),
-  );
+  /**
+   * Стили `.server-components-list__overlay-host`: flexItem как у родителя, плюс radius и
+   * overflow:hidden — overlays siblings контента, без клипа на host BackdropBlur уходит за углы.
+   */
+  overlayHostStyles = computed(() => ({
+    ...calculateSizeStyles({ flexItem: this.parent()?.properties?.flexItem }),
+    ...calculateOverlayHostClipStyles({
+      radius: this.parent()?.properties?.radius,
+    }),
+  }));
 
   overlaysBeforeContent = computed(() =>
     sortOverlaysForDom(this.overlays(), 'before'),
