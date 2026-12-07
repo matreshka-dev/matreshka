@@ -1,5 +1,6 @@
 import {
   ContextValuesMessage as BffToClientContextValuesMessage,
+  type ContextDiffBranch,
   type ContextDiffNode,
 } from "@matreshka/client-bff-protocol/messages/bff-to-client/context/index";
 import { JsonObject } from "@matreshka/client-bff-protocol/types/json";
@@ -22,7 +23,7 @@ export type ContextSyncOptions = {
 
 function hasChanges(
   diff: ContextDiffNode | undefined,
-): diff is ContextDiffNode {
+): diff is ContextDiffBranch {
   return !!diff && isContextDiffBranch(diff) && !isEmptyContextDiff(diff);
 }
 
