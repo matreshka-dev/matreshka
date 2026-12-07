@@ -1,8 +1,6 @@
 import {
-  ContextValuesMessage as BffToClientContextValuesMessage,
   ContextDestroyMessage,
   ContextInitMessage,
-  type ContextDiffNode,
 } from "@matreshka/client-bff-protocol/messages/bff-to-client/context/index";
 import {
   ContextInitMessage as ClientToBffContextInitMessage,
@@ -14,52 +12,30 @@ import { fetchFromObject } from "@matreshka/shared/utils/fetch-from-object";
 import { setObjectProperty } from "@matreshka/shared/utils/set-object-property";
 import {
   BehaviorSubject,
-  catchError,
-  concatMap,
   EMPTY,
   filter,
-  from,
   Observable,
   ReplaySubject,
-  Subject,
   Subscription,
   switchMap,
   take,
 } from "rxjs";
 import { Paths, PathValue } from "ts-essentials";
 import { z } from "zod";
-import { ContextLocalActionConfig } from "../../actions/context-local-action-config";
-import {
-  decContextValue,
-  DecContextValue,
-} from "../../actions/dec-context-value";
-import {
-  incContextValue,
-  IncContextValue,
-} from "../../actions/inc-context-value";
-import {
-  createSetContext,
-  LocalDataPathPatch,
-} from "../../actions/set-context";
-import {
-  ToggleContextValue,
-  toggleContextValue,
-} from "../../actions/toggle-context-value";
 import type { Client } from "../../session/client";
 import { currentClient } from "../../session/client-context";
 import { ContextUpdateDelivery } from "../../types/context-update-delivery";
-import type { WritableContextRefOfValue } from "../../types/context-value-ref";
 import { assertNonOverlappingContextPaths } from "../../utils/assert-non-overlapping-context-paths";
 import { assertSafeDottedPath } from "../../utils/assert-safe-dotted-path";
-import { zodDeepPick } from "../../utils/deep-pick";
 import { replaceContextKeys } from "../../utils/replace-context-keys";
 import { assertClientUpdateSchemaSupported } from "../assert-client-update-schema";
 import { ContextRef } from "../context-ref";
 import {
-  createContextDiff,
-  isContextDiffBranch,
-  isEmptyContextDiff,
-} from "../diff";
+  parseClientChange,
+  parseClientValuesPayload,
+} from "./client-update-validation";
+import { ContextIncomingQueue } from "./context-incoming-queue";
+import { createContextLocalApi } from "./context-local-api";
 import {
   bindClient,
   getContextById,
@@ -71,12 +47,11 @@ import {
   unbindClient,
   unregisterContext,
 } from "./context-registry";
+import { ContextSync } from "./context-sync";
 import {
   type ContextLocalApi,
   type ContextPathPatch,
   type ContextRuntimeInit,
-  type DataPathOf,
-  type Step,
 } from "./context.types";
 
 export type { ContextUpdateDelivery } from "../../types/context-update-delivery";
@@ -119,65 +94,25 @@ export class Context<
    */
   readonly persistent: boolean;
   /** Локальные (client-only) действия над данными этого контекста. */
-  readonly local = {
-    set: (patch: LocalDataPathPatch<T>, config?: ContextLocalActionConfig) =>
-      createSetContext(this, patch, config),
-    toggle: (
-      path: DataPathOf<T, boolean | undefined>,
-      config?: ContextLocalActionConfig,
-    ): ToggleContextValue =>
-      toggleContextValue(
-        this.ref(path) as WritableContextRefOfValue<boolean | undefined>,
-        config,
-      ),
-    inc: (
-      path: DataPathOf<T, number | undefined>,
-      step?: Step,
-      config?: ContextLocalActionConfig,
-    ): IncContextValue =>
-      incContextValue(
-        this.ref(path) as unknown as WritableContextRefOfValue<
-          number | undefined
-        >,
-        step ?? 1,
-        config,
-      ),
-    dec: (
-      path: DataPathOf<T, number | undefined>,
-      step?: Step,
-      config?: ContextLocalActionConfig,
-    ): DecContextValue =>
-      decContextValue(
-        this.ref(path) as unknown as WritableContextRefOfValue<
-          number | undefined
-        >,
-        step ?? 1,
-        config,
-      ),
-  } as ContextLocalApi<T, S>;
+  readonly local: ContextLocalApi<T, S> = createContextLocalApi(this);
   /** Реактивное хранилище инициализации контекста */
   private _init$ = new ReplaySubject<void>(1);
   readonly init$ = this._init$.asObservable();
-  /**
-   * Отслеживает, было ли изменение данных инициировано клиентом.
-   * Если да — синхронизация с клиентом не требуется.
-   */
-  private dataChangedByClient?: Client;
-
   private initDataCallback?: () => Promise<T>;
   private initPromise?: Promise<this>;
   private initializing = false;
   private destroyed = false;
-  private subscriptions = new Subscription();
-  private dataSubscription?: Subscription;
   private clientSubscriptions = new Map<Client, Subscription>();
-  /** Серверный set/replace уже сам отправил diff; в subscribeToDataChanges повторять не нужно. */
-  private skipNextDataSync = false;
-  /** Очередь входящих targeted-сообщений всех клиентов (последовательная обработка). */
-  private incomingClientMessages$ = new Subject<{
-    client: Client;
-    message: TargetedMessage;
-  }>();
+  /** Рассылка изменений клиентам и ожидание доставки. */
+  private readonly sync = new ContextSync<T>({
+    contextId: this.id,
+    getClients: () => getRegistryEntry(this.id)?.clients.keys() ?? [],
+    isSuppressed: () => this.initializing,
+  });
+  /** Последовательная обработка входящих сообщений клиентов. */
+  private readonly incoming = new ContextIncomingQueue((client, message) =>
+    this.handleTargetedClientMessage(client, message),
+  );
 
   private assertNotDestroyed() {
     if (this.destroyed) {
@@ -191,37 +126,6 @@ export class Context<
     if (!this.data$) {
       throw new Error(`Context ${this.id} is not initialized`);
     }
-  }
-
-  /**
-   * Клиентское `context-values` разрешено только по ключам {@link schema}.
-   * Нет схемы или ключ вне неё — `Error`, patch не применяется.
-   * Валидация через {@link zodDeepPick}: output **конечного** поля (leaf transform/refine).
-   * Transform/refine родительского object при dotted-patch не поддерживаются.
-   */
-  private async parseClientChange(
-    key: string,
-    value: unknown,
-  ): Promise<unknown> {
-    assertSafeDottedPath(key);
-
-    if (!this.schema) {
-      throw new Error(
-        `Context ${this.id} rejected client update for "${key}": validation schema is not set`,
-      );
-    }
-
-    let keySchema;
-    try {
-      keySchema = zodDeepPick(this.schema, key);
-    } catch (cause) {
-      const reason = cause instanceof Error ? cause.message : String(cause);
-      throw new Error(
-        `Context ${this.id} rejected client update for "${key}": key is not described in the validation schema (${reason})`,
-      );
-    }
-
-    return keySchema.parseAsync(value);
   }
 
   private async handleTargetedClientMessage(
@@ -243,14 +147,12 @@ export class Context<
       return;
     }
     if (unsafeMessage instanceof ClientToBffContextValuesMessage) {
-      const payloadSchema = z.array(
-        z.strictObject({ key: z.string(), value: z.unknown() }),
-      );
-      const changes = payloadSchema.parse(unsafeMessage.payload);
-      assertNonOverlappingContextPaths(changes.map((change) => change.key));
+      const changes = parseClientValuesPayload(unsafeMessage.payload);
       const patch: Partial<Record<string, unknown>> = {};
       for (const change of changes) {
-        patch[change.key] = await this.parseClientChange(
+        patch[change.key] = await parseClientChange(
+          this.id,
+          this.schema,
           change.key,
           change.value,
         );
@@ -261,7 +163,7 @@ export class Context<
       if (this.destroyed || !isClientBound(this.id, client)) {
         return;
       }
-      this.dataChangedByClient = client;
+      this.sync.markChangedBy(client);
       this.set(patch as ContextPathPatch<T>);
     }
   }
@@ -303,20 +205,6 @@ export class Context<
     this.initDataCallback = config.data;
     this.preload = config.preload ?? false;
     this.persistent = config.persistent ?? false;
-    this.subscriptions.add(
-      this.incomingClientMessages$
-        .pipe(
-          concatMap(({ client, message }) =>
-            from(this.handleTargetedClientMessage(client, message)).pipe(
-              catchError((error) => {
-                client.error$.next(error);
-                return EMPTY;
-              }),
-            ),
-          ),
-        )
-        .subscribe(),
-    );
   }
 
   /** `data$` создан (init мог ещё выполняться — см. {@link init}). */
@@ -339,7 +227,7 @@ export class Context<
       return;
     }
     this.destroyed = true;
-    this.incomingClientMessages$.complete();
+    this.incoming.dispose();
 
     getRegistryEntry(this.id)?.clients.forEach((_, client) => {
       client.outcomingMessage$.next(new ContextDestroyMessage(this.id));
@@ -350,16 +238,12 @@ export class Context<
     }
     this.clientSubscriptions.clear();
 
-    this.subscriptions.unsubscribe();
-    this.dataSubscription?.unsubscribe();
-    this.dataSubscription = undefined;
+    this.sync.dispose();
 
     this.data$?.complete();
     this.data$ = undefined;
     this.initializing = false;
     this.initPromise = undefined;
-    this.dataChangedByClient = undefined;
-
     this.initDataCallback = undefined;
     this._init$.complete();
     unregisterContext(this.id);
@@ -419,129 +303,14 @@ export class Context<
           ),
         )
         .subscribe((unsafeMessage) => {
-          this.incomingClientMessages$.next({
-            client,
-            message: unsafeMessage,
-          });
+          this.incoming.push(client, unsafeMessage);
         }),
     );
   }
 
+  /** Подключает рассылку изменений `data$` клиентам (для подклассов с синхронным init). */
   protected subscribeToDataChanges() {
-    let prevData: T; // pairwise() из rxjs имеет сцефику, если в next передать измененный объект, то prev и active совпадут, поэтому лучше хранить копию самому
-
-    this.dataSubscription?.unsubscribe();
-    this.dataSubscription = this.data$!.subscribe((data) => {
-      if (this.destroyed) {
-        return;
-      }
-      if (this.skipNextDataSync) {
-        this.skipNextDataSync = false;
-        prevData = structuredClone(data);
-        return;
-      }
-      // Во время init() не шлём diff (сохраняем текущую семантику: первая "реальная" установка данных не должна рассылаться как изменения).
-      if (!this.initializing && prevData) {
-        let diff: ContextDiffNode | undefined;
-        let diffReady = false;
-        getRegistryEntry(this.id)?.clients.forEach((_, client) => {
-          if (this.dataChangedByClient !== client) {
-            // Не первое присваивание
-            // Сравнение двух объектов, поиск измененных ключей
-            if (!diffReady) {
-              diff = createContextDiff(prevData, data);
-              diffReady = true;
-            }
-            if (
-              diff &&
-              isContextDiffBranch(diff) &&
-              !isEmptyContextDiff(diff)
-            ) {
-              // Изменения есть
-              client.outcomingMessage$.next(
-                new BffToClientContextValuesMessage(this.id, diff),
-              );
-            }
-          }
-        });
-      }
-      this.dataChangedByClient = undefined;
-      // Снимок отделён от сравнения: копия защищает prev от последующей мутации,
-      // а createContextDiff сравнивает структуру, а не ссылки внутри копии.
-      prevData = structuredClone(data);
-    });
-  }
-
-  private completeImmediately(): Observable<ContextUpdateDelivery> {
-    const result$ = new ReplaySubject<ContextUpdateDelivery>(1);
-    result$.next({ delivered: [] });
-    result$.complete();
-    return result$.asObservable();
-  }
-
-  private recipientsForDiff(): Client[] {
-    const recipients: Client[] = [];
-    getRegistryEntry(this.id)?.clients.forEach((_, client) => {
-      if (this.dataChangedByClient !== client) {
-        recipients.push(client);
-      }
-    });
-    return recipients;
-  }
-
-  private emitDiffAndWait(
-    diff: ContextDiffNode | undefined,
-  ): Observable<ContextUpdateDelivery> {
-    const recipients = this.recipientsForDiff();
-    this.dataChangedByClient = undefined;
-    if (
-      !diff ||
-      !isContextDiffBranch(diff) ||
-      isEmptyContextDiff(diff) ||
-      recipients.length === 0
-    ) {
-      return this.completeImmediately();
-    }
-
-    const result$ = new ReplaySubject<ContextUpdateDelivery>(recipients.length);
-    const delivered: Client[] = [];
-    let finalized = false;
-    const subscriptions = new Subscription();
-
-    const finishError = (error: unknown) => {
-      if (finalized) {
-        return;
-      }
-      finalized = true;
-      subscriptions.unsubscribe();
-      result$.error(error);
-    };
-
-    const finishSuccess = (client: Client) => {
-      if (finalized) {
-        return;
-      }
-      delivered.push(client);
-      result$.next({ delivered: [...delivered] });
-      if (delivered.length === recipients.length) {
-        finalized = true;
-        subscriptions.unsubscribe();
-        result$.complete();
-      }
-    };
-
-    for (const client of recipients) {
-      const message = new BffToClientContextValuesMessage(this.id, diff);
-      subscriptions.add(
-        client.waitForDelivery(message).subscribe({
-          next: () => finishSuccess(client),
-          error: (error) => finishError(error),
-        }),
-      );
-      client.outcomingMessage$.next(message);
-    }
-
-    return result$.asObservable();
+    this.sync.attach(this.data$!);
   }
 
   private updateDataAndWait(
@@ -552,12 +321,9 @@ export class Context<
 
     const currentData = this.data$.getValue();
     const nextData = mutator(structuredClone(currentData));
-    const diff = createContextDiff(currentData, nextData);
-
-    this.skipNextDataSync = true;
-    this.data$.next(nextData);
-
-    return this.emitDiffAndWait(diff);
+    return this.sync.commit(currentData, nextData, () =>
+      this.data$.next(nextData),
+    );
   }
 
   /**
@@ -598,7 +364,7 @@ export class Context<
       this.initializing = true;
       this.data$ = new BehaviorSubject({} as T);
 
-      this.subscribeToDataChanges();
+      this.sync.attach(this.data$);
 
       const initialData = await this.initDataCallback!();
 
