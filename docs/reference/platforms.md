@@ -601,7 +601,7 @@ import {
   type StoredWebAuthnCredential,
 } from "@matreshka/bff/webauthn";
 import { BrowserPlatform } from "@matreshka/bff/platforms";
-import { currentClientPlatform } from "@matreshka/bff/platforms/utils/client-platform";
+import { currentClientPlatform } from "@matreshka/bff/platforms";
 import { firstValueFrom } from "rxjs";
 
 const platform = currentClientPlatform();

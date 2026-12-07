@@ -42,7 +42,7 @@ setCenter(center: MapSetCenterPayload, instances?: ComponentInstance[]) {
 - Несколько instances → `forkJoin` observables.
 - Нет подключённых clients → `of(undefined)` (сразу complete).
 
-Файлы: `bff/components/component.ts` (`dispatchComponentCommand`), `bff/components/utils/targeted-client-component-action.ts`, общая логика ack — `bff/core/utils/targeted-client-action.ts`.
+Файлы: `bff/components/base/component/component.ts` (`dispatchComponentCommand`), `bff/components/utils/targeted-client-component-action/targeted-client-component-action.ts`, общая логика ack — `bff/core/utils/targeted-client-action.ts`.
 
 ### Client
 

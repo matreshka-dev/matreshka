@@ -3,9 +3,9 @@ import {
   createInstanceLocalActions,
   InstanceLocalActions,
 } from "../actions/local-action";
-import type { Client } from "../client";
-import { currentClient } from "../client-context";
-import { tryCurrentEntry } from "../entry-context";
+import { tryCurrentEntry } from "../app/entry-context";
+import type { Client } from "../session/client";
+import { currentClient } from "../session/client-context";
 import type { Componentable } from "./componentable";
 
 type ComponentInstanceLocalActions<ComponentType> = ComponentType extends {

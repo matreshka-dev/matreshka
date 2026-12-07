@@ -1,11 +1,11 @@
 export * from "./actions/action";
-export * from "./boot";
-export * from "./client";
-export * from "./client-context";
-export * from "./client-storage";
-export * from "./entry-context";
-export * from "./gateway-connection";
-export * from "./matreshka";
+export * from "./app/boot";
+export * from "./app/entry-context";
+export * from "./app/matreshka";
+export * from "./session/client";
+export * from "./session/client-context";
+export * from "./session/client-storage";
+export * from "./session/gateway-connection";
 
 export * from "./conditions";
 

@@ -16,8 +16,8 @@ Reliable sync (`ForEachSyncComponentsMessage`, `NestedItemsSyncMessage`) — о�
 
 ## BFF
 
-- [`dispatchComponentCommand`](../../bff/components/component.ts) — одно исходящее сообщение на каждый instance с клиентом; несколько instances → `forkJoin`.
-- [`targetedClientComponentAction`](../../bff/components/utils/targeted-client-component-action.ts) — ожидание terminal-сообщения по scope.
+- [`dispatchComponentCommand`](../../bff/components/base/component/component.ts) — одно исходящее сообщение на каждый instance с клиентом; несколько instances → `forkJoin`.
+- [`targetedClientComponentAction`](../../bff/components/utils/targeted-client-component-action/targeted-client-component-action.ts) — ожидание terminal-сообщения по scope.
 
 ## Client
 

@@ -1,4 +1,4 @@
-import type { Client } from "../client";
+import type { Client } from "../session/client";
 
 /**
  * Observer для подписок на `incomingMessage$`: синхронные ошибки в `next`

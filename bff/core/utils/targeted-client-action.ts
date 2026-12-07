@@ -4,7 +4,7 @@ import { ErrorMessage } from "@matreshka/client-bff-protocol/messages/client-to-
 import { TargetedMessage } from "@matreshka/client-bff-protocol/messages/targeted-message";
 import { filter, take } from "rxjs";
 import { z } from "zod";
-import { Client } from "../client";
+import { Client } from "../session/client";
 import { incomingMessageObserver } from "./incoming-message-observer";
 
 const errorMessagePayloadSchema = z.strictObject({

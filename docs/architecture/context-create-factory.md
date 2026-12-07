@@ -1,6 +1,6 @@
 # Зачем нужен `createContext` (а не `new Context`)
 
-Этот документ объясняет, почему в `@matreshka/bff/core/context/context-create.ts` есть отдельная фабрика `createContext`, какие проблемы она решает и почему их нельзя надёжно закрыть только через ООП-конструктор класса `Context`.
+Этот документ объясняет, почему в `@matreshka/bff/core/context/context-create/context-create.ts` есть отдельная фабрика `createContext`, какие проблемы она решает и почему их нельзя надёжно закрыть только через ООП-конструктор класса `Context`.
 
 Связанные документы:
 

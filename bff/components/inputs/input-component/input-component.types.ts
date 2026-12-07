@@ -1,0 +1,48 @@
+import {
+  AnySchemaContextRef,
+  Componentable,
+  WritableContextRefOfValue,
+} from "../../../core";
+import { ComponentInitConfig, ComponentProperties } from "../../base/component";
+import type { InputComponent } from "./input-component";
+
+/** Ref на поле ввода: значение `ValueType | undefined`, путь должен быть writable. */
+export type InputContextRef<ValueType> = WritableContextRefOfValue<
+  ValueType | undefined
+>;
+
+/** Ref на строковое поле ввода. */
+export type StringInputContextRef = InputContextRef<string>;
+
+/**
+ * Конфигурация инициализации компонента ввода.
+ * @property ref Ссылка в контексте.
+ */
+/** Writable ref на поле ввода со значением `ValueType | undefined`. */
+export type CompatibleInputRef<
+  ValueType,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  RefType extends AnySchemaContextRef = AnySchemaContextRef,
+> = WritableContextRefOfValue<ValueType | undefined>;
+
+export type InputInitConfig<
+  ValueType,
+  ComponentType extends Componentable = InputComponent,
+  RefType extends AnySchemaContextRef = AnySchemaContextRef,
+  PropertiesType extends InputProperties = InputProperties,
+> = {
+  ref: CompatibleInputRef<ValueType, RefType>;
+} & ComponentInitConfig<ComponentType, PropertiesType>;
+
+/**
+ * Свойства компонента ввода.
+ * @property ref Ссылка в контексте.
+ */
+export type InputProperties = {
+  ref: string;
+} & ComponentProperties;
+
+export type DefaultInitConfigType<ValueType> = InputInitConfig<
+  ValueType,
+  InputComponent
+>;

@@ -1,14 +1,14 @@
 export * from "./actions/server-action";
 
-export * from "./aliases/button";
-export * from "./aliases/column";
-export * from "./aliases/row";
-export * from "./aliases/surface";
 export * from "./enum/password-input-kind";
 export * from "./enum/popover-position-area";
 export * from "./enum/scroll-to-position";
 export * from "./enum/text-input-kind";
 export * from "./enum/textarea-resize";
+export * from "./layout/aliases/button";
+export * from "./layout/aliases/column";
+export * from "./layout/aliases/row";
+export * from "./layout/aliases/surface";
 
 export * from "./overlay";
 
@@ -20,12 +20,12 @@ export * from "./charts/pie-chart";
 export * from "./charts/polar-area-chart";
 export * from "./charts/radar-chart";
 
-export * from "./page";
+export * from "./entries/page";
 
-export * from "./dialog";
+export * from "./entries/dialog";
 
+export * from "./collections/for-each";
 export * from "./file-picker";
-export * from "./for-each";
 export * from "./inputs/input-component";
 export * from "./inputs/number-input";
 export * from "./inputs/password-input";
@@ -49,19 +49,19 @@ export {
   needsMore,
   scrollDistanceToEnd,
 } from "@matreshka/shared/utils/needs-more";
-export * from "./board";
+export * from "./base/component";
+export * from "./base/entry-component";
 export * from "./boot";
 export * from "./camera";
-export * from "./component";
-export * from "./container";
-export * from "./entry-component";
-export * from "./form";
-export * from "./grid";
-export * from "./item-list";
-export * from "./line";
+export * from "./collections/board";
+export * from "./collections/item-list";
+export * from "./entries/popover";
+export * from "./form/form";
+export * from "./layout/container";
+export * from "./layout/grid";
+export * from "./layout/line";
+export * from "./layout/stack";
 export * from "./map";
-export * from "./popover";
-export * from "./stack";
 export { isStandaloneComponentLike } from "./utils/component-factory-shared";
 export {
   WebMcpTool,

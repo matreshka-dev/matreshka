@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { Client, runWithClient } from "..";
 import { button, text } from "../../components";
-import { dialog } from "../../components/dialog";
-import { Client, runWithClient } from "../index";
+import { dialog } from "../../components/entries/dialog";
 import { closeEntry } from "./close-entry";
 
 function createClient(): Client {

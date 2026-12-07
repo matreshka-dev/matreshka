@@ -1851,7 +1851,7 @@ filePicker(
 Пример:
 
 ```ts
-import { VideoFacingMode } from "@matreshka/bff/components/camera";
+import { VideoFacingMode } from "@matreshka/bff/components";
 
 camera(
   {

@@ -27,7 +27,7 @@ Transport в matreshka может быть разным: `WS`, `WSS`, `SSE` и �
 - `protocols/client-bff-protocol/messages/bff-to-client/message-received-message.ts` — подтверждение получения от BFF.
 - `protocols/client-bff-protocol/messages/client-to-bff/message-received-message.ts` — подтверждение получения от клиента.
 - `client/src/app/services/postman.service.ts` — встраивание алгоритма на стороне клиента.
-- `bff/core/client.ts` — встраивание алгоритма на стороне BFF.
+- `bff/core/session/client/client.ts` — встраивание алгоритма на стороне BFF.
 
 ## Базовая форма wire-сообщения
 
@@ -255,7 +255,7 @@ matreshka измеряет RTT не для всех reliable-сообщений,
 
 ### На стороне BFF
 
-`bff/core/client.ts` валидирует входящий JSON через `zod` до создания класса сообщения:
+`bff/core/session/client/client.ts` валидирует входящий JSON через `zod` до создания класса сообщения:
 
 - базовые поля `type` и опциональный `payload` обязательны для всех сообщений; у targeted-сообщений дополнительно `target`;
 - `id` и `attempt` допускаются либо вместе, либо оба отсутствуют.
