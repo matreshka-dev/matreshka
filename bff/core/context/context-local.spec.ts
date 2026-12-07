@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import { z } from "zod";
-import { createContext } from "./context";
+import { WritableContextRefOfValue } from "../types/context-value-ref";
+import { Context, createContext } from "./context";
 import { ContextRef } from "./context-ref";
 
 describe("context.local / ref.local", () => {
@@ -402,6 +403,23 @@ describe("context.local / ref.local", () => {
     context.local.toggle("flag", { sync: false });
     // @ts-expect-error без schema запись без sync: false недоступна
     context.ref("flag").local.set(true);
+  });
+
+  it("ref контекста со schema any пишет с синхронизацией", () => {
+    const context = createContext({
+      data: async () => ({ flag: false as boolean, count: 0 as number }),
+      schema: z.object({ flag: z.boolean(), count: z.number() }),
+    }) as Context<{ flag: boolean; count: number }>;
+
+    context.ref("flag").local.toggle();
+    context.ref("count").local.inc();
+    context.ref("count").local.dec();
+    expectTypeOf(context.ref("flag")).toExtend<
+      WritableContextRefOfValue<boolean | undefined>
+    >();
+    expectTypeOf(context.ref("count")).toExtend<
+      WritableContextRefOfValue<number | undefined>
+    >();
   });
 
   it("запрещает writable путь вне schema", () => {

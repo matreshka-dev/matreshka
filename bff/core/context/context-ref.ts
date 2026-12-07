@@ -2,7 +2,10 @@ import { JsonObject } from "@matreshka/client-bff-protocol/types/json";
 import { Observable } from "rxjs";
 import { Paths, PathValue } from "ts-essentials";
 import { z } from "zod";
-import { ContextLocalActionConfig } from "../actions/context-local-action-config";
+import {
+  ContextLocalActionConfig,
+  SyncOffConfig,
+} from "../actions/context-local-action-config";
 import { decContextValue, DecContextValue } from "../actions/dec-context-value";
 import { incContextValue, IncContextValue } from "../actions/inc-context-value";
 import {
@@ -23,41 +26,38 @@ import {
 import {
   Context,
   ContextPathPatch,
+  IsAny,
   WritableContextPath,
   WritablePathValue,
 } from "./context";
 
-/** `0 extends 1 & any` даёт false; этот вариант корректно ловит `any`. */
-type IsAny<T> =
-  (<G>() => G extends T ? 1 : 2) extends <G>() => G extends any ? 1 : 2
-    ? true
-    : false;
-
-type SyncOnConfig = ContextLocalActionConfig & { sync?: true };
-type SyncOffConfig = ContextLocalActionConfig & { sync: false };
-
 /**
- * Writable для local.set без `sync: false`.
- * `SchemaType = any` (дефолт Context) — считаем writable: иначе ломаются inputs.
- * `PathType = any` — не writable, чтобы не открывать обе ветки conditional.
+ * Можно ли писать по ref с синхронизацией на BFF: путь есть в `schema`,
+ * а тип значения в `schema` совместим с `Expected`.
+ *
+ * - `SchemaType = any` (дефолт `Context` / `ContextRef`) — можно.
+ * - `PathType = any` — нельзя.
+ * - Union путей — можно, только если можно по каждому из них.
+ * - Generic `K extends …` не доказывается: conditional остаётся отложенным.
  */
-type IsWritableLocalPath<
+type CanSync<
   ContextType extends JsonObject,
   PathType extends string,
   SchemaType extends z.ZodObject | undefined,
+  Expected = unknown,
 > =
   IsAny<PathType> extends true
     ? false
     : IsAny<SchemaType> extends true
       ? true
-      : // Не `[PathType] extends […]`: для union литералов `"a" | "b"`
-        // tuple-check ложно даёт false. Generic `K extends …` всё равно
-        // не доказывается — у таких хелперов поле типизируют union'ом.
-        PathType extends WritableContextPath<ContextType, SchemaType>
-        ? true
+      : PathType extends WritableContextPath<ContextType, SchemaType>
+        ? [WritablePathValue<SchemaType, PathType>] extends [Expected]
+          ? true
+          : false
         : false;
 
-type ValueMatches<Value, Expected> =
+/** Значение по пути — `Expected`; `any` и `never` не подходят. */
+type IsValueOf<Value, Expected> =
   IsAny<Value> extends true
     ? false
     : [Value] extends [never]
@@ -66,103 +66,76 @@ type ValueMatches<Value, Expected> =
         ? true
         : false;
 
+/*
+ * Сигнатуры ниже: при `CanSync` config необязателен, иначе обязателен
+ * `{ sync: false }`. Не overload'ы: их нельзя присвоить в `WritableContextRefOfValue`.
+ * Части `local` — отдельные алиасы: если собрать их в один inline-тип,
+ * `ContextRef<…>` перестаёт присваиваться в `ContextRefOfValue`.
+ */
+
 type ContextRefLocalSet<
   ContextType extends JsonObject,
   PathType extends string,
   SchemaType extends z.ZodObject | undefined,
-> =
-  IsWritableLocalPath<ContextType, PathType, SchemaType> extends true
-    ? {
-        // Одна сигнатура с optional config: иначе overload не присваивается
-        // в WritableContextRefOfValue / CompatibleInputRef (generic `K`).
-        set: (
-          value: ValueOrContextRef<PathValue<ContextType, PathType>>,
-          config?: ContextLocalActionConfig,
-        ) => SetContext<any, any>;
-      }
-    : {
-        set: (
-          value: ValueOrContextRef<PathValue<ContextType, PathType>>,
-          config: SyncOffConfig,
-        ) => SetContext<any, any>;
-      };
+> = {
+  set: [CanSync<ContextType, PathType, SchemaType>] extends [true]
+    ? (
+        value: ValueOrContextRef<PathValue<ContextType, PathType>>,
+        config?: ContextLocalActionConfig,
+      ) => SetContext<any, any>
+    : (
+        value: ValueOrContextRef<PathValue<ContextType, PathType>>,
+        config: SyncOffConfig,
+      ) => SetContext<any, any>;
+};
 
 type ContextRefLocalToggle<
   ContextType extends JsonObject,
   PathType extends string,
   SchemaType extends z.ZodObject | undefined,
 > =
-  ValueMatches<
-    PathValue<ContextType, PathType>,
-    boolean | undefined
-  > extends true
-    ? IsWritableLocalPath<ContextType, PathType, SchemaType> extends true
-      ? ValueMatches<
-          WritablePathValue<SchemaType, PathType>,
-          boolean | undefined
-        > extends true
-        ? {
-            toggle: {
-              (config?: SyncOnConfig): ToggleContextValue;
-              (config: SyncOffConfig): ToggleContextValue;
-            };
-          }
-        : { toggle: (config: SyncOffConfig) => ToggleContextValue }
-      : { toggle: (config: SyncOffConfig) => ToggleContextValue }
-    : // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- пересечение без toggle
-      {};
+  IsValueOf<PathValue<ContextType, PathType>, boolean | undefined> extends true
+    ? {
+        toggle: [
+          CanSync<ContextType, PathType, SchemaType, boolean | undefined>,
+        ] extends [true]
+          ? (config?: ContextLocalActionConfig) => ToggleContextValue
+          : (config: SyncOffConfig) => ToggleContextValue;
+      }
+    : unknown;
 
 type ContextRefLocalNumeric<
   ContextType extends JsonObject,
   PathType extends string,
   SchemaType extends z.ZodObject | undefined,
 > =
-  ValueMatches<
-    PathValue<ContextType, PathType>,
-    number | undefined
-  > extends true
-    ? IsWritableLocalPath<ContextType, PathType, SchemaType> extends true
-      ? ValueMatches<
-          WritablePathValue<SchemaType, PathType>,
-          number | undefined
-        > extends true
-        ? {
-            inc: {
-              (
-                step?: ValueOrContextRef<number>,
-                config?: SyncOnConfig,
-              ): IncContextValue;
-              (
-                step: ValueOrContextRef<number> | undefined,
-                config: SyncOffConfig,
-              ): IncContextValue;
-            };
-            dec: {
-              (
-                step?: ValueOrContextRef<number>,
-                config?: SyncOnConfig,
-              ): DecContextValue;
-              (
-                step: ValueOrContextRef<number> | undefined,
-                config: SyncOffConfig,
-              ): DecContextValue;
-            };
-          }
-        : ContextRefLocalNumericSyncOff
-      : ContextRefLocalNumericSyncOff
-    : // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- пересечение без inc/dec
-      {};
+  IsValueOf<PathValue<ContextType, PathType>, number | undefined> extends true
+    ? [CanSync<ContextType, PathType, SchemaType, number | undefined>] extends [
+        true,
+      ]
+      ? {
+          inc: (
+            step?: Step,
+            config?: ContextLocalActionConfig,
+          ) => IncContextValue;
+          dec: (
+            step?: Step,
+            config?: ContextLocalActionConfig,
+          ) => DecContextValue;
+        }
+      : {
+          inc: (
+            step: Step | undefined,
+            config: SyncOffConfig,
+          ) => IncContextValue;
+          dec: (
+            step: Step | undefined,
+            config: SyncOffConfig,
+          ) => DecContextValue;
+        }
+    : unknown;
 
-type ContextRefLocalNumericSyncOff = {
-  inc: (
-    step: ValueOrContextRef<number> | undefined,
-    config: SyncOffConfig,
-  ) => IncContextValue;
-  dec: (
-    step: ValueOrContextRef<number> | undefined,
-    config: SyncOffConfig,
-  ) => DecContextValue;
-};
+type Step = ValueOrContextRef<number>;
 
 /** Локальные действия по ref; `toggle` / `inc` / `dec` — по типу значения по пути. */
 export type ContextRefLocalActions<

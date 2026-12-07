@@ -9,6 +9,12 @@ export type ContextLocalActionConfig = ActionConfig & {
   sync?: boolean;
 };
 
+/** Config записи с синхронизацией на BFF (по умолчанию). */
+export type SyncOnConfig = ContextLocalActionConfig & { sync?: true };
+
+/** Config записи только в клиентское зеркало. */
+export type SyncOffConfig = ContextLocalActionConfig & { sync: false };
+
 /** В payload попадает только явное отключение синхронизации. */
 export function contextLocalSyncField(
   sync: boolean | undefined,

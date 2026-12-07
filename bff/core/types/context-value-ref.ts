@@ -1,5 +1,5 @@
 import type { Observable } from "rxjs";
-import type { ContextLocalActionConfig } from "../actions/context-local-action-config";
+import type { SyncOnConfig } from "../actions/context-local-action-config";
 import type { DecContextValue } from "../actions/dec-context-value";
 import type { IncContextValue } from "../actions/inc-context-value";
 import type { SetContext } from "../actions/set-context";
@@ -50,10 +50,36 @@ export type CompatibleContextRefOfValue<
 > = ValueType extends ContextRefValueType<R> ? R : never;
 
 /**
- * Writable-ref с известным типом значения без generic по ref.
+ * `local` writable-ref: методы с необязательным config.
  *
- * `local.set` с optional config — sync-on ветка; ref с путём вне schema
- * (только `sync: false`) на call site не пройдёт.
+ * Config — {@link SyncOnConfig}, а не общий `ContextLocalActionConfig`:
+ * у ref с путём вне schema config обязателен и равен `{ sync: false }`,
+ * и только `sync?: true` делает такой ref несовместимым.
+ */
+type WritableLocalByValue<ValueType, Value = Exclude<ValueType, undefined>> = {
+  set(
+    value: ValueOrContextRef<Value>,
+    config?: SyncOnConfig,
+  ): SetContext<any, any>;
+} & ([Value] extends [boolean]
+  ? { toggle(config?: SyncOnConfig): ToggleContextValue }
+  : unknown) &
+  ([Value] extends [number]
+    ? {
+        inc(
+          step?: ValueOrContextRef<number>,
+          config?: SyncOnConfig,
+        ): IncContextValue;
+        dec(
+          step?: ValueOrContextRef<number>,
+          config?: SyncOnConfig,
+        ): DecContextValue;
+      }
+    : unknown);
+
+/**
+ * Writable-ref с известным типом значения без generic по ref.
+ * Ref с путём вне schema (запись только с `sync: false`) на call site не пройдёт.
  *
  * @example
  * ```ts
@@ -63,33 +89,6 @@ export type CompatibleContextRefOfValue<
  * }
  * ```
  */
-type WritableLocalByValue<ValueType> = {
-  set(
-    value: ValueOrContextRef<Exclude<ValueType, undefined>>,
-    config?: ContextLocalActionConfig & { sync?: true },
-  ): SetContext<any, any>;
-} & ([Exclude<ValueType, undefined>] extends [boolean]
-  ? {
-      toggle(
-        config?: ContextLocalActionConfig & { sync?: true },
-      ): ToggleContextValue;
-    }
-  : // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- пересечение без toggle
-    {}) &
-  ([Exclude<ValueType, undefined>] extends [number]
-    ? {
-        inc(
-          step?: ValueOrContextRef<number>,
-          config?: ContextLocalActionConfig & { sync?: true },
-        ): IncContextValue;
-        dec(
-          step?: ValueOrContextRef<number>,
-          config?: ContextLocalActionConfig & { sync?: true },
-        ): DecContextValue;
-      }
-    : // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- пересечение без inc/dec
-      {});
-
 export type WritableContextRefOfValue<ValueType> =
   ContextRefOfValue<ValueType> & {
     readonly local: WritableLocalByValue<ValueType>;

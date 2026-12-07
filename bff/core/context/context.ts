@@ -28,7 +28,11 @@ import {
 } from "rxjs";
 import { Paths, PathValue } from "ts-essentials";
 import { z } from "zod";
-import { ContextLocalActionConfig } from "../actions/context-local-action-config";
+import {
+  ContextLocalActionConfig,
+  SyncOffConfig,
+  SyncOnConfig,
+} from "../actions/context-local-action-config";
 import { decContextValue, DecContextValue } from "../actions/dec-context-value";
 import { incContextValue, IncContextValue } from "../actions/inc-context-value";
 import {
@@ -76,13 +80,16 @@ export type WritableSchemaInput<S extends z.ZodObject | undefined> =
       : never
     : never;
 
-/** Dotted-пути, разрешённые для клиентской записи (по `schema`). */
-/** `0 extends 1 & any` даёт false; этот вариант корректно ловит `any`. */
-type IsAny<T> =
+/**
+ * Не `0 extends 1 & T`: для параметра `P extends string` TS заранее
+ * сокращает `1 & P` до `never`, и `any` перестаёт распознаваться.
+ */
+export type IsAny<T> =
   (<G>() => G extends T ? 1 : 2) extends <G>() => G extends any ? 1 : 2
     ? true
     : false;
 
+/** Dotted-пути, разрешённые для клиентской записи (по `schema`). */
 export type WritablePath<S extends z.ZodObject | undefined> =
   IsAny<S> extends true
     ? string
@@ -109,94 +116,71 @@ export type WritableContextPath<
   S extends z.ZodObject | undefined,
 > = Extract<Paths<T>, WritablePath<S>>;
 
-type BooleanDataPath<T extends JsonObject> = {
-  [K in Paths<T>]: PathValue<T, K> extends boolean | undefined ? K : never;
+/** Пути данных, значение по которым совместимо с `V`. */
+type DataPathOf<T extends JsonObject, V> = {
+  [K in Paths<T>]: PathValue<T, K> extends V ? K : never;
 }[Paths<T>];
 
-type NumberDataPath<T extends JsonObject> = {
-  [K in Paths<T>]: PathValue<T, K> extends number | undefined ? K : never;
-}[Paths<T>];
-
-type SyncOnConfig = ContextLocalActionConfig & { sync?: true };
-type SyncOffConfig = ContextLocalActionConfig & { sync: false };
-
-type WritableBooleanPath<
-  T extends JsonObject,
-  S extends z.ZodObject | undefined,
-> = {
-  [K in WritableContextPath<T, S>]: PathValue<T, K> extends boolean | undefined
-    ? WritablePathValue<S, K> extends boolean | undefined
+/** Writable-пути, значение по которым совместимо с `V` и в данных, и в `schema`. */
+type SyncPathOf<T extends JsonObject, S extends z.ZodObject | undefined, V> = {
+  [K in WritableContextPath<T, S>]: PathValue<T, K> extends V
+    ? WritablePathValue<S, K> extends V
       ? K
       : never
     : never;
 }[WritableContextPath<T, S>];
 
-type WritableNumberPath<
-  T extends JsonObject,
-  S extends z.ZodObject | undefined,
-> = {
-  [K in WritableContextPath<T, S>]: PathValue<T, K> extends number | undefined
-    ? WritablePathValue<S, K> extends number | undefined
-      ? K
-      : never
-    : never;
-}[WritableContextPath<T, S>];
+/** Без writable-путей patch для синхронизации пуст и принял бы любой объект. */
+type SyncPatch<T extends JsonObject, S extends z.ZodObject | undefined> = [
+  WritableContextPath<T, S>,
+] extends [never]
+  ? never
+  : LocalContextPathPatch<T, S>;
 
-type ContextLocalSet<
-  T extends JsonObject,
-  S extends z.ZodObject | undefined,
-> = [WritableContextPath<T, S>] extends [never]
-  ? {
-      set: (
-        patch: LocalDataPathPatch<T>,
-        config: SyncOffConfig,
-      ) => SetContext<T, S>;
-    }
-  : {
-      set: {
-        (
-          patch: LocalContextPathPatch<T, S>,
-          config?: SyncOnConfig,
-        ): SetContext<T, S>;
-        (patch: LocalDataPathPatch<T>, config: SyncOffConfig): SetContext<T, S>;
-      };
-    };
+type Step = ValueOrContextRef<number>;
 
+/**
+ * Каждый метод — пара перегрузок:
+ * - с синхронизацией (config необязателен) — только writable-пути по `schema`;
+ * - с `{ sync: false }` — любой путь данных подходящего типа.
+ */
 type ContextLocalApi<
   T extends JsonObject,
   S extends z.ZodObject | undefined,
-> = ContextLocalSet<T, S> & {
+> = {
+  set: {
+    (patch: SyncPatch<T, S>, config?: SyncOnConfig): SetContext<T, S>;
+    (patch: LocalDataPathPatch<T>, config: SyncOffConfig): SetContext<T, S>;
+  };
   toggle: {
     (
-      path: WritableBooleanPath<T, S>,
+      path: SyncPathOf<T, S, boolean | undefined>,
       config?: SyncOnConfig,
     ): ToggleContextValue;
-    (path: BooleanDataPath<T>, config: SyncOffConfig): ToggleContextValue;
-  };
-  inc: {
     (
-      path: WritableNumberPath<T, S>,
-      step?: ValueOrContextRef<number>,
-      config?: SyncOnConfig,
-    ): IncContextValue;
-    (
-      path: NumberDataPath<T>,
-      step: ValueOrContextRef<number> | undefined,
+      path: DataPathOf<T, boolean | undefined>,
       config: SyncOffConfig,
-    ): IncContextValue;
+    ): ToggleContextValue;
   };
-  dec: {
-    (
-      path: WritableNumberPath<T, S>,
-      step?: ValueOrContextRef<number>,
-      config?: SyncOnConfig,
-    ): DecContextValue;
-    (
-      path: NumberDataPath<T>,
-      step: ValueOrContextRef<number> | undefined,
-      config: SyncOffConfig,
-    ): DecContextValue;
-  };
+  inc: ContextLocalStep<T, S, IncContextValue>;
+  dec: ContextLocalStep<T, S, DecContextValue>;
+};
+
+type ContextLocalStep<
+  T extends JsonObject,
+  S extends z.ZodObject | undefined,
+  Action,
+> = {
+  (
+    path: SyncPathOf<T, S, number | undefined>,
+    step?: Step,
+    config?: SyncOnConfig,
+  ): Action;
+  (
+    path: DataPathOf<T, number | undefined>,
+    step: Step | undefined,
+    config: SyncOffConfig,
+  ): Action;
 };
 
 /**
@@ -332,7 +316,7 @@ export class Context<
     set: (patch: LocalDataPathPatch<T>, config?: ContextLocalActionConfig) =>
       createSetContext(this, patch, config),
     toggle: (
-      path: BooleanDataPath<T>,
+      path: DataPathOf<T, boolean | undefined>,
       config?: ContextLocalActionConfig,
     ): ToggleContextValue =>
       toggleContextValue(
@@ -340,8 +324,8 @@ export class Context<
         config,
       ),
     inc: (
-      path: NumberDataPath<T>,
-      step?: ValueOrContextRef<number>,
+      path: DataPathOf<T, number | undefined>,
+      step?: Step,
       config?: ContextLocalActionConfig,
     ): IncContextValue =>
       incContextValue(
@@ -352,8 +336,8 @@ export class Context<
         config,
       ),
     dec: (
-      path: NumberDataPath<T>,
-      step?: ValueOrContextRef<number>,
+      path: DataPathOf<T, number | undefined>,
+      step?: Step,
       config?: ContextLocalActionConfig,
     ): DecContextValue =>
       decContextValue(
