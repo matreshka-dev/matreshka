@@ -1,7 +1,4 @@
-import type {
-  AnyMessage,
-  Targeted,
-} from "@matreshka/client-bff-protocol/messages/message";
+import type { TargetedClientToBffMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message";
 import {
   catchError,
   concatMap,
@@ -12,18 +9,19 @@ import {
 } from "rxjs";
 import type { Client } from "../../session/client";
 
-type TargetedMessage = Targeted<AnyMessage>;
-
 /** Очередь входящих targeted-сообщений всех клиентов: последовательная обработка. */
 export class ContextIncomingQueue {
   private readonly input$ = new Subject<{
     client: Client;
-    message: TargetedMessage;
+    message: TargetedClientToBffMessage;
   }>();
   private readonly subscription: Subscription;
 
   constructor(
-    handle: (client: Client, message: TargetedMessage) => Promise<void>,
+    handle: (
+      client: Client,
+      message: TargetedClientToBffMessage,
+    ) => Promise<void>,
   ) {
     this.subscription = this.input$
       .pipe(
@@ -39,7 +37,7 @@ export class ContextIncomingQueue {
       .subscribe();
   }
 
-  push(client: Client, message: TargetedMessage) {
+  push(client: Client, message: TargetedClientToBffMessage) {
     this.input$.next({ client, message });
   }
 

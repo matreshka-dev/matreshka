@@ -140,3 +140,9 @@ export type ClientToBffMessage =
   | WebMcpToolCallMessage;
 
 export type AnyClientToBffMessage = ClientToBffMessage;
+
+/** Сообщения client → BFF с адресатом (`target`). */
+export type TargetedClientToBffMessage = Extract<
+  ClientToBffMessage,
+  { readonly target: string }
+>;

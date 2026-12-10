@@ -380,10 +380,22 @@ export class BrowserPlatform extends WebPlatform {
       this.swPush
         .requestSubscription({ serverPublicKey: message.payload.publicKey })
         .then((subscription) => {
+          const json = subscription.toJSON();
+          const auth = json.keys?.['auth'];
+          const p256dh = json.keys?.['p256dh'];
+          if (!json.endpoint || !auth || !p256dh) {
+            throw new Error('Push subscription is missing keys');
+          }
           this.postman.outcomingMessage$.next(
             createBrowserRequestPushNotificationsActionGrantedMessage(
               message.target,
-              { subscription },
+              {
+                subscription: {
+                  endpoint: json.endpoint,
+                  expirationTime: json.expirationTime,
+                  keys: { auth, p256dh },
+                },
+              },
             ),
           );
         })

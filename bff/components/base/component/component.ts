@@ -473,7 +473,7 @@ export abstract class Component<
             }
             this.emitInteraction(
               getEventType(message),
-              message.payload,
+              "payload" in message ? message.payload : undefined,
               instance,
               message.handlers,
             );

@@ -1,5 +1,8 @@
 import { BleClient, numberToUUID } from '@capacitor-community/bluetooth-le';
-import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import {
+  isTargeted,
+  isType,
+} from '@matreshka/client-bff-protocol/messages/message';
 import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   FileOpener,
@@ -212,7 +215,16 @@ export abstract class MobilePlatform extends Platform {
         },
         (result) => {
           this.postman.outcomingMessage$.next(
-            createMobileBleReceiveMessage(message.target, result),
+            createMobileBleReceiveMessage(message.target, {
+              device: {
+                deviceId: result.device.deviceId,
+                name: result.device.name,
+              },
+              localName: result.localName,
+              rssi: result.rssi,
+              txPower: result.txPower,
+              uuids: result.uuids,
+            }),
           );
         },
       );

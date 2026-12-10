@@ -20,7 +20,11 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DimensionalUnit } from '@matreshka/client-bff-protocol/enums/dimensional-unit';
-import { type ComponentCommandMessage, type isComponentCommandMessage, type PingableComponentCommandMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/component-command-message';
+import {
+  type ComponentCommandMessage,
+  isComponentCommandMessage,
+  type PingableComponentCommandMessage,
+} from '@matreshka/client-bff-protocol/messages/bff-to-client/component-command-message';
 import { type ClientToBffMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message';
 import { type ComponentEnterMessage, createComponentEnterMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-enter-message';
 import { type ComponentHideMessage, createComponentHideMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-hide-message';
@@ -499,7 +503,7 @@ export abstract class ServerComponent<T extends ServerComponentConfig>
   protected componentInteractionMessage<T extends ComponentInteractionMessage>(
     create: (target: string) => T,
   ): (handlers: number[]) => T {
-    return (handlers) => create(this.id()).setHandlers(handlers);
+    return (handlers) => withHandlers(create(this.id()), handlers);
   }
 
   protected createLifecycleMessage(

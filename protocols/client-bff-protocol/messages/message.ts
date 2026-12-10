@@ -43,12 +43,29 @@ export type MessageReceivedPayload = {
   attempt: number;
 };
 
-/** Аналог `instanceof` для конкретных типов (сужает union по `type`). */
-export function isType<TYPE extends string>(...types: TYPE[]) {
-  return <M extends { readonly type: string }>(
+type IsTypeGuard<TYPE extends string> = {
+  <M extends { readonly type: string }>(
     message: M,
-  ): message is Extract<M, { readonly type: TYPE }> =>
-    (types as string[]).includes(message.type);
+  ): message is Extract<M, { readonly type: TYPE }>;
+  (message: unknown): message is { readonly type: TYPE };
+};
+
+/** Аналог `instanceof` для конкретных типов (сужает union по `type`). */
+export function isType<TYPE extends string>(
+  ...types: TYPE[]
+): IsTypeGuard<TYPE> {
+  return ((message: unknown): boolean => {
+    if (
+      typeof message !== "object" ||
+      message === null ||
+      !("type" in message)
+    ) {
+      return false;
+    }
+    return (types as readonly string[]).includes(
+      (message as { type: string }).type,
+    );
+  }) as IsTypeGuard<TYPE>;
 }
 
 /** Аналог `instanceof Targeted`. */

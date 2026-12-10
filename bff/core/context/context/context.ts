@@ -2,12 +2,11 @@ import {
   createContextDestroyMessage,
   createContextInitMessage,
 } from "@matreshka/client-bff-protocol/messages/bff-to-client/context/index";
+import type { TargetedClientToBffMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message";
 import { ClientToBffType } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type";
 import {
   isTargeted,
   isType,
-  type AnyMessage,
-  type Targeted,
 } from "@matreshka/client-bff-protocol/messages/message";
 import { JsonObject } from "@matreshka/client-bff-protocol/types/json";
 import { fetchFromObject } from "@matreshka/shared/utils/fetch-from-object";
@@ -55,8 +54,6 @@ import {
   type ContextPathPatch,
   type ContextRuntimeInit,
 } from "./context.types";
-
-type TargetedMessage = Targeted<AnyMessage>;
 
 export type { ContextUpdateDelivery } from "../../types/context-update-delivery";
 export * from "../context-create";
@@ -134,7 +131,7 @@ export class Context<
 
   private async handleTargetedClientMessage(
     client: Client,
-    message: TargetedMessage,
+    message: TargetedClientToBffMessage,
   ): Promise<void> {
     if (this.destroyed) {
       return;
@@ -301,7 +298,7 @@ export class Context<
       client.incomingMessage$
         .pipe(
           filter(
-            (message): message is TargetedMessage =>
+            (message): message is TargetedClientToBffMessage =>
               isTargeted(message) && message.target === this.id,
           ),
         )
