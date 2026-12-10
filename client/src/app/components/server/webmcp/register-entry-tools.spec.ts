@@ -1,8 +1,8 @@
 import { ConditionType } from '@matreshka/client-bff-protocol/enums/condition-type';
 import { WebMcpToolAnnotation } from '@matreshka/client-bff-protocol/enums/web-mcp-tool-annotation';
-import { WebMcpToolErrorMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/webmcp/web-mcp-tool-error-message';
-import { WebMcpToolResultMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/webmcp/web-mcp-tool-result-message';
-import { WebMcpToolCallMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/webmcp/web-mcp-tool-call-message';
+import { type WebMcpToolErrorMessage, createWebMcpToolErrorMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/webmcp/web-mcp-tool-error-message';
+import { type WebMcpToolResultMessage, createWebMcpToolResultMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/webmcp/web-mcp-tool-result-message';
+import { type WebMcpToolCallMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/webmcp/web-mcp-tool-call-message';
 import type { Condition } from '@matreshka/client-bff-protocol/types/condition';
 import type { WebMcpToolConfig } from '@matreshka/client-bff-protocol/types/web-mcp-tool-config';
 import { Subject } from 'rxjs';
@@ -10,6 +10,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { TestPostmanService } from '../../../services/tests/test-postman.service';
 import type { ContextChangeEvent } from '../../../types/context-change-event';
 import { registerWebMcpTools } from './register-entry-tools';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
 
 const tool: WebMcpToolConfig = {
   id: 'tool-1',
@@ -69,7 +71,7 @@ describe('registerWebMcpTools', () => {
 
     const outgoing: WebMcpToolCallMessage[] = [];
     postman.outcomingMessage$.subscribe((message) => {
-      if (message instanceof WebMcpToolCallMessage) {
+      if (isType(ClientToBffType.WebMcpToolCall)(message)) {
         outgoing.push(message);
       }
     });
@@ -80,7 +82,7 @@ describe('registerWebMcpTools', () => {
     }
     expect(call.target).toBe('tool-1');
     postman.incomingMessage$.next(
-      new WebMcpToolResultMessage(call.target, {
+      createWebMcpToolResultMessage(call.target, {
         result: 'pending',
         callId: call.id,
       }),
@@ -102,7 +104,7 @@ describe('registerWebMcpTools', () => {
     const registered = registerTool.mock.calls[0][0];
     const outgoing: WebMcpToolCallMessage[] = [];
     postman.outcomingMessage$.subscribe((message) => {
-      if (message instanceof WebMcpToolCallMessage) {
+      if (isType(ClientToBffType.WebMcpToolCall)(message)) {
         outgoing.push(message);
       }
     });
@@ -113,7 +115,7 @@ describe('registerWebMcpTools', () => {
       throw new Error('web-mcp-tool-call was not sent');
     }
     postman.incomingMessage$.next(
-      new WebMcpToolErrorMessage(call.target, {
+      createWebMcpToolErrorMessage(call.target, {
         message: 'boom',
         callId: call.id,
       }),
@@ -140,14 +142,14 @@ describe('registerWebMcpTools', () => {
     expect(registered?.inputSchema).toEqual(inputSchema);
     const outgoing: WebMcpToolCallMessage[] = [];
     postman.outcomingMessage$.subscribe((message) => {
-      if (message instanceof WebMcpToolCallMessage) {
+      if (isType(ClientToBffType.WebMcpToolCall)(message)) {
         outgoing.push(message);
       }
     });
     const pending = registered?.execute({ text: 'Купить молоко' });
     expect(outgoing[0]?.payload).toEqual({ input: { text: 'Купить молоко' } });
     postman.incomingMessage$.next(
-      new WebMcpToolResultMessage('tool-1', {
+      createWebMcpToolResultMessage('tool-1', {
         result: 'Купить молоко',
         callId: outgoing[0].id,
       }),

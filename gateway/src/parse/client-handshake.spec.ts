@@ -1,4 +1,3 @@
-import { registerCommonClientToBffMessages } from "@matreshka/client-bff-protocol/messages/client-to-bff/register-common-messages";
 import { describe, expect, it } from "vitest";
 import {
   serializeBffHandshake,
@@ -9,8 +8,6 @@ import { parseClientHandshake } from "./client-handshake";
 
 describe("parseClientHandshake", () => {
   it("parses after host app pre-registers client-to-bff messages (comin bootCore)", () => {
-    registerCommonClientToBffMessages();
-
     expect(
       parseClientHandshake(serializeClientHandshake("localhost:4200")),
     ).toEqual({ applicationId: "localhost:4200" });

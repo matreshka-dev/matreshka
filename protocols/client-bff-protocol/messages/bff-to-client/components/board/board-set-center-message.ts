@@ -1,15 +1,19 @@
-import type { BoardPoint } from "../../../../types/board-config";
-import type { ComponentCommandActionPayload } from "../../component-command-message";
-import { PingableComponentCommandMessage } from "../../pingable-component-command-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { boardSetCenterMessageSchema } from "./board-set-center-message.schema";
 
-export type BoardSetCenterPayload = ComponentCommandActionPayload & BoardPoint;
+export type BoardSetCenterMessage = z.infer<typeof boardSetCenterMessageSchema>;
 
-export class BoardSetCenterMessage extends PingableComponentCommandMessage<BoardSetCenterPayload> {
-  static readonly type = "board-set-center";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: BoardSetCenterPayload,
-  ) {
-    super(target, payload);
-  }
+export type BoardSetCenterPayload = BoardSetCenterMessage["payload"];
+
+export function createBoardSetCenterMessage(
+  target: string,
+  payload: BoardSetCenterPayload,
+): BoardSetCenterMessage {
+  return pingable<BoardSetCenterMessage>({
+    type: BffToClientType.BoardSetCenter,
+    target,
+    payload,
+  });
 }

@@ -1,11 +1,13 @@
 import { WebMcpToolAnnotation } from '@matreshka/client-bff-protocol/enums/web-mcp-tool-annotation';
-import { BffToClientMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message';
-import { WebMcpToolErrorMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/webmcp/web-mcp-tool-error-message';
-import { WebMcpToolResultMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/webmcp/web-mcp-tool-result-message';
-import { WebMcpToolCallMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/webmcp/web-mcp-tool-call-message';
+import { type BffToClientMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message';
+import { type WebMcpToolErrorMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/webmcp/web-mcp-tool-error-message';
+import { type WebMcpToolResultMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/webmcp/web-mcp-tool-result-message';
+import { type WebMcpToolCallMessage, createWebMcpToolCallMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/webmcp/web-mcp-tool-call-message';
 import type { Condition } from '@matreshka/client-bff-protocol/types/condition';
 import type { WebMcpToolConfig } from '@matreshka/client-bff-protocol/types/web-mcp-tool-config';
 import { collectConditionPayloadRefs } from '@matreshka/shared/utils/serialized-operand';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   filter,
   firstValueFrom,
@@ -188,15 +190,15 @@ function callWebMcpTool(
   toolId: string,
   input: unknown,
 ): Promise<string> {
-  const call = new WebMcpToolCallMessage(toolId, { input });
+  const call = createWebMcpToolCallMessage(toolId, { input });
   const pending = firstValueFrom(
     postman.incomingMessage$.pipe(
       filter(
         (
           message,
         ): message is WebMcpToolResultMessage | WebMcpToolErrorMessage =>
-          (message instanceof WebMcpToolResultMessage ||
-            message instanceof WebMcpToolErrorMessage) &&
+          (isType(BffToClientType.WebMcpToolResult)(message) ||
+            isType(BffToClientType.WebMcpToolError)(message)) &&
           message.target === toolId &&
           message.payload.callId === call.id,
       ),
@@ -205,7 +207,7 @@ function callWebMcpTool(
   );
   postman.outcomingMessage$.next(call);
   return pending.then((message) => {
-    if (message instanceof WebMcpToolErrorMessage) {
+    if (isType(BffToClientType.WebMcpToolError)(message)) {
       throw new Error(message.payload.message);
     }
     return message.payload.result;

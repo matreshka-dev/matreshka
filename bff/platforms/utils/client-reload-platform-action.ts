@@ -1,4 +1,7 @@
-import { AppReloadMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/app-reload-message";
+import {
+  type AppReloadMessage,
+  createAppReloadMessage,
+} from "@matreshka/client-bff-protocol/messages/bff-to-client/app/app-reload-message";
 import { Observable, ReplaySubject, take } from "rxjs";
 import { Client } from "../../core";
 
@@ -40,7 +43,7 @@ export function clientReloadPlatformAction(client: Client): Observable<void> {
     });
   });
 
-  client.outcomingMessage$.next(new AppReloadMessage());
+  client.outcomingMessage$.next(createAppReloadMessage());
 
   return result$.asObservable();
 }

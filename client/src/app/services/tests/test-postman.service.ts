@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { BffToClientMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message';
-import { ClientToBffMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message';
+import { type BffToClientMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message';
+import { type ClientToBffMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { SourceConfig } from '../../types/source-config';
 

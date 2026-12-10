@@ -1,7 +1,7 @@
 import { PlatformId } from "@matreshka/client-bff-protocol/enums/platform-id";
-import { AppNavigateMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/app-navigate-message";
-import { AppPageMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/app-page-message";
-import { ClientToBffMessageReceivedMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/message-received-message";
+import { type AppNavigateMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/app-navigate-message";
+import { createAppPageMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/app-page-message";
+import { createClientToBffMessageReceivedMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/message-received-message";
 import type { ClientState } from "@matreshka/client-bff-protocol/types/client-state";
 import { BehaviorSubject, firstValueFrom, Subject, take } from "rxjs";
 import { describe, expect, it } from "vitest";
@@ -45,10 +45,10 @@ describe("clientNavigatePlatformAction", () => {
       route: { visitedAt: 2, path: "profile", query: {} },
     });
 
-    const page = new AppPageMessage({ id: "page-1" } as never);
+    const page = createAppPageMessage({ id: "page-1" } as never);
     client.outcomingMessage$.next(page);
     client.incomingMessage$.next(
-      new ClientToBffMessageReceivedMessage({ id: page.id, attempt: 1 }),
+      createClientToBffMessageReceivedMessage({ id: page.id, attempt: 1 }),
     );
 
     await expect(resultPromise).resolves.toEqual({ routeMatched: true });
@@ -70,10 +70,10 @@ describe("clientNavigatePlatformAction", () => {
       route: { visitedAt: 2, path: "login", query: {} },
     });
 
-    const page = new AppPageMessage({ id: "page-2" } as never);
+    const page = createAppPageMessage({ id: "page-2" } as never);
     client.outcomingMessage$.next(page);
     client.incomingMessage$.next(
-      new ClientToBffMessageReceivedMessage({ id: page.id, attempt: 1 }),
+      createClientToBffMessageReceivedMessage({ id: page.id, attempt: 1 }),
     );
 
     await expect(resultPromise).resolves.toEqual({ routeMatched: false });

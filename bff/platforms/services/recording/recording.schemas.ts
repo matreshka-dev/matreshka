@@ -1,11 +1,13 @@
+import { ClientToBffType } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type";
 import {
-  RecordingErrorEventMessage,
-  RecordingPauseEventMessage,
-  RecordingResumeEventMessage,
-  RecordingStartEventMessage,
-  RecordingStopEventMessage,
-  RecordingTimeUpdateEventMessage,
+  type RecordingErrorEventMessage,
+  type RecordingPauseEventMessage,
+  type RecordingResumeEventMessage,
+  type RecordingStartEventMessage,
+  type RecordingStopEventMessage,
+  type RecordingTimeUpdateEventMessage,
 } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/recording-event-messages";
+import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import { z } from "zod";
 
 export type RecordingIncomingEvent =
@@ -20,12 +22,12 @@ export function isRecordingIncomingEvent(
   message: unknown,
 ): message is RecordingIncomingEvent {
   return (
-    message instanceof RecordingStartEventMessage ||
-    message instanceof RecordingPauseEventMessage ||
-    message instanceof RecordingResumeEventMessage ||
-    message instanceof RecordingStopEventMessage ||
-    message instanceof RecordingTimeUpdateEventMessage ||
-    message instanceof RecordingErrorEventMessage
+    isType(ClientToBffType.RecordingStartEvent)(message) ||
+    isType(ClientToBffType.RecordingPauseEvent)(message) ||
+    isType(ClientToBffType.RecordingResumeEvent)(message) ||
+    isType(ClientToBffType.RecordingStopEvent)(message) ||
+    isType(ClientToBffType.RecordingTimeUpdateEvent)(message) ||
+    isType(ClientToBffType.RecordingErrorEvent)(message)
   );
 }
 
@@ -40,26 +42,26 @@ export const recordingErrorEventSchema = z.strictObject({
 });
 
 export function recordingEventSchema(message: RecordingIncomingEvent) {
-  if (message instanceof RecordingErrorEventMessage) {
+  if (isType(ClientToBffType.RecordingErrorEvent)(message)) {
     return recordingErrorEventSchema;
   }
   return recordingProgressEventSchema;
 }
 
 export function recordingEventName(message: RecordingIncomingEvent): string {
-  if (message instanceof RecordingStartEventMessage) {
+  if (isType(ClientToBffType.RecordingStartEvent)(message)) {
     return "start";
   }
-  if (message instanceof RecordingPauseEventMessage) {
+  if (isType(ClientToBffType.RecordingPauseEvent)(message)) {
     return "pause";
   }
-  if (message instanceof RecordingResumeEventMessage) {
+  if (isType(ClientToBffType.RecordingResumeEvent)(message)) {
     return "resume";
   }
-  if (message instanceof RecordingStopEventMessage) {
+  if (isType(ClientToBffType.RecordingStopEvent)(message)) {
     return "stop";
   }
-  if (message instanceof RecordingTimeUpdateEventMessage) {
+  if (isType(ClientToBffType.RecordingTimeUpdateEvent)(message)) {
     return "timeupdate";
   }
   return "error";

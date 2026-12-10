@@ -1,4 +1,6 @@
-import { WebMcpToolCallMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/webmcp/web-mcp-tool-call-message";
+import { ClientToBffType } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type";
+import { type WebMcpToolCallMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/webmcp/web-mcp-tool-call-message";
+import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import type { EntryServerComponentConfig } from "@matreshka/client-bff-protocol/types/entry-server-component-config";
 import { filter } from "rxjs";
 import { runWithEntry } from "../../../core/app/entry-context";
@@ -196,9 +198,8 @@ export abstract class EntryComponent<
     sub.add(
       client.incomingMessage$
         .pipe(
-          filter(
-            (message): message is WebMcpToolCallMessage =>
-              message instanceof WebMcpToolCallMessage,
+          filter((message): message is WebMcpToolCallMessage =>
+            isType(ClientToBffType.WebMcpToolCall)(message),
           ),
         )
         .subscribe(

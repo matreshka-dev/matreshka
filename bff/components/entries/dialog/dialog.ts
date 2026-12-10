@@ -1,5 +1,5 @@
 import { ServerComponentClass } from "@matreshka/client-bff-protocol/enums/server-component-class";
-import { DialogCloseMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/dialog/dialog-close-message";
+import { type DialogCloseMessage, createDialogCloseMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/dialog/dialog-close-message';
 import type { DialogConfig } from "@matreshka/client-bff-protocol/types/dialog-config";
 import { OverlayAnchor } from "@matreshka/client-bff-protocol/types/overlay";
 import {
@@ -140,7 +140,7 @@ export class Dialog<
   close(instances?: ComponentInstance[]) {
     return this.dispatchComponentCommand(
       instances,
-      (target, actionScope) => new DialogCloseMessage(target, { actionScope }),
+      (target, actionScope) => createDialogCloseMessage(target, { actionScope }),
     );
   }
 }

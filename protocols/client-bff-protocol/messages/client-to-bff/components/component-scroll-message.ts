@@ -1,31 +1,27 @@
-import { ComponentInteractionMessage } from "./component-interaction-message";
-
-/**
- * Скролл по главной оси `Stack`: для колонки — вертикаль (`scrollTop` / `clientHeight` / `scrollHeight`),
- * для строки — горизонталь (`scrollLeft` / `clientWidth` / `scrollWidth`).
- * Расстояние до конца: `contentSize - offset - viewportSize`.
- *
- * Клиент шлёт snapshot только на событие `scroll`. Смена размера контейнера —
- * отдельное событие `resize`.
- * Проверка на BFF: {@link needsMore} из `@matreshka/shared`.
- */
-export type ComponentScrollPayload = {
-  /** Текущее смещение по оси скролла. */
-  offset: number;
-  /** Размер видимой области по этой оси. */
-  viewportSize: number;
-  /** Полный размер контента по этой оси. */
-  contentSize: number;
-};
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { ClientToBffType } from "../client-to-bff-type";
+import type { componentScrollMessageSchema } from "./component-scroll-message.schema";
 
 /**
  * Событие от клиента к BFF: изменилось положение скролла у прокручиваемого `Stack`.
+ * Скролл по главной оси `Stack`: для колонки - вертикаль, для строки - горизонталь.
+ * Расстояние до конца: `contentSize - offset - viewportSize`.
+ * Проверка на BFF: `needsMore` из `@matreshka/shared`.
  */
-export class ComponentScrollMessage extends ComponentInteractionMessage<ComponentScrollPayload> {
-  static readonly type = "component-scroll";
-  readonly eventType = "scroll";
+export type ComponentScrollMessage = z.infer<
+  typeof componentScrollMessageSchema
+>;
+export type ComponentScrollPayload = ComponentScrollMessage["payload"];
 
-  constructor(target: string, payload: ComponentScrollPayload) {
-    super(target, payload);
-  }
+export function createComponentScrollMessage(
+  target: string,
+  payload: ComponentScrollPayload,
+): ComponentScrollMessage {
+  return pingable<ComponentScrollMessage>({
+    type: ClientToBffType.ComponentScroll,
+    target,
+    payload,
+    handlers: [],
+  });
 }

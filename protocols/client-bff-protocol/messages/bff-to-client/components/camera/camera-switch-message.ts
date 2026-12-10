@@ -1,19 +1,19 @@
-import type { ComponentCommandActionPayload } from "../../component-command-message";
-import { PingableComponentCommandMessage } from "../../pingable-component-command-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { cameraSwitchMessageSchema } from "./camera-switch-message.schema";
 
-/**
- * Команда от BFF к клиенту: переключить активную камеру устройства на указанную.
- */
-export type CameraSwitchPayload = ComponentCommandActionPayload & {
-  deviceId: string;
-};
+export type CameraSwitchMessage = z.infer<typeof cameraSwitchMessageSchema>;
 
-export class CameraSwitchMessage extends PingableComponentCommandMessage<CameraSwitchPayload> {
-  static readonly type = "camera-switch";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: CameraSwitchPayload,
-  ) {
-    super(target, payload);
-  }
+export type CameraSwitchPayload = CameraSwitchMessage["payload"];
+
+export function createCameraSwitchMessage(
+  target: string,
+  payload: CameraSwitchPayload,
+): CameraSwitchMessage {
+  return pingable<CameraSwitchMessage>({
+    type: BffToClientType.CameraSwitch,
+    target,
+    payload,
+  });
 }

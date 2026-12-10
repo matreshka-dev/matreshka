@@ -1,8 +1,15 @@
 import { MediaKind } from "@matreshka/client-bff-protocol/enums/media-kind";
-import { PlatformGetDisplayMediaMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-get-display-media-message";
-import { PlatformGetUserMediaMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-get-user-media-message";
-import { PlatformMediaStreamStopMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-media-stream-stop-message";
-import { PlatformMediaStreamSuccessMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-media-stream-success-message";
+import {
+  type PlatformGetDisplayMediaMessage,
+  createPlatformGetDisplayMediaMessage,
+} from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-get-display-media-message";
+import {
+  type PlatformGetUserMediaMessage,
+  createPlatformGetUserMediaMessage,
+} from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-get-user-media-message";
+import { createPlatformMediaStreamStopMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-media-stream-stop-message";
+import { ClientToBffType } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type";
+import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import type {
   DisplayMediaStreamOptions,
   MediaStreamConstraints,
@@ -52,29 +59,27 @@ export class MediaStreamRef {
     }
     return targetedClientPlatformAction<void>(this.client, {
       outgoingMessage: (scope) =>
-        new PlatformMediaStreamStopMessage(scope, { streamId: this.id }),
+        createPlatformMediaStreamStopMessage(scope, { streamId: this.id }),
     }).pipe(tap(() => this.markStopped()));
   }
 
   /** @internal */
   openUserMedia(constraints?: MediaStreamConstraints): Observable<this> {
-    return this.open(
-      (scope) =>
-        new PlatformGetUserMediaMessage(scope, {
-          streamId: this.id,
-          constraints,
-        }),
+    return this.open((scope) =>
+      createPlatformGetUserMediaMessage(scope, {
+        streamId: this.id,
+        constraints,
+      }),
     );
   }
 
   /** @internal */
   openDisplayMedia(options?: DisplayMediaStreamOptions): Observable<this> {
-    return this.open(
-      (scope) =>
-        new PlatformGetDisplayMediaMessage(scope, {
-          streamId: this.id,
-          options,
-        }),
+    return this.open((scope) =>
+      createPlatformGetDisplayMediaMessage(scope, {
+        streamId: this.id,
+        options,
+      }),
     );
   }
 
@@ -86,7 +91,9 @@ export class MediaStreamRef {
     return targetedClientPlatformAction<this>(this.client, {
       outgoingMessage,
       parseSuccess: (unsafeMessage) => {
-        if (!(unsafeMessage instanceof PlatformMediaStreamSuccessMessage)) {
+        if (
+          !isType(ClientToBffType.PlatformMediaStreamSuccess)(unsafeMessage)
+        ) {
           return;
         }
         const payload = mediaStreamSuccessSchema.parse(unsafeMessage.payload);

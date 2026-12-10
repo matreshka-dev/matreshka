@@ -1,9 +1,16 @@
-import { ComponentInteractionMessage } from "./component-interaction-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { ClientToBffType } from "../client-to-bff-type";
+import type { componentHideMessageSchema } from "./component-hide-message.schema";
 
-export class ComponentHideMessage extends ComponentInteractionMessage<undefined> {
-  static readonly type = "component-hide";
-  readonly eventType = "hide";
-  constructor(target: string) {
-    super(target);
-  }
+export type ComponentHideMessage = z.infer<typeof componentHideMessageSchema>;
+
+export function createComponentHideMessage(
+  target: string,
+): ComponentHideMessage {
+  return pingable<ComponentHideMessage>({
+    type: ClientToBffType.ComponentHide,
+    target,
+    handlers: [],
+  });
 }

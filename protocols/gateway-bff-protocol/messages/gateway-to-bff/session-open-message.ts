@@ -1,15 +1,5 @@
-import { GatewayToBffMessage } from "./gateway-to-bff-message";
+import type { z } from "zod";
+import type { sessionOpenMessageSchema } from "./session-open-message.schema";
 
-export type SessionOpenPayload = {
-  sessionId: string;
-  reconnectToken?: string;
-};
-
-/** Gateway → BFF: открыта клиентская сессия (новая или reconnect). */
-export class SessionOpenMessage extends GatewayToBffMessage<SessionOpenPayload> {
-  static readonly type = "session-open";
-
-  constructor(public override readonly payload: SessionOpenPayload) {
-    super(payload);
-  }
-}
+export type SessionOpenMessage = z.infer<typeof sessionOpenMessageSchema>;
+export type SessionOpenPayload = SessionOpenMessage["payload"];

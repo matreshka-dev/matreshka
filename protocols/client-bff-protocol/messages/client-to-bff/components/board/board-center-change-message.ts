@@ -1,16 +1,24 @@
+import type { z } from "zod";
 import type { BoardPoint } from "../../../../types/board-config";
-import { ComponentInteractionMessage } from "../component-interaction-message";
+import { pingable } from "../../../message";
+import { ClientToBffType } from "../../client-to-bff-type";
+import type { boardCenterChangeMessageSchema } from "./board-center-change-message.schema";
 
 /**
  * Событие от клиента к BFF: изменился центр вида доски.
  */
-export class BoardCenterChangeMessage extends ComponentInteractionMessage<BoardPoint> {
-  static readonly type = "board-center-change";
-  readonly eventType = "center-change";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: BoardPoint,
-  ) {
-    super(target, payload);
-  }
+export type BoardCenterChangeMessage = z.infer<
+  typeof boardCenterChangeMessageSchema
+>;
+
+export function createBoardCenterChangeMessage(
+  target: string,
+  payload: BoardPoint,
+): BoardCenterChangeMessage {
+  return pingable<BoardCenterChangeMessage>({
+    type: ClientToBffType.BoardCenterChange,
+    target,
+    payload,
+    handlers: [],
+  });
 }

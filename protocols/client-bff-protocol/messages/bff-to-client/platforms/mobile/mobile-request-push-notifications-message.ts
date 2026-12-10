@@ -1,8 +1,17 @@
-import { PingableTargetedBffToClientMessage } from "../../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { mobileRequestPushNotificationsMessageSchema } from "./mobile-request-push-notifications-message.schema";
 
-export class MobileRequestPushNotificationsMessage extends PingableTargetedBffToClientMessage<undefined> {
-  static readonly type = "mobile-request-push-notifications";
-  constructor(public override readonly target: string) {
-    super(target);
-  }
+export type MobileRequestPushNotificationsMessage = z.infer<
+  typeof mobileRequestPushNotificationsMessageSchema
+>;
+
+export function createMobileRequestPushNotificationsMessage(
+  target: string,
+): MobileRequestPushNotificationsMessage {
+  return pingable<MobileRequestPushNotificationsMessage>({
+    type: BffToClientType.MobileRequestPushNotifications,
+    target,
+  });
 }

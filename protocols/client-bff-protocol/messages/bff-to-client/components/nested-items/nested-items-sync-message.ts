@@ -1,19 +1,21 @@
-import type { NestedItemBase } from "../../../../types/nested-item-base";
-import { ReliableComponentCommandMessage } from "../../reliable-component-command-message";
+import type { z } from "zod";
+import { reliable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { nestedItemsSyncMessageSchema } from "./nested-items-sync-message.schema";
 
-/** Полный порядок id слота и элементы, которых у этого instance клиента ещё нет. */
-export type NestedItemsSyncPayload = {
-  slot: string;
-  order: string[];
-  upserts: NestedItemBase[];
-};
+export type NestedItemsSyncMessage = z.infer<
+  typeof nestedItemsSyncMessageSchema
+>;
 
-export class NestedItemsSyncMessage extends ReliableComponentCommandMessage<NestedItemsSyncPayload> {
-  static readonly type = "nested-items-sync";
-  constructor(
-    target: string,
-    public override readonly payload: NestedItemsSyncPayload,
-  ) {
-    super(target, payload);
-  }
+export type NestedItemsSyncPayload = NestedItemsSyncMessage["payload"];
+
+export function createNestedItemsSyncMessage(
+  target: string,
+  payload: NestedItemsSyncPayload,
+): NestedItemsSyncMessage {
+  return reliable<NestedItemsSyncMessage>({
+    type: BffToClientType.NestedItemsSync,
+    target,
+    payload,
+  });
 }

@@ -1,23 +1,28 @@
-import { MediaKind } from "../../../enums/media-kind";
-import { PingableTargetedClientToBffMessage } from "../pingable-client-to-bff-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { ClientToBffType } from "../client-to-bff-type";
+import type {
+  platformMediaStreamSuccessMessageSchema,
+  platformMediaStreamTrackInfoSchema,
+} from "./platform-media-stream-success-message.schema";
 
-export type PlatformMediaStreamTrackInfo = {
-  kind: MediaKind;
-  label?: string;
-  settings?: Record<string, unknown>;
-};
+export type PlatformMediaStreamTrackInfo = z.infer<
+  typeof platformMediaStreamTrackInfoSchema
+>;
 
-export type PlatformMediaStreamSuccessPayload = {
-  streamId: string;
-  tracks: PlatformMediaStreamTrackInfo[];
-};
+export type PlatformMediaStreamSuccessMessage = z.infer<
+  typeof platformMediaStreamSuccessMessageSchema
+>;
+export type PlatformMediaStreamSuccessPayload =
+  PlatformMediaStreamSuccessMessage["payload"];
 
-export class PlatformMediaStreamSuccessMessage extends PingableTargetedClientToBffMessage<PlatformMediaStreamSuccessPayload> {
-  static readonly type = "platform-media-stream-success";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: PlatformMediaStreamSuccessPayload,
-  ) {
-    super(target, payload);
-  }
+export function createPlatformMediaStreamSuccessMessage(
+  target: string,
+  payload: PlatformMediaStreamSuccessPayload,
+): PlatformMediaStreamSuccessMessage {
+  return pingable<PlatformMediaStreamSuccessMessage>({
+    type: ClientToBffType.PlatformMediaStreamSuccess,
+    target,
+    payload,
+  });
 }

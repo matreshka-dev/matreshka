@@ -1,17 +1,22 @@
-import { PingableTargetedBffToClientMessage } from "../../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { mobileRequestBleScanMessageSchema } from "./mobile-request-ble-scan-message.schema";
 
-export type MobileRequestBleScanPayload = {
-  services?: (number | string)[];
-  name?: string;
-  namePrefix?: string;
-};
+export type MobileRequestBleScanMessage = z.infer<
+  typeof mobileRequestBleScanMessageSchema
+>;
 
-export class MobileRequestBleScanMessage extends PingableTargetedBffToClientMessage<MobileRequestBleScanPayload> {
-  static readonly type = "request-ble-scan";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: MobileRequestBleScanPayload,
-  ) {
-    super(target, payload);
-  }
+export type MobileRequestBleScanPayload =
+  MobileRequestBleScanMessage["payload"];
+
+export function createMobileRequestBleScanMessage(
+  target: string,
+  payload: MobileRequestBleScanPayload,
+): MobileRequestBleScanMessage {
+  return pingable<MobileRequestBleScanMessage>({
+    type: BffToClientType.MobileRequestBleScan,
+    target,
+    payload,
+  });
 }

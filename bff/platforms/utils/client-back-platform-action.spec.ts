@@ -1,7 +1,7 @@
 import { PlatformId } from "@matreshka/client-bff-protocol/enums/platform-id";
-import { AppBackMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/app-back-message";
-import { AppPageMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/app-page-message";
-import { ClientToBffMessageReceivedMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/message-received-message";
+import { createAppPageMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/app-page-message";
+import { BffToClientType } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type";
+import { createClientToBffMessageReceivedMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/message-received-message";
 import type { ClientState } from "@matreshka/client-bff-protocol/types/client-state";
 import { BehaviorSubject, firstValueFrom, Subject, take } from "rxjs";
 import { describe, expect, it } from "vitest";
@@ -32,17 +32,17 @@ describe("clientBackPlatformAction", () => {
     const backPromise = firstValueFrom(client.outcomingMessage$.pipe(take(1)));
     const resultPromise = firstValueFrom(clientBackPlatformAction(client));
 
-    expect(await backPromise).toBeInstanceOf(AppBackMessage);
+    expect((await backPromise).type).toBe(BffToClientType.AppBack);
 
     client.state$.next({
       ...baseState(),
       route: { visitedAt: 2, path: "home", query: {} },
     });
 
-    const page = new AppPageMessage({ id: "page-1" } as never);
+    const page = createAppPageMessage({ id: "page-1" } as never);
     client.outcomingMessage$.next(page);
     client.incomingMessage$.next(
-      new ClientToBffMessageReceivedMessage({ id: page.id, attempt: 1 }),
+      createClientToBffMessageReceivedMessage({ id: page.id, attempt: 1 }),
     );
 
     await expect(resultPromise).resolves.toBeUndefined();

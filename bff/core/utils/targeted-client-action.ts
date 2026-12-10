@@ -1,7 +1,9 @@
-import { ActionCompletedMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/action-completed-message";
-import { AnyClientToBffMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message";
-import { ErrorMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/error-message";
-import { TargetedMessage } from "@matreshka/client-bff-protocol/messages/targeted-message";
+import { type AnyClientToBffMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message";
+import { ClientToBffType } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type";
+import {
+  isTargeted,
+  isType,
+} from "@matreshka/client-bff-protocol/messages/message";
 import { filter, take } from "rxjs";
 import { z } from "zod";
 import { Client } from "../session/client";
@@ -55,21 +57,20 @@ export function startTargetedClientAction<T>(
     .pipe(
       filter(
         (unsafeMessage) =>
-          unsafeMessage instanceof TargetedMessage &&
-          unsafeMessage.target === scope,
+          isTargeted(unsafeMessage) && unsafeMessage.target === scope,
       ),
       take(1),
     )
     .subscribe(
       incomingMessageObserver(client, (unsafeMessage) => {
-        if (unsafeMessage instanceof ErrorMessage) {
+        if (isType(ClientToBffType.Error)(unsafeMessage)) {
           const messagePayload = errorMessagePayloadSchema.parse(
             unsafeMessage.payload,
           );
           finish(() => terminal.error(new Error(messagePayload.message)));
           return;
         }
-        if (unsafeMessage instanceof ActionCompletedMessage) {
+        if (isType(ClientToBffType.ActionCompleted)(unsafeMessage)) {
           finish(() => {
             terminal.next(undefined as T);
             terminal.complete();

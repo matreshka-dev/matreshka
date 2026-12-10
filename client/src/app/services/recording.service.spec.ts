@@ -1,9 +1,10 @@
+import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
 import { MediaKind } from '@matreshka/client-bff-protocol/enums/media-kind';
-import { RecordingCreateMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-create-message';
-import { RecordingStartMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-start-message';
-import { RecordingStopMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-stop-message';
-import { ActionCompletedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/action-completed-message';
-import { RecordingStopSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/recording-stop-success-message';
+import { type RecordingCreateMessage, createRecordingCreateMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-create-message';
+import { type RecordingStartMessage, createRecordingStartMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-start-message';
+import { type RecordingStopMessage, createRecordingStopMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-stop-message';
+import { type ActionCompletedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/action-completed-message';
+import { type RecordingStopSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/recording-stop-success-message';
 import { Subject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { LocalFileService } from './local-file.service';
@@ -109,33 +110,33 @@ describe('RecordingService', () => {
     );
 
     host.handle(
-      new RecordingCreateMessage('platform-action-1', {
+      createRecordingCreateMessage('platform-action-1', {
         recordingId: 'recording-1',
         streamIds: ['media-stream-1'],
         interactions: {},
       }),
     );
     await vi.waitFor(() => expect(next).toHaveBeenCalled());
-    expect(next.mock.calls[0][0]).toBeInstanceOf(ActionCompletedMessage);
+    expect(next.mock.calls[0][0].type).toBe(ClientToBffType.ActionCompleted);
     next.mockClear();
 
     host.handle(
-      new RecordingStartMessage('platform-action-2', {
+      createRecordingStartMessage('platform-action-2', {
         recordingId: 'recording-1',
       }),
     );
     await vi.waitFor(() => expect(next).toHaveBeenCalled());
     expect(recorder.start).toHaveBeenCalled();
-    expect(next.mock.calls[0][0]).toBeInstanceOf(ActionCompletedMessage);
+    expect(next.mock.calls[0][0].type).toBe(ClientToBffType.ActionCompleted);
     next.mockClear();
 
     host.handle(
-      new RecordingStopMessage('platform-action-3', {
+      createRecordingStopMessage('platform-action-3', {
         recordingId: 'recording-1',
       }),
     );
     await vi.waitFor(() => expect(next).toHaveBeenCalled());
-    expect(next.mock.calls[0][0]).toBeInstanceOf(RecordingStopSuccessMessage);
+    expect(next.mock.calls[0][0].type).toBe(ClientToBffType.RecordingStopSuccess);
     const success = next.mock.calls[0][0] as RecordingStopSuccessMessage;
     expect(success.payload.url).toBe('blob:recording');
     expect(success.payload.kind).toBe(MediaKind.Audio);

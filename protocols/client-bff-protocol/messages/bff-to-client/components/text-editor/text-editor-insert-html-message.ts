@@ -1,16 +1,22 @@
-import type { ComponentCommandActionPayload } from "../../component-command-message";
-import { PingableComponentCommandMessage } from "../../pingable-component-command-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { textEditorInsertHtmlMessageSchema } from "./text-editor-insert-html-message.schema";
 
-export type TextEditorInsertHtmlPayload = ComponentCommandActionPayload & {
-  value: string;
-};
+export type TextEditorInsertHtmlMessage = z.infer<
+  typeof textEditorInsertHtmlMessageSchema
+>;
 
-export class TextEditorInsertHtmlMessage extends PingableComponentCommandMessage<TextEditorInsertHtmlPayload> {
-  static readonly type = "text-editor-insert-html";
-  constructor(
-    target: string,
-    public override readonly payload: TextEditorInsertHtmlPayload,
-  ) {
-    super(target, payload);
-  }
+export type TextEditorInsertHtmlPayload =
+  TextEditorInsertHtmlMessage["payload"];
+
+export function createTextEditorInsertHtmlMessage(
+  target: string,
+  payload: TextEditorInsertHtmlPayload,
+): TextEditorInsertHtmlMessage {
+  return pingable<TextEditorInsertHtmlMessage>({
+    type: BffToClientType.TextEditorInsertHtml,
+    target,
+    payload,
+  });
 }

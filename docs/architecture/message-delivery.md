@@ -53,55 +53,17 @@ type TargetedMessageData = MessageData & {
 
 Ключевая идея: при retry меняется только `attempt`, а `id` остаётся тем же самым.
 
-## Классы сообщений
+## Типы сообщений
 
-```mermaid
-classDiagram
-  class Message
-  class TargetedMessage
-  class BffToClientMessage
-  class TargetedBffToClientMessage
-  class ClientToBffMessage
-  class TargetedClientToBffMessage
-  class ReliableBffToClientMessage
-  class ReliableTargetedBffToClientMessage
-  class ReliableClientToBffMessage
-  class ReliableTargetedClientToBffMessage
-  class PingableBffToClientMessage
-  class PingableTargetedBffToClientMessage
-  class PingableClientToBffMessage
-  class PingableTargetedClientToBffMessage
-  class PingableComponentCommandMessage
-  class ReliableComponentCommandMessage
-  class BffToClientMessageReceivedMessage
-  class ClientToBffMessageReceivedMessage
+Сообщения — plain-объекты (они же JSON). Иерархия выражается TypeScript-типами и хелперами, а не классами:
 
-  Message <|-- TargetedMessage
-  Message <|-- BffToClientMessage
-  Message <|-- ClientToBffMessage
-  TargetedMessage <|-- TargetedBffToClientMessage
-  TargetedMessage <|-- TargetedClientToBffMessage
-  BffToClientMessage <|-- ReliableBffToClientMessage
-  ClientToBffMessage <|-- ReliableClientToBffMessage
-  TargetedBffToClientMessage <|-- ReliableTargetedBffToClientMessage
-  TargetedClientToBffMessage <|-- ReliableTargetedClientToBffMessage
-  ReliableBffToClientMessage <|-- PingableBffToClientMessage
-  ReliableClientToBffMessage <|-- PingableClientToBffMessage
-  ReliableTargetedBffToClientMessage <|-- PingableTargetedBffToClientMessage
-  ReliableTargetedClientToBffMessage <|-- PingableTargetedClientToBffMessage
-  PingableTargetedBffToClientMessage <|-- PingableComponentCommandMessage
-  ReliableTargetedBffToClientMessage <|-- ReliableComponentCommandMessage
-  BffToClientMessage <|-- BffToClientMessageReceivedMessage
-  ClientToBffMessage <|-- ClientToBffMessageReceivedMessage
-```
-
-Смысл иерархии:
-
-- `Reliable*Message` добавляют `id`, `attempt`, `nextAttempt()` и сериализацию reliable-полей;
-- `Pingable*Message` ничего не меняют по wire-format, а только маркируют сообщение как пригодное для расчёта RTT;
-- `PingableComponentCommandMessage` — лёгкие команды инстансу компонента (`DialogCloseMessage`, команды map/text-editor и т.п.);
-- `ReliableComponentCommandMessage` — тяжёлые команды инстансу компонента. Сейчас это только `ForEachSyncComponentsMessage`: payload со строками списка не должен искажать RTT;
-- `MessageReceivedMessage` намеренно не наследуются от `ReliableMessage`, чтобы подтверждение получения не требовало подтверждения само на себя и не образовывало бесконечный цикл.
+- `Message` / `Targeted` / `Reliable` — композируемые типы в `messages/message.ts`;
+- `reliable()` добавляет `id` и `attempt: 1`; `nextAttempt(message)` увеличивает attempt;
+- `pingable()` = `reliable()` + WeakSet-пометка отправителя для RTT (в JSON не попадает);
+- `isReliable` / `isPingable` / `isType(Enum.X)` — аналоги бывшего `instanceof`;
+- `PingableComponentCommandMessage` — union лёгких команд инстансу (`DialogClose`, map/text-editor, …) с `payload.actionScope`;
+- `ReliableComponentCommandMessage` — тяжёлые sync-команды (`ForEachSyncComponents`, `NestedItemsSync`): не должны искажать RTT;
+- `*MessageReceived` не reliable: подтверждение не требует подтверждения само на себя.
 
 ## Жизненный цикл отправки
 
@@ -154,9 +116,9 @@ sequenceDiagram
 
 ### 1. Регистрация исходящего сообщения
 
-Когда наружу уходит `ReliableMessage`, `ReliableDelivery.observeOutgoing()`:
+Когда наружу уходит reliable-сообщение, `ReliableDelivery.observeOutgoing()`:
 
-- убеждается, что сообщение действительно reliable через `instanceof`;
+- убеждается, что сообщение действительно reliable через `isReliable` / `isPingable`;
 - записывает сообщение в `pending` по ключу `message.id`;
 - сохраняет `sentAt` для текущей попытки;
 - отменяет старый таймер, если это уже повторная отправка;
@@ -166,7 +128,7 @@ sequenceDiagram
 
 Если подтверждение не пришло вовремя:
 
-- таймер вызывает `message.nextAttempt()`;
+- таймер вызывает `nextAttempt(message)`;
 - наружу эмитится тот же объект сообщения;
 - следующее прохождение через `observeOutgoing()` обновляет `sentAt` и пересоздаёт таймер.
 
@@ -295,10 +257,10 @@ matreshka измеряет RTT не для всех reliable-сообщений,
 
 Для **reliable**-сообщений действуют два слоя:
 
-| Слой | Ответственность | Реализация на BFF |
-|------|-----------------|-------------------|
-| Transport gate | «Есть ли живой сокет/SSE?» | `attachTransport` / `detachTransport` |
-| Reliable delivery | «Ждём receipt, нужен retry?» | `ReliableDelivery.pause` / `resume` |
+| Слой              | Ответственность              | Реализация на BFF                     |
+| ----------------- | ---------------------------- | ------------------------------------- |
+| Transport gate    | «Есть ли живой сокет/SSE?»   | `attachTransport` / `detachTransport` |
+| Reliable delivery | «Ждём receipt, нужен retry?» | `ReliableDelivery.pause` / `resume`   |
 
 ```mermaid
 sequenceDiagram
@@ -350,7 +312,7 @@ sequenceDiagram
 
 ## Практические правила для разработки
 
-1. Если новое сообщение должно переживать потери transport-а, наследуйте его от `ReliableMessage`.
+1. Если новое сообщение должно переживать потери transport-а, наследуйте его от reliable-сообщение.
 2. Если сообщение лёгкое и подходит для измерения RTT, наследуйте его от `PingableMessage`.
 3. Не делайте `message-received` reliable-сообщением.
 4. Если вы добавляете обработку сообщений ниже прикладного уровня, исходите из модели `at least once`: один и тот же logical message может прийти повторно, поэтому дубликаты нужно отфильтровывать до business-логики или делать такую обработку идемпотентной.

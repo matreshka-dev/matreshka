@@ -1,15 +1,21 @@
-import { PingableTargetedClientToBffMessage } from "../pingable-client-to-bff-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { ClientToBffType } from "../client-to-bff-type";
+import type { localFileUploadProgressMessageSchema } from "./local-file-upload-progress-message.schema";
 
-export type LocalFileUploadProgressPayload = {
-  progress: number;
-};
+export type LocalFileUploadProgressMessage = z.infer<
+  typeof localFileUploadProgressMessageSchema
+>;
+export type LocalFileUploadProgressPayload =
+  LocalFileUploadProgressMessage["payload"];
 
-export class LocalFileUploadProgressMessage extends PingableTargetedClientToBffMessage<LocalFileUploadProgressPayload> {
-  static readonly type = "local-file-upload-progress";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: LocalFileUploadProgressPayload,
-  ) {
-    super(target, payload);
-  }
+export function createLocalFileUploadProgressMessage(
+  target: string,
+  payload: LocalFileUploadProgressPayload,
+): LocalFileUploadProgressMessage {
+  return pingable<LocalFileUploadProgressMessage>({
+    type: ClientToBffType.LocalFileUploadProgress,
+    target,
+    payload,
+  });
 }

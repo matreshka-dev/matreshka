@@ -1,10 +1,17 @@
-import { PingableBffToClientMessage } from "../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { appNavigateMessageSchema } from "./app-navigate-message.schema";
 
-export type AppNavigatePayload = { path: string };
+export type AppNavigateMessage = z.infer<typeof appNavigateMessageSchema>;
 
-export class AppNavigateMessage extends PingableBffToClientMessage<AppNavigatePayload> {
-  static readonly type = "navigate";
-  constructor(public override readonly payload: AppNavigatePayload) {
-    super(payload);
-  }
+export type AppNavigatePayload = AppNavigateMessage["payload"];
+
+export function createAppNavigateMessage(
+  payload: AppNavigatePayload,
+): AppNavigateMessage {
+  return pingable<AppNavigateMessage>({
+    type: BffToClientType.AppNavigate,
+    payload,
+  });
 }

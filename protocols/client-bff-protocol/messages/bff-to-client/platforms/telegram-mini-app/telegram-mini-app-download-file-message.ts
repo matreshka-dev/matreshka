@@ -1,16 +1,22 @@
-import { PingableTargetedBffToClientMessage } from "../../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { telegramMiniAppDownloadFileMessageSchema } from "./telegram-mini-app-download-file-message.schema";
 
-export type TelegramMiniAppDownloadFilePayload = {
-  url: string;
-  filename: string;
-};
+export type TelegramMiniAppDownloadFileMessage = z.infer<
+  typeof telegramMiniAppDownloadFileMessageSchema
+>;
 
-export class TelegramMiniAppDownloadFileMessage extends PingableTargetedBffToClientMessage<TelegramMiniAppDownloadFilePayload> {
-  static readonly type = "telegram-mini-app-download-file";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: TelegramMiniAppDownloadFilePayload,
-  ) {
-    super(target, payload);
-  }
+export type TelegramMiniAppDownloadFilePayload =
+  TelegramMiniAppDownloadFileMessage["payload"];
+
+export function createTelegramMiniAppDownloadFileMessage(
+  target: string,
+  payload: TelegramMiniAppDownloadFilePayload,
+): TelegramMiniAppDownloadFileMessage {
+  return pingable<TelegramMiniAppDownloadFileMessage>({
+    type: BffToClientType.TelegramMiniAppDownloadFile,
+    target,
+    payload,
+  });
 }

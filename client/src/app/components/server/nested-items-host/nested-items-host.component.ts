@@ -1,3 +1,5 @@
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -5,7 +7,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NestedItemsSyncMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/nested-items/nested-items-sync-message';
+import { type NestedItemsSyncMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/nested-items/nested-items-sync-message';
 import type { NestedItemBase } from '@matreshka/client-bff-protocol/types/nested-item-base';
 import type { ServerComponentConfig } from '@matreshka/client-bff-protocol/types/server-component-config';
 import {
@@ -105,7 +107,7 @@ export abstract class NestedItemsHostComponent<
       .pipe(
         filter(
           (message): message is NestedItemsSyncMessage =>
-            message instanceof NestedItemsSyncMessage,
+            isType(BffToClientType.NestedItemsSync)(message),
         ),
         filter((message) => message.payload.slot === slot),
         map((message) => message.payload),

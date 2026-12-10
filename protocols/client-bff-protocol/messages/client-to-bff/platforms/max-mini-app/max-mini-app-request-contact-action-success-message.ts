@@ -1,11 +1,19 @@
-import { PingableTargetedClientToBffMessage } from "../../pingable-client-to-bff-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { ClientToBffType } from "../../client-to-bff-type";
+import type { maxMiniAppRequestContactActionSuccessMessageSchema } from "./max-mini-app-request-contact-action-success-message.schema";
 
-export class MaxMiniAppRequestContactActionSuccessMessage extends PingableTargetedClientToBffMessage<unknown> {
-  static readonly type = "max-mini-app-platform-request-contact-action-success";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: unknown,
-  ) {
-    super(target, payload);
-  }
+export type MaxMiniAppRequestContactActionSuccessMessage = z.infer<
+  typeof maxMiniAppRequestContactActionSuccessMessageSchema
+>;
+
+export function createMaxMiniAppRequestContactActionSuccessMessage(
+  target: string,
+  payload: unknown,
+): MaxMiniAppRequestContactActionSuccessMessage {
+  return pingable<MaxMiniAppRequestContactActionSuccessMessage>({
+    type: ClientToBffType.MaxMiniAppRequestContactActionSuccess,
+    target,
+    payload,
+  });
 }

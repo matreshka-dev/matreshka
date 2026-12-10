@@ -1,22 +1,22 @@
 import { MediaCrossOrigin } from "@matreshka/client-bff-protocol/enums/media-cross-origin";
 import { MediaKind } from "@matreshka/client-bff-protocol/enums/media-kind";
 import { MediaPreload } from "@matreshka/client-bff-protocol/enums/media-preload";
-import { AnyBffToClientMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message";
+import { type AnyBffToClientMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message";
 import type { MediaElementConfig } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-create-message";
-import { MediaCreateMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-create-message";
-import { MediaDestroyMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-destroy-message";
-import { MediaExitPictureInPictureMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-exit-picture-in-picture-message";
-import { MediaLoadMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-load-message";
-import { MediaPauseMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-pause-message";
-import { MediaPlayMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-play-message";
-import { MediaRequestPictureInPictureMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-request-picture-in-picture-message";
-import { MediaSeekMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-seek-message";
-import { MediaSetLoopMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-loop-message";
-import { MediaSetMutedMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-muted-message";
-import { MediaSetPlaybackRateMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-playback-rate-message";
-import { MediaSetPreloadMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-preload-message";
-import { MediaSetSrcMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-src-message";
-import { MediaSetVolumeMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-volume-message";
+import { createMediaCreateMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-create-message";
+import { createMediaDestroyMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-destroy-message";
+import { createMediaExitPictureInPictureMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-exit-picture-in-picture-message";
+import { createMediaLoadMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-load-message";
+import { createMediaPauseMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-pause-message";
+import { createMediaPlayMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-play-message";
+import { createMediaRequestPictureInPictureMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-request-picture-in-picture-message";
+import { createMediaSeekMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-seek-message";
+import { createMediaSetLoopMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-loop-message";
+import { createMediaSetMutedMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-muted-message";
+import { createMediaSetPlaybackRateMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-playback-rate-message";
+import { createMediaSetPreloadMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-preload-message";
+import { createMediaSetSrcMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-src-message";
+import { createMediaSetVolumeMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-volume-message";
 import type { ServerComponentInteraction } from "@matreshka/client-bff-protocol/types/server-component-interaction";
 import { filter, Observable, of, Subscription, take, tap } from "rxjs";
 import { ServerAction } from "../../../components/actions/server-action";
@@ -29,10 +29,10 @@ import type { Componentable } from "../../../core/types/componentable";
 import { incomingMessageObserver } from "../../../core/utils/incoming-message-observer";
 import { targetedClientPlatformAction } from "../../utils/targeted-client-platform-action";
 import {
+  type MediaIncomingEvent,
   isMediaIncomingEvent,
   mediaEventName,
   mediaEventSchema,
-  type MediaIncomingEvent,
 } from "./media.schemas";
 import type { MediaAction, MediaConfig, MediaEventConfig } from "./media.types";
 
@@ -79,67 +79,65 @@ export abstract class Media {
   }
 
   play(): Observable<void> {
-    return this.send(
-      (scope) => new MediaPlayMessage(scope, { mediaId: this.id }),
+    return this.send((scope) =>
+      createMediaPlayMessage(scope, { mediaId: this.id }),
     );
   }
 
   pause(): Observable<void> {
-    return this.send(
-      (scope) => new MediaPauseMessage(scope, { mediaId: this.id }),
+    return this.send((scope) =>
+      createMediaPauseMessage(scope, { mediaId: this.id }),
     );
   }
 
   load(): Observable<void> {
-    return this.send(
-      (scope) => new MediaLoadMessage(scope, { mediaId: this.id }),
+    return this.send((scope) =>
+      createMediaLoadMessage(scope, { mediaId: this.id }),
     );
   }
 
   seek(time: number): Observable<void> {
-    return this.send(
-      (scope) => new MediaSeekMessage(scope, { mediaId: this.id, time }),
+    return this.send((scope) =>
+      createMediaSeekMessage(scope, { mediaId: this.id, time }),
     );
   }
 
   setSrc(src: string): Observable<void> {
-    return this.send(
-      (scope) => new MediaSetSrcMessage(scope, { mediaId: this.id, src }),
+    return this.send((scope) =>
+      createMediaSetSrcMessage(scope, { mediaId: this.id, src }),
     );
   }
 
   setVolume(volume: number): Observable<void> {
-    return this.send(
-      (scope) => new MediaSetVolumeMessage(scope, { mediaId: this.id, volume }),
+    return this.send((scope) =>
+      createMediaSetVolumeMessage(scope, { mediaId: this.id, volume }),
     );
   }
 
   setMuted(muted: boolean): Observable<void> {
-    return this.send(
-      (scope) => new MediaSetMutedMessage(scope, { mediaId: this.id, muted }),
+    return this.send((scope) =>
+      createMediaSetMutedMessage(scope, { mediaId: this.id, muted }),
     );
   }
 
   setPlaybackRate(playbackRate: number): Observable<void> {
-    return this.send(
-      (scope) =>
-        new MediaSetPlaybackRateMessage(scope, {
-          mediaId: this.id,
-          playbackRate,
-        }),
+    return this.send((scope) =>
+      createMediaSetPlaybackRateMessage(scope, {
+        mediaId: this.id,
+        playbackRate,
+      }),
     );
   }
 
   setLoop(loop: boolean): Observable<void> {
-    return this.send(
-      (scope) => new MediaSetLoopMessage(scope, { mediaId: this.id, loop }),
+    return this.send((scope) =>
+      createMediaSetLoopMessage(scope, { mediaId: this.id, loop }),
     );
   }
 
   setPreload(preload: MediaPreload): Observable<void> {
-    return this.send(
-      (scope) =>
-        new MediaSetPreloadMessage(scope, { mediaId: this.id, preload }),
+    return this.send((scope) =>
+      createMediaSetPreloadMessage(scope, { mediaId: this.id, preload }),
     );
   }
 
@@ -147,8 +145,8 @@ export abstract class Media {
     if (this.ended) {
       return of(undefined);
     }
-    return this.send(
-      (scope) => new MediaDestroyMessage(scope, { mediaId: this.id }),
+    return this.send((scope) =>
+      createMediaDestroyMessage(scope, { mediaId: this.id }),
     ).pipe(tap(() => this.endSession()));
   }
 
@@ -156,15 +154,13 @@ export abstract class Media {
   open(): Observable<void> {
     return targetedClientPlatformAction<void>(this.client, {
       outgoingMessage: (scope) =>
-        runWithClient(
-          this.client,
-          () =>
-            new MediaCreateMessage(scope, {
-              mediaId: this.id,
-              kind: this.kind,
-              config: this.elementConfig(),
-              interactions: this.serializeInteractions(),
-            }),
+        runWithClient(this.client, () =>
+          createMediaCreateMessage(scope, {
+            mediaId: this.id,
+            kind: this.kind,
+            config: this.elementConfig(),
+            interactions: this.serializeInteractions(),
+          }),
         ),
     }).pipe(tap(() => this.startSession()));
   }
@@ -297,16 +293,14 @@ export class Video extends Media {
   }
 
   requestPictureInPicture(): Observable<void> {
-    return this.send(
-      (scope) =>
-        new MediaRequestPictureInPictureMessage(scope, { mediaId: this.id }),
+    return this.send((scope) =>
+      createMediaRequestPictureInPictureMessage(scope, { mediaId: this.id }),
     );
   }
 
   exitPictureInPicture(): Observable<void> {
-    return this.send(
-      (scope) =>
-        new MediaExitPictureInPictureMessage(scope, { mediaId: this.id }),
+    return this.send((scope) =>
+      createMediaExitPictureInPictureMessage(scope, { mediaId: this.id }),
     );
   }
 }

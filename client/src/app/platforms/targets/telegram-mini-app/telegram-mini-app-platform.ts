@@ -1,20 +1,22 @@
 import { PlatformId } from '@matreshka/client-bff-protocol/enums/platform-id';
-import { DisablePrivacyModeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/disable-privacy-mode-message';
-import { EnablePrivacyModeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/enable-privacy-mode-message';
-import { TelegramMiniAppDownloadFileMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/telegram-mini-app/telegram-mini-app-download-file-message';
-import { TelegramMiniAppGetGeolocationMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/telegram-mini-app/telegram-mini-app-get-geolocation-message';
-import { TelegramMiniAppRequestContactMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/telegram-mini-app/telegram-mini-app-request-contact-message';
-import { TelegramMiniAppShareMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/telegram-mini-app/telegram-mini-app-share-message';
-import { ErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
-import { TelegramMiniAppGetGeolocationSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/telegram-mini-app/telegram-mini-app-get-geolocation-success-message';
-import { TelegramMiniAppRequestContactActionCancelMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/telegram-mini-app/telegram-mini-app-request-contact-action-cancel-message';
-import { TelegramMiniAppRequestContactActionSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/telegram-mini-app/telegram-mini-app-request-contact-action-success-message';
+import { type DisablePrivacyModeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/disable-privacy-mode-message';
+import { type EnablePrivacyModeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/enable-privacy-mode-message';
+import { type TelegramMiniAppDownloadFileMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/telegram-mini-app/telegram-mini-app-download-file-message';
+import { type TelegramMiniAppGetGeolocationMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/telegram-mini-app/telegram-mini-app-get-geolocation-message';
+import { type TelegramMiniAppRequestContactMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/telegram-mini-app/telegram-mini-app-request-contact-message';
+import { type TelegramMiniAppShareMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/telegram-mini-app/telegram-mini-app-share-message';
+import { type ErrorMessage, createErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
+import { type TelegramMiniAppGetGeolocationSuccessMessage, createTelegramMiniAppGetGeolocationSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/telegram-mini-app/telegram-mini-app-get-geolocation-success-message';
+import { type TelegramMiniAppRequestContactActionCancelMessage, createTelegramMiniAppRequestContactActionCancelMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/telegram-mini-app/telegram-mini-app-request-contact-action-cancel-message';
+import { type TelegramMiniAppRequestContactActionSuccessMessage, createTelegramMiniAppRequestContactActionSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/telegram-mini-app/telegram-mini-app-request-contact-action-success-message';
 import { fetchFromObject } from '@matreshka/shared/utils/fetch-from-object';
 import { setObjectProperty } from '@matreshka/shared/utils/set-object-property';
 import { timer } from 'rxjs';
 import type { LocationData, WebApp } from 'telegram-web-app';
 import { loadScript } from '../../../utils/load-script';
 import { WebPlatform } from '../../base/web-platform';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 
 let webApp: WebApp;
 
@@ -115,11 +117,11 @@ export class TelegramMiniAppPlatform extends WebPlatform {
   override async boot(): Promise<this> {
     await super.boot();
     this.postman.incomingMessage$.subscribe((message) => {
-      if (message instanceof TelegramMiniAppGetGeolocationMessage) {
+      if (isType(BffToClientType.TelegramMiniAppGetGeolocation)(message)) {
         webApp.LocationManager.init(() => {
           if (!webApp.LocationManager.isLocationAvailable) {
             this.postman.outcomingMessage$.next(
-              new ErrorMessage(message.target, {
+              createErrorMessage(message.target, {
                 message: 'Location is not available',
               }),
             );
@@ -133,7 +135,7 @@ export class TelegramMiniAppPlatform extends WebPlatform {
             ) {
               botPermissionsSubscription.unsubscribe();
               this.postman.outcomingMessage$.next(
-                new ErrorMessage(message.target, {
+                createErrorMessage(message.target, {
                   message: 'Location access in bot denied',
                 }),
               );
@@ -143,7 +145,7 @@ export class TelegramMiniAppPlatform extends WebPlatform {
             botPermissionsSubscription.unsubscribe();
             if (data) {
               this.postman.outcomingMessage$.next(
-                new TelegramMiniAppGetGeolocationSuccessMessage(
+                createTelegramMiniAppGetGeolocationSuccessMessage(
                   message.target,
                   data,
                 ),
@@ -153,27 +155,27 @@ export class TelegramMiniAppPlatform extends WebPlatform {
         });
         return;
       }
-      if (message instanceof TelegramMiniAppShareMessage) {
+      if (isType(BffToClientType.TelegramMiniAppShare)(message)) {
         this.runPlatformAction(message.target, () =>
           this.share(message.payload),
         );
         return;
       }
-      if (message instanceof EnablePrivacyModeMessage) {
+      if (isType(BffToClientType.EnablePrivacyMode)(message)) {
         this.runPlatformAction(message.target, () => this.enablePrivacyMode());
         return;
       }
-      if (message instanceof DisablePrivacyModeMessage) {
+      if (isType(BffToClientType.DisablePrivacyMode)(message)) {
         this.runPlatformAction(message.target, () => this.disablePrivacyMode());
         return;
       }
-      if (message instanceof TelegramMiniAppDownloadFileMessage) {
+      if (isType(BffToClientType.TelegramMiniAppDownloadFile)(message)) {
         this.runPlatformAction(message.target, () =>
           this.downloadFile(message.payload),
         );
         return;
       }
-      if (message instanceof TelegramMiniAppRequestContactMessage) {
+      if (isType(BffToClientType.TelegramMiniAppRequestContact)(message)) {
         this.requestContact(message);
         return;
       }
@@ -224,7 +226,7 @@ export class TelegramMiniAppPlatform extends WebPlatform {
             } = JSON.parse(contact);
             webView.offEvent('custom_method_invoked', handler); // Разово получаем данные метода и отписываемся
             this.postman.outcomingMessage$.next(
-              new TelegramMiniAppRequestContactActionSuccessMessage(
+              createTelegramMiniAppRequestContactActionSuccessMessage(
                 message.target,
                 contactObject,
               ),
@@ -242,7 +244,7 @@ export class TelegramMiniAppPlatform extends WebPlatform {
         // Пользователь не предоставил доступ, отписка от события
         webView.offEvent('custom_method_invoked', handler);
         this.postman.outcomingMessage$.next(
-          new TelegramMiniAppRequestContactActionCancelMessage(message.target),
+          createTelegramMiniAppRequestContactActionCancelMessage(message.target),
         );
       }
     });

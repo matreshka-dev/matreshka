@@ -1,16 +1,19 @@
-import { PingableTargetedBffToClientMessage } from "../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { mediaSetLoopMessageSchema } from "./media-set-loop-message.schema";
 
-export type MediaSetLoopPayload = {
-  mediaId: string;
-  loop: boolean;
-};
+export type MediaSetLoopMessage = z.infer<typeof mediaSetLoopMessageSchema>;
 
-export class MediaSetLoopMessage extends PingableTargetedBffToClientMessage<MediaSetLoopPayload> {
-  static readonly type = "media-set-loop";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: MediaSetLoopPayload,
-  ) {
-    super(target, payload);
-  }
+export type MediaSetLoopPayload = MediaSetLoopMessage["payload"];
+
+export function createMediaSetLoopMessage(
+  target: string,
+  payload: MediaSetLoopPayload,
+): MediaSetLoopMessage {
+  return pingable<MediaSetLoopMessage>({
+    type: BffToClientType.MediaSetLoop,
+    target,
+    payload,
+  });
 }

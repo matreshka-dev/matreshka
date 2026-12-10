@@ -1,3 +1,5 @@
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -12,7 +14,7 @@ import type { DialogConfig } from '@matreshka/client-bff-protocol/types/dialog-c
 import { OverlaysComponent } from '../../local/overlays/overlays.component';
 import { ServerComponentsListComponent } from '../server-components-list/server-components-list.component';
 
-import { DialogCloseMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/dialog/dialog-close-message';
+import { type DialogCloseMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/dialog/dialog-close-message';
 import { OverlayAnchor } from '@matreshka/client-bff-protocol/types/overlay';
 import type { ServerComponentInteraction } from '@matreshka/client-bff-protocol/types/server-component-interaction';
 import { filter, take } from 'rxjs';
@@ -83,7 +85,7 @@ export class DialogComponent
       .pipe(
         filter(
           (message): message is DialogCloseMessage =>
-            message instanceof DialogCloseMessage,
+            isType(BffToClientType.DialogClose)(message),
         ),
       )
       .subscribe((message) => {

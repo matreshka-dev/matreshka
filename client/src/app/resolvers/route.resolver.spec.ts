@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, Observable, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { AppPageMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/app/index';
+import { type AppPageMessage, createAppPageMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/app/index';
 import type { PageConfig } from '@matreshka/client-bff-protocol/types/page-config';
 import { PostmanService } from '../services/postman.service';
 import { routeResolver } from './route.resolver';
@@ -38,7 +38,7 @@ describe('routeResolver', () => {
       ),
     );
 
-    postman.incomingMessage$.next(new AppPageMessage(payload));
+    postman.incomingMessage$.next(createAppPageMessage(payload));
 
     const result = await resultPromise;
 
@@ -64,7 +64,7 @@ describe('routeResolver', () => {
     // Сначала отправляем нерелевантное сообщение
     postman.incomingMessage$.next({ some: 'other-message' });
     // Теперь отправляем корректное сообщение
-    postman.incomingMessage$.next(new AppPageMessage(payload));
+    postman.incomingMessage$.next(createAppPageMessage(payload));
 
     const result = await resultPromise;
 

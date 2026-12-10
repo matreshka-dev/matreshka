@@ -1,16 +1,22 @@
-import { PingableTargetedBffToClientMessage } from "../../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { browserDownloadCsvContentMessageSchema } from "./browser-download-csv-content-message.schema";
 
-export type BrowserDownloadCsvContentPayload = {
-  filename: string;
-  content: string[][];
-};
+export type BrowserDownloadCsvContentMessage = z.infer<
+  typeof browserDownloadCsvContentMessageSchema
+>;
 
-export class BrowserDownloadCsvContentMessage extends PingableTargetedBffToClientMessage<BrowserDownloadCsvContentPayload> {
-  static readonly type = "browser-download-csv-content";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: BrowserDownloadCsvContentPayload,
-  ) {
-    super(target, payload);
-  }
+export type BrowserDownloadCsvContentPayload =
+  BrowserDownloadCsvContentMessage["payload"];
+
+export function createBrowserDownloadCsvContentMessage(
+  target: string,
+  payload: BrowserDownloadCsvContentPayload,
+): BrowserDownloadCsvContentMessage {
+  return pingable<BrowserDownloadCsvContentMessage>({
+    type: BffToClientType.BrowserDownloadCsvContent,
+    target,
+    payload,
+  });
 }

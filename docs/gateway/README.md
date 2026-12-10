@@ -37,32 +37,36 @@ Gateway понимает только несколько вещей:
 
 Типы для транспорта gateway ↔ BFF — в `@matreshka/gateway-bff-protocol` (`messages/gateway-to-bff`, `messages/bff-to-gateway`). Semver этого пакета **независим** от `@matreshka/client-bff-protocol` (UI-сообщения client ↔ BFF).
 
-| Класс                 | type             | Направление   |
-| --------------------- | ---------------- | ------------- |
-| `ConnectedMessage`    | `connected`      | gateway → BFF |
-| `SessionOpenMessage`  | `session-open`   | gateway → BFF |
-| `ClientMessage`       | `client-message` | gateway → BFF |
-| `SessionCloseMessage` | `session-close`  | gateway → BFF |
-| `ErrorMessage`        | `error`          | gateway → BFF |
-| `BffMessage`          | `bff-message`    | BFF → gateway |
+| Тип                   | `type` (enum `GatewayToBffType` / `BffToGatewayType`) | Направление   |
+| --------------------- | ----------------------------------------------------- | ------------- |
+| `ConnectedMessage`    | `connected`                                           | gateway → BFF |
+| `SessionOpenMessage`  | `session-open`                                        | gateway → BFF |
+| `ClientMessage`       | `client-message`                                      | gateway → BFF |
+| `SessionCloseMessage` | `session-close`                                       | gateway → BFF |
+| `ErrorMessage`        | `error`                                               | gateway → BFF |
+| `BffMessage`          | `bff-message`                                         | BFF → gateway |
 
-Парсинг и сериализация:
+Сообщения - plain-объекты (они же JSON), без классов, реестров и парсеров:
 
 ```ts
 import {
-  ConnectedMessage,
-  parseGatewayToBffMessage,
-} from "@matreshka/gateway-bff-protocol/messages/gateway-to-bff";
-import { registerGatewayMessages } from "@matreshka/gateway-bff-protocol/messages/register-gateway-messages";
+  GatewayToBffType,
+  isType,
+  type GatewayToBffMessage,
+} from "@matreshka/gateway-bff-protocol";
 
-registerGatewayMessages();
-
-const connected = new ConnectedMessage({
-  bffId: "1",
-  applicationIds: ["localhost:4200"],
-});
-const message = parseGatewayToBffMessage(connected.toJSON());
+const connected: GatewayToBffMessage = {
+  type: GatewayToBffType.Connected,
+  payload: { bffId: "1", applicationIds: ["localhost:4200"] },
+};
+const raw = JSON.stringify(connected); // сериализация
+const message = JSON.parse(raw) as GatewayToBffMessage; // десериализация (доверенный источник)
+if (isType(GatewayToBffType.Connected)(message)) {
+  message.payload.bffId; // сужение типа, аналог instanceof
+}
 ```
+
+Недоверенный вход BFF валидирует zod-схемой `gatewayToBffMessageSchema` (`bff/core/session/gateway-connection`).
 
 Формат как у client ↔ BFF для служебных сообщений: `{ type, payload }` без `target`. In-process `BffConnection` использует те же события через RxJS; JSON-классы понадобятся, когда транспорт между процессами будет реализован.
 

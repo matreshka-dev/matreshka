@@ -1,15 +1,21 @@
-import { PingableTargetedClientToBffMessage } from "../pingable-client-to-bff-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { ClientToBffType } from "../client-to-bff-type";
+import type { localFileUploadSuccessMessageSchema } from "./local-file-upload-success-message.schema";
 
-export type LocalFileUploadSuccessPayload = {
-  response: unknown;
-};
+export type LocalFileUploadSuccessMessage = z.infer<
+  typeof localFileUploadSuccessMessageSchema
+>;
+export type LocalFileUploadSuccessPayload =
+  LocalFileUploadSuccessMessage["payload"];
 
-export class LocalFileUploadSuccessMessage extends PingableTargetedClientToBffMessage<LocalFileUploadSuccessPayload> {
-  static readonly type = "local-file-upload-success";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: LocalFileUploadSuccessPayload,
-  ) {
-    super(target, payload);
-  }
+export function createLocalFileUploadSuccessMessage(
+  target: string,
+  payload: LocalFileUploadSuccessPayload,
+): LocalFileUploadSuccessMessage {
+  return pingable<LocalFileUploadSuccessMessage>({
+    type: ClientToBffType.LocalFileUploadSuccess,
+    target,
+    payload,
+  });
 }

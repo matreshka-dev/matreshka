@@ -1,9 +1,10 @@
+import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
 import { MediaKind } from '@matreshka/client-bff-protocol/enums/media-kind';
-import { PlatformGetUserMediaMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-get-user-media-message';
-import { PlatformMediaStreamStopMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-media-stream-stop-message';
-import { ActionCompletedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/action-completed-message';
-import { ErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
-import { PlatformMediaStreamSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-media-stream-success-message';
+import { type PlatformGetUserMediaMessage, createPlatformGetUserMediaMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-get-user-media-message';
+import { type PlatformMediaStreamStopMessage, createPlatformMediaStreamStopMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-media-stream-stop-message';
+import { type ActionCompletedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/action-completed-message';
+import { type ErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
+import { type PlatformMediaStreamSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-media-stream-success-message';
 import { Subject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MediaStreamService } from './media-stream.service';
@@ -39,7 +40,7 @@ describe('MediaStreamService', () => {
     } as never);
 
     host.handle(
-      new PlatformGetUserMediaMessage('platform-action-1', {
+      createPlatformGetUserMediaMessage('platform-action-1', {
         streamId: 'media-stream-1',
         constraints: { audio: true },
       }),
@@ -90,7 +91,7 @@ describe('MediaStreamService', () => {
     } as never);
 
     host.handle(
-      new PlatformGetUserMediaMessage('platform-action-1', {
+      createPlatformGetUserMediaMessage('platform-action-1', {
         streamId: 'media-stream-1',
         constraints: { audio: true },
       }),
@@ -101,14 +102,14 @@ describe('MediaStreamService', () => {
     next.mockClear();
 
     host.handle(
-      new PlatformMediaStreamStopMessage('platform-action-2', {
+      createPlatformMediaStreamStopMessage('platform-action-2', {
         streamId: 'media-stream-1',
       }),
     );
     await vi.waitFor(() => expect(next).toHaveBeenCalled());
     expect(track.stop).toHaveBeenCalled();
     expect(host.getStream('media-stream-1')).toBeUndefined();
-    expect(next.mock.calls[0][0]).toBeInstanceOf(ActionCompletedMessage);
+    expect(next.mock.calls[0][0].type).toBe(ClientToBffType.ActionCompleted);
   });
 
   it('getUserMedia posts ErrorMessage on failure', async () => {
@@ -128,14 +129,14 @@ describe('MediaStreamService', () => {
     } as never);
 
     host.handle(
-      new PlatformGetUserMediaMessage('platform-action-1', {
+      createPlatformGetUserMediaMessage('platform-action-1', {
         streamId: 'media-stream-1',
         constraints: { audio: true },
       }),
     );
 
     await vi.waitFor(() => expect(next).toHaveBeenCalled());
-    expect(next.mock.calls[0][0]).toBeInstanceOf(ErrorMessage);
+    expect(next.mock.calls[0][0].type).toBe(ClientToBffType.Error);
     expect((next.mock.calls[0][0] as ErrorMessage).payload.message).toBe(
       'denied',
     );

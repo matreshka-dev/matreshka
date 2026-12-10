@@ -1,4 +1,4 @@
-import { NestedItemsSyncMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/nested-items/nested-items-sync-message";
+import { type NestedItemsSyncMessage, createNestedItemsSyncMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/nested-items/nested-items-sync-message';
 import type { NestedItemBase } from "@matreshka/client-bff-protocol/types/nested-item-base";
 import type { ComponentInstance } from "../../../core";
 import type { ComponentInitConfig } from "../../base/component";
@@ -155,7 +155,7 @@ export function createItemListHostAdapter<TItem extends NestedItemTreeNode>(
     const upserts = flat.filter((item) => !cache.sentIds.has(item.id));
     cache.sentIds = nextIds;
     instance.client!.outcomingMessage$.next(
-      new NestedItemsSyncMessage(instance.id, { slot, order, upserts }),
+      createNestedItemsSyncMessage(instance.id, { slot, order, upserts }),
     );
   };
 

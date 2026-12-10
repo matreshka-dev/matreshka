@@ -1,28 +1,29 @@
-import { DialogShowMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/dialog/dialog-show-message";
-import { PopoverShowMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/popover/popover-show-message";
-import { DisablePrivacyModeMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/disable-privacy-mode-message";
-import { EnablePrivacyModeMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/enable-privacy-mode-message";
-import { PlatformEnumerateDevicesMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-enumerate-devices-message";
-import { PlatformSetColorSchemeMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-set-color-scheme-message";
-import { PlatformSetOverlaysMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-set-overlays-message";
-import { PlatformSetToolsMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-set-tools-message";
+import { createDialogShowMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/dialog/dialog-show-message";
+import { createPopoverShowMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/popover/popover-show-message";
+import { createDisablePrivacyModeMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/disable-privacy-mode-message";
+import { createEnablePrivacyModeMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/enable-privacy-mode-message";
+import { createPlatformEnumerateDevicesMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-enumerate-devices-message";
+import { createPlatformSetColorSchemeMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-set-color-scheme-message";
+import { createPlatformSetOverlaysMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-set-overlays-message";
+import { createPlatformSetToolsMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-set-tools-message";
 import {
+  createPlatformShowNativePickerMessage,
   PlatformNativePickerInputType,
-  PlatformShowNativePickerMessage,
 } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-show-native-picker-message";
-import { PlatformEnumerateDevicesSuccessMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-enumerate-devices-success-message";
-import { WebMcpToolCallMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/webmcp/web-mcp-tool-call-message";
+import { ClientToBffType } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type";
+import { type WebMcpToolCallMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/webmcp/web-mcp-tool-call-message";
+import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import type {
   DisplayMediaStreamOptions,
   MediaStreamConstraints,
 } from "@matreshka/client-bff-protocol/types/media-stream-constraints";
-import { filter, map, type Observable, type Subscription } from "rxjs";
+import { type Observable, type Subscription, filter, map } from "rxjs";
 import { z } from "zod";
 import { Dialog, Popover } from "../../../components";
 import type { Overlay } from "../../../components/overlay";
 import {
-  dispatchWebMcpToolCall,
   type WebMcpTool,
+  dispatchWebMcpToolCall,
 } from "../../../components/webmcp/web-mcp-tool";
 import {
   Client,
@@ -40,22 +41,22 @@ import {
   Video,
 } from "../../services/media";
 import {
-  isPopoverShowPlacement,
   type PopoverShowComponent,
   type PopoverShowPlacement,
+  isPopoverShowPlacement,
 } from "../../services/popover-show";
-import { Recording, type RecordingConfig } from "../../services/recording";
+import { type RecordingConfig, Recording } from "../../services/recording";
 import { clientBackPlatformAction } from "../../utils/client-back-platform-action";
 import {
-  clientNavigatePlatformAction,
   type NavigateResult,
+  clientNavigatePlatformAction,
 } from "../../utils/client-navigate-platform-action";
 import { clientReloadPlatformAction } from "../../utils/client-reload-platform-action";
 import { targetedClientPlatformAction } from "../../utils/targeted-client-platform-action";
 import {
+  type EnumeratedDeviceInstance,
   enumeratedDeviceSchema,
   toDeviceInstance,
-  type EnumeratedDeviceInstance,
 } from "./platform-devices";
 
 export type { NavigateResult };
@@ -100,14 +101,14 @@ export abstract class Platform {
   /** Включает режим конфиденциальности. */
   enablePrivacyMode(): Observable<void> {
     return targetedClientPlatformAction(this.client, {
-      outgoingMessage: (scope) => new EnablePrivacyModeMessage(scope),
+      outgoingMessage: (scope) => createEnablePrivacyModeMessage(scope),
     });
   }
 
   /** Отключает режим конфиденциальности. */
   disablePrivacyMode(): Observable<void> {
     return targetedClientPlatformAction(this.client, {
-      outgoingMessage: (scope) => new DisablePrivacyModeMessage(scope),
+      outgoingMessage: (scope) => createDisablePrivacyModeMessage(scope),
     });
   }
 
@@ -129,7 +130,7 @@ export abstract class Platform {
   private setColorScheme(mode: "light" | "dark" | "system"): Observable<void> {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
-        new PlatformSetColorSchemeMessage(scope, { mode }),
+        createPlatformSetColorSchemeMessage(scope, { mode }),
     });
   }
 
@@ -138,7 +139,7 @@ export abstract class Platform {
     const serializedDialog = dialog.serialize();
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
-        new DialogShowMessage(scope, serializedDialog),
+        createDialogShowMessage(scope, serializedDialog),
     });
   }
 
@@ -169,7 +170,7 @@ export abstract class Platform {
           popover: serializedPopover,
         };
     return targetedClientPlatformAction(this.client, {
-      outgoingMessage: (scope) => new PopoverShowMessage(scope, wirePayload),
+      outgoingMessage: (scope) => createPopoverShowMessage(scope, wirePayload),
     });
   }
 
@@ -208,7 +209,7 @@ export abstract class Platform {
   ): Observable<void> {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
-        new PlatformShowNativePickerMessage(scope, {
+        createPlatformShowNativePickerMessage(scope, {
           component_id: anchor.id,
           inputType,
           ref: ref.toJSON(),
@@ -226,7 +227,7 @@ export abstract class Platform {
     this.ensurePlatformToolsListener();
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
-        new PlatformSetToolsMessage(scope, {
+        createPlatformSetToolsMessage(scope, {
           tools: this.platformTools.map((tool) => tool.serialize()),
         }),
     });
@@ -243,9 +244,8 @@ export abstract class Platform {
     }
     const subscription = this.client.incomingMessage$
       .pipe(
-        filter(
-          (message): message is WebMcpToolCallMessage =>
-            message instanceof WebMcpToolCallMessage,
+        filter((message): message is WebMcpToolCallMessage =>
+          isType(ClientToBffType.WebMcpToolCall)(message),
         ),
       )
       .subscribe(
@@ -284,7 +284,7 @@ export abstract class Platform {
     this.platformOverlays = [...overlays];
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
-        new PlatformSetOverlaysMessage(scope, {
+        createPlatformSetOverlaysMessage(scope, {
           overlays: runWithEntry(this.client.ensureAppOverlayEntry(), () =>
             serializeOverlays(this.platformOverlays),
           ),
@@ -306,9 +306,11 @@ export abstract class Platform {
    */
   enumerateDevices(): Observable<EnumeratedDeviceInstance[]> {
     return targetedClientPlatformAction(this.client, {
-      outgoingMessage: (scope) => new PlatformEnumerateDevicesMessage(scope),
+      outgoingMessage: (scope) => createPlatformEnumerateDevicesMessage(scope),
       parseSuccess: (unsafeMessage) => {
-        if (unsafeMessage instanceof PlatformEnumerateDevicesSuccessMessage) {
+        if (
+          isType(ClientToBffType.PlatformEnumerateDevicesSuccess)(unsafeMessage)
+        ) {
           const payload = z
             .strictObject({
               devices: z.array(enumeratedDeviceSchema),

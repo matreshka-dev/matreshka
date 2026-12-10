@@ -1,8 +1,10 @@
-import { AnyBffToClientMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message";
-import { ActionCompletedMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/action-completed-message";
-import { AnyClientToBffMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message";
-import { ErrorMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/error-message";
-import { TargetedMessage } from "@matreshka/client-bff-protocol/messages/targeted-message";
+import { type AnyBffToClientMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message";
+import { type AnyClientToBffMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message";
+import { ClientToBffType } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type";
+import {
+  isTargeted,
+  isType,
+} from "@matreshka/client-bff-protocol/messages/message";
 import { filter, Observable, Subject } from "rxjs";
 import { z } from "zod";
 import { Client } from "../../core";
@@ -64,8 +66,7 @@ export function targetedClientPlatformStream<T>(
     .pipe(
       filter(
         (unsafeMessage) =>
-          unsafeMessage instanceof TargetedMessage &&
-          unsafeMessage.target === scope,
+          isTargeted(unsafeMessage) && unsafeMessage.target === scope,
       ),
     )
     .subscribe(
@@ -73,7 +74,7 @@ export function targetedClientPlatformStream<T>(
         if (finalized) {
           return;
         }
-        if (unsafeMessage instanceof ErrorMessage) {
+        if (isType(ClientToBffType.Error)(unsafeMessage)) {
           const messagePayload = errorMessagePayloadSchema.parse(
             unsafeMessage.payload,
           );
@@ -85,7 +86,7 @@ export function targetedClientPlatformStream<T>(
           finishWithError(failure);
           return;
         }
-        if (unsafeMessage instanceof ActionCompletedMessage) {
+        if (isType(ClientToBffType.ActionCompleted)(unsafeMessage)) {
           finishComplete();
           return;
         }

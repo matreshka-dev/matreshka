@@ -1,17 +1,21 @@
-import { MediaPreload } from "../../../enums/media-preload";
-import { PingableTargetedBffToClientMessage } from "../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { mediaSetPreloadMessageSchema } from "./media-set-preload-message.schema";
 
-export type MediaSetPreloadPayload = {
-  mediaId: string;
-  preload: MediaPreload;
-};
+export type MediaSetPreloadMessage = z.infer<
+  typeof mediaSetPreloadMessageSchema
+>;
 
-export class MediaSetPreloadMessage extends PingableTargetedBffToClientMessage<MediaSetPreloadPayload> {
-  static readonly type = "media-set-preload";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: MediaSetPreloadPayload,
-  ) {
-    super(target, payload);
-  }
+export type MediaSetPreloadPayload = MediaSetPreloadMessage["payload"];
+
+export function createMediaSetPreloadMessage(
+  target: string,
+  payload: MediaSetPreloadPayload,
+): MediaSetPreloadMessage {
+  return pingable<MediaSetPreloadMessage>({
+    type: BffToClientType.MediaSetPreload,
+    target,
+    payload,
+  });
 }

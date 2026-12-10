@@ -1,5 +1,8 @@
-import { AppPageMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/app-page-message";
-import { ClientToBffMessageReceivedMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/message-received-message";
+import { type AppPageMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/app-page-message";
+import { BffToClientType } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type";
+import { ClientToBffType } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type";
+import { type ClientToBffMessageReceivedMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/message-received-message";
+import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import type { ClientState } from "@matreshka/client-bff-protocol/types/client-state";
 import { filter, map, Observable, switchMap, take } from "rxjs";
 import { Client } from "../../core";
@@ -33,7 +36,7 @@ function waitForPageReceipt(
   return client.incomingMessage$.pipe(
     filter(
       (message): message is ClientToBffMessageReceivedMessage =>
-        message instanceof ClientToBffMessageReceivedMessage &&
+        isType(ClientToBffType.ClientToBffMessageReceived)(message) &&
         message.payload.id === pageMessage.id,
     ),
     take(1),
@@ -57,9 +60,8 @@ export function waitForRouteChangeAndPageReceipt(
     take(1),
     switchMap((state) =>
       client.outcomingMessage$.pipe(
-        filter(
-          (message): message is AppPageMessage =>
-            message instanceof AppPageMessage,
+        filter((message): message is AppPageMessage =>
+          isType(BffToClientType.AppPage)(message),
         ),
         take(1),
         switchMap((pageMessage) =>

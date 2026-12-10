@@ -1,26 +1,21 @@
-import { ScrollToPosition } from "../../../enums/scroll-to-position";
-import type { ComponentCommandActionPayload } from "../component-command-message";
-import { PingableComponentCommandMessage } from "../pingable-component-command-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { componentScrollToMessageSchema } from "./component-scroll-to-message.schema";
 
-/**
- * Команда от BFF к клиенту: прокрутить компонент к указанной позиции.
- *
- * {@link ScrollToPosition.Start} / `value >= 0` — offset от начала.
- * {@link ScrollToPosition.End} — в конец оси.
- * Иное `value < 0` — отступ от конца: `maxScroll + value`.
- */
+export type ComponentScrollToMessage = z.infer<
+  typeof componentScrollToMessageSchema
+>;
 
-export type ComponentScrollToPayload = ComponentCommandActionPayload & {
-  value: number;
-  smooth?: boolean;
-};
+export type ComponentScrollToPayload = ComponentScrollToMessage["payload"];
 
-export class ComponentScrollToMessage extends PingableComponentCommandMessage<ComponentScrollToPayload> {
-  static readonly type = "component-scroll-to";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: ComponentScrollToPayload,
-  ) {
-    super(target, payload);
-  }
+export function createComponentScrollToMessage(
+  target: string,
+  payload: ComponentScrollToPayload,
+): ComponentScrollToMessage {
+  return pingable<ComponentScrollToMessage>({
+    type: BffToClientType.ComponentScrollTo,
+    target,
+    payload,
+  });
 }

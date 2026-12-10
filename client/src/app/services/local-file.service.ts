@@ -1,14 +1,16 @@
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   HttpClient,
   HttpErrorResponse,
   HttpEventType,
 } from '@angular/common/http';
-import type { AnyBffToClientMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message';
-import { LocalFileDestroyMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-destroy-message';
-import { LocalFileUploadAbortMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-upload-abort-message';
-import { LocalFileUploadMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-upload-message';
-import { LocalFileUploadProgressMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/local-file-upload-progress-message';
-import { LocalFileUploadSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/local-file-upload-success-message';
+import { type AnyBffToClientMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message';
+import { type LocalFileDestroyMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-destroy-message';
+import { type LocalFileUploadAbortMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-upload-abort-message';
+import { type LocalFileUploadMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-upload-message';
+import { type LocalFileUploadProgressMessage, createLocalFileUploadProgressMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/local-file-upload-progress-message';
+import { type LocalFileUploadSuccessMessage, createLocalFileUploadSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/local-file-upload-success-message';
 import { Subscription } from 'rxjs';
 import {
   completeTargetedAction,
@@ -35,15 +37,15 @@ export class LocalFileService {
   ) {}
 
   handle(message: AnyBffToClientMessage): boolean {
-    if (message instanceof LocalFileUploadMessage) {
+    if (isType(BffToClientType.LocalFileUpload)(message)) {
       this.upload(message);
       return true;
     }
-    if (message instanceof LocalFileUploadAbortMessage) {
+    if (isType(BffToClientType.LocalFileUploadAbort)(message)) {
       this.abortUpload(message.target);
       return true;
     }
-    if (message instanceof LocalFileDestroyMessage) {
+    if (isType(BffToClientType.LocalFileDestroy)(message)) {
       void this.destroy(message);
       return true;
     }
@@ -100,7 +102,7 @@ export class LocalFileService {
             if (nextProgress > progress) {
               progress = nextProgress;
               this.postman.outcomingMessage$.next(
-                new LocalFileUploadProgressMessage(message.target, {
+                createLocalFileUploadProgressMessage(message.target, {
                   progress,
                 }),
               );
@@ -118,7 +120,7 @@ export class LocalFileService {
             // оставляем текст ответа
           }
           this.postman.outcomingMessage$.next(
-            new LocalFileUploadSuccessMessage(message.target, { response }),
+            createLocalFileUploadSuccessMessage(message.target, { response }),
           );
           completeTargetedAction(this.postman, message.target);
         },

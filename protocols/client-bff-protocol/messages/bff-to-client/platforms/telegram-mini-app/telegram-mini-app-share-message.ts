@@ -1,17 +1,22 @@
-import { PingableTargetedBffToClientMessage } from "../../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { telegramMiniAppShareMessageSchema } from "./telegram-mini-app-share-message.schema";
 
-export type TelegramMiniAppSharePayload = {
-  url?: string;
-  title?: string;
-  text?: string;
-};
+export type TelegramMiniAppShareMessage = z.infer<
+  typeof telegramMiniAppShareMessageSchema
+>;
 
-export class TelegramMiniAppShareMessage extends PingableTargetedBffToClientMessage<TelegramMiniAppSharePayload> {
-  static readonly type = "telegram-mini-app-share";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: TelegramMiniAppSharePayload,
-  ) {
-    super(target, payload);
-  }
+export type TelegramMiniAppSharePayload =
+  TelegramMiniAppShareMessage["payload"];
+
+export function createTelegramMiniAppShareMessage(
+  target: string,
+  payload: TelegramMiniAppSharePayload,
+): TelegramMiniAppShareMessage {
+  return pingable<TelegramMiniAppShareMessage>({
+    type: BffToClientType.TelegramMiniAppShare,
+    target,
+    payload,
+  });
 }

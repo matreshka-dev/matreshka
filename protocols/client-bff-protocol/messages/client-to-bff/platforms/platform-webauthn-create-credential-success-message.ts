@@ -1,16 +1,21 @@
-import type { RegistrationResponseJSON } from "@simplewebauthn/types";
-import { PingableTargetedClientToBffMessage } from "../pingable-client-to-bff-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { ClientToBffType } from "../client-to-bff-type";
+import type { platformWebAuthnCreateCredentialSuccessMessageSchema } from "./platform-webauthn-create-credential-success-message.schema";
 
-export type PlatformWebAuthnCreateCredentialSuccessPayload = {
-  credentialJSON: RegistrationResponseJSON;
-};
+export type PlatformWebAuthnCreateCredentialSuccessMessage = z.infer<
+  typeof platformWebAuthnCreateCredentialSuccessMessageSchema
+>;
+export type PlatformWebAuthnCreateCredentialSuccessPayload =
+  PlatformWebAuthnCreateCredentialSuccessMessage["payload"];
 
-export class PlatformWebAuthnCreateCredentialSuccessMessage extends PingableTargetedClientToBffMessage<PlatformWebAuthnCreateCredentialSuccessPayload> {
-  static readonly type = "platform-webauthn-create-credential-success";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: PlatformWebAuthnCreateCredentialSuccessPayload,
-  ) {
-    super(target, payload);
-  }
+export function createPlatformWebAuthnCreateCredentialSuccessMessage(
+  target: string,
+  payload: PlatformWebAuthnCreateCredentialSuccessPayload,
+): PlatformWebAuthnCreateCredentialSuccessMessage {
+  return pingable<PlatformWebAuthnCreateCredentialSuccessMessage>({
+    type: ClientToBffType.PlatformWebAuthnCreateCredentialSuccess,
+    target,
+    payload,
+  });
 }

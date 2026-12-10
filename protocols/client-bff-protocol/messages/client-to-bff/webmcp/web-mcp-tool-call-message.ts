@@ -1,18 +1,22 @@
-import { PingableTargetedClientToBffMessage } from "../pingable-client-to-bff-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { ClientToBffType } from "../client-to-bff-type";
+import type { webMcpToolCallMessageSchema } from "./web-mcp-tool-call-message.schema";
 
-export type WebMcpToolCallPayload = {
-  /** Аргументы вызова. Проверяются Zod-схемой тулза, если она задана. */
-  input?: unknown;
-};
+/**
+ * Вызов WebMCP-тулза. target - id тулза, выданный BFF при объявлении.
+ * `input` - аргументы вызова (проверяются Zod-схемой тулза на BFF, если она задана).
+ */
+export type WebMcpToolCallMessage = z.infer<typeof webMcpToolCallMessageSchema>;
+export type WebMcpToolCallPayload = WebMcpToolCallMessage["payload"];
 
-/** Вызов WebMCP-тулза. target — id тулза, выданный BFF при объявлении. */
-export class WebMcpToolCallMessage extends PingableTargetedClientToBffMessage<WebMcpToolCallPayload> {
-  static readonly type = "web-mcp-tool-call";
-
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: WebMcpToolCallPayload = {},
-  ) {
-    super(target, payload);
-  }
+export function createWebMcpToolCallMessage(
+  target: string,
+  payload: WebMcpToolCallPayload = {},
+): WebMcpToolCallMessage {
+  return pingable<WebMcpToolCallMessage>({
+    type: ClientToBffType.WebMcpToolCall,
+    target,
+    payload,
+  });
 }

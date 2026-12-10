@@ -1,4 +1,5 @@
-import { ContextInitMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/context/index";
+import { BffToClientType } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type";
+import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import { Subject } from "rxjs";
 import { describe, expect, it } from "vitest";
 import { createContext } from "./context";
@@ -34,7 +35,7 @@ describe("Context preload", () => {
     await sleep(60);
 
     expect(
-      sent.filter((message) => message instanceof ContextInitMessage),
+      sent.filter((message) => isType(BffToClientType.ContextInit)(message)),
     ).toEqual([]);
     expect(context.isDestroyed()).toBe(false);
   });

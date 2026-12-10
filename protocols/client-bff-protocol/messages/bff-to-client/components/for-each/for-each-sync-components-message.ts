@@ -1,17 +1,24 @@
-import type { ForEachSyncComponentsPayload } from "../../../../types/for-each-config";
-import { ReliableComponentCommandMessage } from "../../reliable-component-command-message";
+import type { z } from "zod";
+import { reliable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { forEachSyncComponentsMessageSchema } from "./for-each-sync-components-message.schema";
+
+export type ForEachSyncComponentsMessage = z.infer<
+  typeof forEachSyncComponentsMessageSchema
+>;
 
 export type {
   ForEachSyncComponentsPayload,
   ForEachSyncedItem,
 } from "../../../../types/for-each-config";
 
-export class ForEachSyncComponentsMessage extends ReliableComponentCommandMessage<ForEachSyncComponentsPayload> {
-  static readonly type = "for-each-sync-components";
-  constructor(
-    target: string,
-    public override readonly payload: ForEachSyncComponentsPayload,
-  ) {
-    super(target, payload);
-  }
+export function createForEachSyncComponentsMessage(
+  target: string,
+  payload: ForEachSyncComponentsMessage["payload"],
+): ForEachSyncComponentsMessage {
+  return reliable<ForEachSyncComponentsMessage>({
+    type: BffToClientType.ForEachSyncComponents,
+    target,
+    payload,
+  });
 }

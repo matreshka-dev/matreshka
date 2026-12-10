@@ -1,3 +1,5 @@
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -8,7 +10,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { PopoverCloseMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/popover/popover-close-message';
+import { type PopoverCloseMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/popover/popover-close-message';
 import type { PopoverConfig } from '@matreshka/client-bff-protocol/types/popover-config';
 import { filter, take } from 'rxjs';
 import { OverlaysComponent } from '../../local/overlays/overlays.component';
@@ -57,7 +59,7 @@ export class PopoverComponent
       .pipe(
         filter(
           (message): message is PopoverCloseMessage =>
-            message instanceof PopoverCloseMessage,
+            isType(BffToClientType.PopoverClose)(message),
         ),
       )
       .subscribe((message) => {

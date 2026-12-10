@@ -1,9 +1,11 @@
 import {
-  AppReconnectInfoMessage,
-  AppReloadMessage,
-  HandshakeMessage,
+  createAppReconnectInfoMessage,
+  createAppReloadMessage,
+  createHandshakeMessage,
 } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/index";
-import { HandshakeMessage as ClientHandshakeMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/app/handshake-message";
+import { type HandshakeMessage as ClientHandshakeMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/app/handshake-message";
+import { ClientToBffType } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type";
+import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import * as crypto from "crypto";
 import { filter, Subject, Subscription, take } from "rxjs";
 import { Client } from "../../session/client";
@@ -129,11 +131,11 @@ export class Matreshka {
       if (needReload) {
         // Данные клиента удалены из памяти, нужно перезагрузить страницу
         this.clientDisconnect$.next(client);
-        const message = new AppReloadMessage();
+        const message = createAppReloadMessage();
         client.outcomingMessage$.next(message);
       } else {
         // Отправка id текущего инстанса чтобы клиент был уверен, что версия сервера не изменилась
-        const message = new AppReconnectInfoMessage({
+        const message = createAppReconnectInfoMessage({
           serverInstanceId: this.instanceId,
         });
         client.outcomingMessage$.next(message);
@@ -152,9 +154,8 @@ export class Matreshka {
 
     const subscription = client.incomingMessage$
       .pipe(
-        filter(
-          (message): message is ClientHandshakeMessage =>
-            message instanceof ClientHandshakeMessage,
+        filter((message): message is ClientHandshakeMessage =>
+          isType(ClientToBffType.Handshake)(message),
         ),
         take(1),
       )
@@ -178,7 +179,7 @@ export class Matreshka {
     const newClientToken = crypto.randomUUID();
     client.applicationId$.next(applicationId);
     this._clients.set(newClientToken, client);
-    const message = new HandshakeMessage({
+    const message = createHandshakeMessage({
       serverInstanceId: this.instanceId,
       token: newClientToken,
       clientDestroyTimeoutMs: CLIENT_DESTROY_TIMEOUT_MS,

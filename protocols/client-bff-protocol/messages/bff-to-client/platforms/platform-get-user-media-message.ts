@@ -1,17 +1,22 @@
-import type { MediaStreamConstraints } from "../../../types/media-stream-constraints";
-import { PingableTargetedBffToClientMessage } from "../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { platformGetUserMediaMessageSchema } from "./platform-get-user-media-message.schema";
 
-export type PlatformGetUserMediaPayload = {
-  streamId: string;
-  constraints?: MediaStreamConstraints;
-};
+export type PlatformGetUserMediaMessage = z.infer<
+  typeof platformGetUserMediaMessageSchema
+>;
 
-export class PlatformGetUserMediaMessage extends PingableTargetedBffToClientMessage<PlatformGetUserMediaPayload> {
-  static readonly type = "platform-get-user-media";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: PlatformGetUserMediaPayload,
-  ) {
-    super(target, payload);
-  }
+export type PlatformGetUserMediaPayload =
+  PlatformGetUserMediaMessage["payload"];
+
+export function createPlatformGetUserMediaMessage(
+  target: string,
+  payload: PlatformGetUserMediaPayload,
+): PlatformGetUserMediaMessage {
+  return pingable<PlatformGetUserMediaMessage>({
+    type: BffToClientType.PlatformGetUserMedia,
+    target,
+    payload,
+  });
 }

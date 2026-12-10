@@ -1,41 +1,28 @@
 import { MediaKind } from '@matreshka/client-bff-protocol/enums/media-kind';
-import type { AnyBffToClientMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message';
+import { type AnyBffToClientMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message';
 import type { MediaElementConfig } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-create-message';
-import { MediaCreateMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-create-message';
-import { MediaDestroyMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-destroy-message';
-import { MediaExitPictureInPictureMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-exit-picture-in-picture-message';
-import { MediaLoadMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-load-message';
-import { MediaPauseMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-pause-message';
-import { MediaPlayMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-play-message';
-import { MediaRequestPictureInPictureMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-request-picture-in-picture-message';
-import { MediaSeekMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-seek-message';
-import { MediaSetLoopMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-loop-message';
-import { MediaSetMutedMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-muted-message';
-import { MediaSetPlaybackRateMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-playback-rate-message';
-import { MediaSetPreloadMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-preload-message';
-import { MediaSetSrcMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-src-message';
-import { MediaSetVolumeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-volume-message';
-import {
-  MediaEndedEventMessage,
-  MediaEnterPictureInPictureEventMessage,
-  MediaErrorEventMessage,
-  MediaLeavePictureInPictureEventMessage,
-  MediaLoadedMetadataEventMessage,
-  MediaPauseEventMessage as MediaPauseEvent,
-  MediaPlayEventMessage,
-  MediaPlayingEventMessage,
-  MediaRateChangeEventMessage,
-  MediaSeekedEventMessage,
-  MediaSeekingEventMessage,
-  MediaTimeUpdateEventMessage,
-  MediaVolumeChangeEventMessage,
-  MediaWaitingEventMessage,
-} from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/media-event-messages';
+import { type MediaCreateMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-create-message';
+import { type MediaDestroyMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-destroy-message';
+import { type MediaExitPictureInPictureMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-exit-picture-in-picture-message';
+import { type MediaLoadMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-load-message';
+import { type MediaPauseMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-pause-message';
+import { type MediaPlayMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-play-message';
+import { type MediaRequestPictureInPictureMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-request-picture-in-picture-message';
+import { type MediaSeekMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-seek-message';
+import { type MediaSetLoopMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-loop-message';
+import { type MediaSetMutedMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-muted-message';
+import { type MediaSetPlaybackRateMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-playback-rate-message';
+import { type MediaSetPreloadMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-preload-message';
+import { type MediaSetSrcMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-src-message';
+import { type MediaSetVolumeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-volume-message';
+import { type MediaEndedEventMessage, type MediaEnterPictureInPictureEventMessage, type MediaErrorEventMessage, type MediaLeavePictureInPictureEventMessage, type MediaLoadedMetadataEventMessage, type MediaPauseEventMessage as MediaPauseEvent, type MediaPlayEventMessage, type MediaPlayingEventMessage, type MediaRateChangeEventMessage, type MediaSeekedEventMessage, type MediaSeekingEventMessage, type MediaTimeUpdateEventMessage, type MediaVolumeChangeEventMessage, type MediaWaitingEventMessage, createMediaEndedEventMessage, createMediaEnterPictureInPictureEventMessage, createMediaErrorEventMessage, createMediaLeavePictureInPictureEventMessage, createMediaLoadedMetadataEventMessage, createMediaPauseEventMessage, createMediaPlayEventMessage, createMediaPlayingEventMessage, createMediaRateChangeEventMessage, createMediaSeekedEventMessage, createMediaSeekingEventMessage, createMediaTimeUpdateEventMessage, createMediaVolumeChangeEventMessage, createMediaWaitingEventMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/media-event-messages';
 import type { Condition } from '@matreshka/client-bff-protocol/types/condition';
 import type { ServerComponentInteraction } from '@matreshka/client-bff-protocol/types/server-component-interaction';
 import { parseContextPath } from '@matreshka/shared/utils/parse-context-path';
 import { firstValueFrom, take } from 'rxjs';
 import { executeLocalInteraction } from '../components/server/utils/execute-local-interaction';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   runComponentAnimations,
   type ComponentAnimationPayload,
@@ -75,75 +62,75 @@ export class MediaService {
   ) {}
 
   handle(message: AnyBffToClientMessage): boolean {
-    if (message instanceof MediaCreateMessage) {
+    if (isType(BffToClientType.MediaCreate)(message)) {
       void this.create(message);
       return true;
     }
-    if (message instanceof MediaPlayMessage) {
+    if (isType(BffToClientType.MediaPlay)(message)) {
       void this.run(message, (session) => session.element.play());
       return true;
     }
-    if (message instanceof MediaPauseMessage) {
+    if (isType(BffToClientType.MediaPause)(message)) {
       void this.run(message, (session) => session.element.pause());
       return true;
     }
-    if (message instanceof MediaLoadMessage) {
+    if (isType(BffToClientType.MediaLoad)(message)) {
       void this.run(message, (session) => session.element.load());
       return true;
     }
-    if (message instanceof MediaSeekMessage) {
+    if (isType(BffToClientType.MediaSeek)(message)) {
       void this.run(message, (session) => {
         session.element.currentTime = message.payload.time;
       });
       return true;
     }
-    if (message instanceof MediaSetSrcMessage) {
+    if (isType(BffToClientType.MediaSetSrc)(message)) {
       void this.run(message, (session) => {
         session.element.src = message.payload.src;
       });
       return true;
     }
-    if (message instanceof MediaSetVolumeMessage) {
+    if (isType(BffToClientType.MediaSetVolume)(message)) {
       void this.run(message, (session) => {
         session.element.volume = message.payload.volume;
       });
       return true;
     }
-    if (message instanceof MediaSetMutedMessage) {
+    if (isType(BffToClientType.MediaSetMuted)(message)) {
       void this.run(message, (session) => {
         session.element.muted = message.payload.muted;
       });
       return true;
     }
-    if (message instanceof MediaSetPlaybackRateMessage) {
+    if (isType(BffToClientType.MediaSetPlaybackRate)(message)) {
       void this.run(message, (session) => {
         session.element.playbackRate = message.payload.playbackRate;
       });
       return true;
     }
-    if (message instanceof MediaSetLoopMessage) {
+    if (isType(BffToClientType.MediaSetLoop)(message)) {
       void this.run(message, (session) => {
         session.element.loop = message.payload.loop;
       });
       return true;
     }
-    if (message instanceof MediaSetPreloadMessage) {
+    if (isType(BffToClientType.MediaSetPreload)(message)) {
       void this.run(message, (session) => {
         session.element.preload = message.payload.preload;
       });
       return true;
     }
-    if (message instanceof MediaRequestPictureInPictureMessage) {
+    if (isType(BffToClientType.MediaRequestPictureInPicture)(message)) {
       void this.run(message, (session) =>
         this.requestPictureInPicture(session),
       );
       return true;
     }
-    if (message instanceof MediaExitPictureInPictureMessage) {
+    if (isType(BffToClientType.MediaExitPictureInPicture)(message)) {
       void this.run(message, (session) => this.exitPictureInPicture(session));
       return true;
     }
-    if (message instanceof MediaDestroyMessage) {
+    if (isType(BffToClientType.MediaDestroy)(message)) {
       void this.run(
         message,
         (session) => session.element.pause(),
@@ -369,43 +356,43 @@ function mediaEventMessage(
   };
   switch (event) {
     case 'play':
-      return new MediaPlayEventMessage(mediaId, progress);
+      return createMediaPlayEventMessage(mediaId, progress);
     case 'pause':
-      return new MediaPauseEvent(mediaId, progress);
+      return createMediaPauseEventMessage(mediaId, progress);
     case 'playing':
-      return new MediaPlayingEventMessage(mediaId, progress);
+      return createMediaPlayingEventMessage(mediaId, progress);
     case 'waiting':
-      return new MediaWaitingEventMessage(mediaId, progress);
+      return createMediaWaitingEventMessage(mediaId, progress);
     case 'ended':
-      return new MediaEndedEventMessage(mediaId, progress);
+      return createMediaEndedEventMessage(mediaId, progress);
     case 'loadedmetadata':
-      return new MediaLoadedMetadataEventMessage(mediaId, progress);
+      return createMediaLoadedMetadataEventMessage(mediaId, progress);
     case 'seeking':
-      return new MediaSeekingEventMessage(mediaId, progress);
+      return createMediaSeekingEventMessage(mediaId, progress);
     case 'seeked':
-      return new MediaSeekedEventMessage(mediaId, progress);
+      return createMediaSeekedEventMessage(mediaId, progress);
     case 'timeupdate':
-      return new MediaTimeUpdateEventMessage(mediaId, progress);
+      return createMediaTimeUpdateEventMessage(mediaId, progress);
     case 'volumechange':
-      return new MediaVolumeChangeEventMessage(mediaId, {
+      return createMediaVolumeChangeEventMessage(mediaId, {
         volume: element.volume,
         muted: element.muted,
         handlers,
       });
     case 'ratechange':
-      return new MediaRateChangeEventMessage(mediaId, {
+      return createMediaRateChangeEventMessage(mediaId, {
         playbackRate: element.playbackRate,
         handlers,
       });
     case 'error':
-      return new MediaErrorEventMessage(mediaId, {
+      return createMediaErrorEventMessage(mediaId, {
         message: element.error?.message ?? 'media error',
         handlers,
       });
     case 'enterpictureinpicture':
-      return new MediaEnterPictureInPictureEventMessage(mediaId, { handlers });
+      return createMediaEnterPictureInPictureEventMessage(mediaId, { handlers });
     case 'leavepictureinpicture':
-      return new MediaLeavePictureInPictureEventMessage(mediaId, { handlers });
+      return createMediaLeavePictureInPictureEventMessage(mediaId, { handlers });
     default:
       return undefined;
   }

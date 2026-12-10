@@ -1,5 +1,7 @@
 import { PlatformId } from "@matreshka/client-bff-protocol/enums/platform-id";
-import { AppStorageValueMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/app-storage-value-message";
+import { type AppStorageValueMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/app-storage-value-message";
+import { BffToClientType } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type";
+import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import { describe, expect, it } from "vitest";
 import { Client } from "../client";
 
@@ -34,7 +36,7 @@ describe("ClientStorage", () => {
     setClientState(client);
     const messages: AppStorageValueMessage[] = [];
     client.outcomingMessage$.subscribe((message) => {
-      if (message instanceof AppStorageValueMessage) {
+      if (isType(BffToClientType.AppStorageValue)(message)) {
         messages.push(message);
       }
     });
@@ -51,7 +53,7 @@ describe("ClientStorage", () => {
     setClientState(client, { jwt: "token-value" });
     const messages: AppStorageValueMessage[] = [];
     client.outcomingMessage$.subscribe((message) => {
-      if (message instanceof AppStorageValueMessage) {
+      if (isType(BffToClientType.AppStorageValue)(message)) {
         messages.push(message);
       }
     });

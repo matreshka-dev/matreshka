@@ -1,25 +1,25 @@
-import { PingableTargetedBffToClientMessage } from "../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { platformShowNativePickerMessageSchema } from "./platform-show-native-picker-message.schema";
+
+export type PlatformShowNativePickerMessage = z.infer<
+  typeof platformShowNativePickerMessageSchema
+>;
+
+export type PlatformShowNativePickerPayload =
+  PlatformShowNativePickerMessage["payload"];
 
 export type PlatformNativePickerInputType =
-  | "color"
-  | "date"
-  | "time"
-  | "datetime-local";
+  PlatformShowNativePickerPayload["inputType"];
 
-export type PlatformShowNativePickerPayload = {
-  /** Instance id якорного компонента на клиенте (`uuid-0`, …). */
-  component_id: string;
-  inputType: PlatformNativePickerInputType;
-  ref: string;
-};
-
-export class PlatformShowNativePickerMessage extends PingableTargetedBffToClientMessage<PlatformShowNativePickerPayload> {
-  static readonly type = "platform-show-native-picker";
-
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: PlatformShowNativePickerPayload,
-  ) {
-    super(target, payload);
-  }
+export function createPlatformShowNativePickerMessage(
+  target: string,
+  payload: PlatformShowNativePickerPayload,
+): PlatformShowNativePickerMessage {
+  return pingable<PlatformShowNativePickerMessage>({
+    type: BffToClientType.PlatformShowNativePicker,
+    target,
+    payload,
+  });
 }

@@ -3,10 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/server-component-class';
-import {
-  ContextInitMessage as BffContextInitMessage,
-  ContextValuesMessage as BffContextValuesMessage,
-} from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
+import { type ContextInitMessage as BffContextInitMessage, type ContextValuesMessage as BffContextValuesMessage, createContextInitMessage, createContextValuesMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
 import type { OutputConfig } from '@matreshka/client-bff-protocol/types/output-config';
 import { PreparePipe } from '../../../pipes/prepare.pipe';
 import { PLATFORM } from '../../../platforms/base/platform';
@@ -148,7 +145,7 @@ describe('ServerOutputComponent', () => {
       // Инициализируем контекст и отправляем начальные значения
       contextHub.init$(contextId).subscribe();
       postman.incomingMessage$.next(
-        new BffContextInitMessage(contextId, {
+        createContextInitMessage(contextId, {
           field: 'initial-from-context',
         }),
       );
@@ -162,7 +159,7 @@ describe('ServerOutputComponent', () => {
     it('должен использовать default(), если значение в контексте отсутствует', () => {
       contextHub.init$(contextId).subscribe();
       postman.incomingMessage$.next(
-        new BffContextInitMessage(contextId, {
+        createContextInitMessage(contextId, {
           other: 'value',
         }),
       );
@@ -176,7 +173,7 @@ describe('ServerOutputComponent', () => {
     it('должен обновлять value при изменении контекста', () => {
       contextHub.init$(contextId).subscribe();
       postman.incomingMessage$.next(
-        new BffContextInitMessage(contextId, {
+        createContextInitMessage(contextId, {
           field: 'from-context',
         }),
       );
@@ -188,7 +185,7 @@ describe('ServerOutputComponent', () => {
 
       // Обновляем значение контекста — это должно обновить signal value
       postman.incomingMessage$.next(
-        new BffContextValuesMessage(contextId, {
+        createContextValuesMessage(contextId, {
           field: 'updated-from-context',
         }),
       );
@@ -199,7 +196,7 @@ describe('ServerOutputComponent', () => {
     it('не обновляет value из контекста, пока конфиг заморожен', () => {
       contextHub.init$(contextId).subscribe();
       postman.incomingMessage$.next(
-        new BffContextInitMessage(contextId, {
+        createContextInitMessage(contextId, {
           field: 'initial-title',
         }),
       );
@@ -210,7 +207,7 @@ describe('ServerOutputComponent', () => {
       componentHub.freezeConfigSubtree(config);
 
       postman.incomingMessage$.next(
-        new BffContextValuesMessage(contextId, {
+        createContextValuesMessage(contextId, {
           field: 'other-title',
         }),
       );
@@ -239,7 +236,7 @@ describe('ServerOutputComponent', () => {
       // Инициализируем контекст и отправляем начальные значения
       contextHub.init$(contextId).subscribe();
       postman.incomingMessage$.next(
-        new BffContextInitMessage(contextId, {
+        createContextInitMessage(contextId, {
           name: 'initial-name',
         }),
       );
@@ -275,7 +272,7 @@ describe('ServerOutputComponent', () => {
 
       // Изменяем значение в контексте — это должно вызвать запрос ререндера
       postman.incomingMessage$.next(
-        new BffContextValuesMessage(contextId, {
+        createContextValuesMessage(contextId, {
           name: 'updated-name',
         }),
       );
@@ -294,7 +291,7 @@ describe('ServerOutputComponent', () => {
       // Инициализируем meta-контекст с текущим идентификатором пользователя
       contextHub.init$(metaContextId).subscribe();
       postman.incomingMessage$.next(
-        new BffContextInitMessage(metaContextId, {
+        createContextInitMessage(metaContextId, {
           id: '123',
         }),
       );
@@ -302,7 +299,7 @@ describe('ServerOutputComponent', () => {
       // Инициализируем контекст пользователей
       contextHub.init$(usersContextId).subscribe();
       postman.incomingMessage$.next(
-        new BffContextInitMessage(usersContextId, {
+        createContextInitMessage(usersContextId, {
           '123': { name: 'User 123' },
           '456': { name: 'User 456' },
         }),
@@ -325,7 +322,7 @@ describe('ServerOutputComponent', () => {
 
       // Меняем meta.id, теперь ключ должен указывать на users.456.name
       postman.incomingMessage$.next(
-        new BffContextValuesMessage(metaContextId, {
+        createContextValuesMessage(metaContextId, {
           id: '456',
         }),
       );

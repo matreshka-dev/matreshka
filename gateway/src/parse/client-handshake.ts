@@ -1,7 +1,7 @@
-import { HandshakeMessage as ClientHandshakeMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/app/handshake-message";
-import { parseClientToBffMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/parse-client-to-bff-message";
-import type { MessageData } from "@matreshka/client-bff-protocol/messages/message";
-import { ensureGatewayMessagesRegistered } from "./register-messages";
+import { handshakeMessageSchema } from "@matreshka/client-bff-protocol/messages/client-to-bff/app/handshake-message.schema";
+import { ClientToBffType } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type";
+import type { IncomingMessageData } from "@matreshka/client-bff-protocol/messages/message";
+import { isType } from "@matreshka/client-bff-protocol/messages/message";
 
 /** Результат парсинга client → BFF handshake для маршрутизации. */
 export type ParsedClientHandshake = {
@@ -9,7 +9,7 @@ export type ParsedClientHandshake = {
 };
 
 /**
- * Извлекает `applicationId` из client handshake через парсер `@matreshka/shared`.
+ * Извлекает `applicationId` из client handshake.
  *
  * @param raw Сериализованное JSON-сообщение от клиента.
  * @returns Распознанный handshake или `undefined`.
@@ -18,11 +18,10 @@ export function parseClientHandshake(
   raw: string,
 ): ParsedClientHandshake | undefined {
   try {
-    ensureGatewayMessagesRegistered();
-    const data = JSON.parse(raw) as MessageData;
-    const message = parseClientToBffMessage(data);
+    const data = JSON.parse(raw) as IncomingMessageData;
+    const message = handshakeMessageSchema.parse(data);
 
-    if (!(message instanceof ClientHandshakeMessage)) {
+    if (!isType(ClientToBffType.Handshake)(message)) {
       return undefined;
     }
 

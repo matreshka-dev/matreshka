@@ -1,15 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { parseBffToClientMessage } from "./bff-to-client/parse-bff-to-client-message";
-import { PlatformWebAuthnCreateCredentialMessage } from "./bff-to-client/platforms/platform-webauthn-create-credential-message";
-import { PlatformWebAuthnGetCredentialMessage } from "./bff-to-client/platforms/platform-webauthn-get-credential-message";
-import { registerCommonBffToClientMessages } from "./bff-to-client/register-common-messages";
-import { parseClientToBffMessage } from "./client-to-bff/parse-client-to-bff-message";
-import { PlatformWebAuthnCreateCredentialSuccessMessage } from "./client-to-bff/platforms/platform-webauthn-create-credential-success-message";
-import { PlatformWebAuthnGetCredentialSuccessMessage } from "./client-to-bff/platforms/platform-webauthn-get-credential-success-message";
-import { registerCommonClientToBffMessages } from "./client-to-bff/register-common-messages";
-
-registerCommonBffToClientMessages();
-registerCommonClientToBffMessages();
+import { bffToClientMessageSchema } from "./bff-to-client/bff-to-client-message.schema";
+import { createPlatformWebAuthnCreateCredentialMessage } from "./bff-to-client/platforms/platform-webauthn-create-credential-message";
+import { createPlatformWebAuthnGetCredentialMessage } from "./bff-to-client/platforms/platform-webauthn-get-credential-message";
+import { clientToBffMessageSchema } from "./client-to-bff/client-to-bff-message.schema";
+import { createPlatformWebAuthnCreateCredentialSuccessMessage } from "./client-to-bff/platforms/platform-webauthn-create-credential-success-message";
+import { createPlatformWebAuthnGetCredentialSuccessMessage } from "./client-to-bff/platforms/platform-webauthn-get-credential-success-message";
 
 const sampleCreationOptions = {
   challenge: "challenge",
@@ -45,10 +40,10 @@ const sampleRegistrationResponse = {
 describe("platform WebAuthn messages", () => {
   it("roundtrips BFF → client WebAuthn messages", () => {
     const cases = [
-      new PlatformWebAuthnCreateCredentialMessage("scope-1", {
+      createPlatformWebAuthnCreateCredentialMessage("scope-1", {
         optionsJSON: sampleCreationOptions,
       }),
-      new PlatformWebAuthnGetCredentialMessage("scope-2", {
+      createPlatformWebAuthnGetCredentialMessage("scope-2", {
         optionsJSON: {
           challenge: "challenge",
           timeout: 60_000,
@@ -60,19 +55,19 @@ describe("platform WebAuthn messages", () => {
     ];
 
     for (const message of cases) {
-      const parsed = parseBffToClientMessage(
-        JSON.parse(JSON.stringify(message.toJSON())),
+      const parsed = bffToClientMessageSchema.parse(
+        JSON.parse(JSON.stringify(message)),
       );
-      expect(parsed.toJSON()).toEqual(message.toJSON());
+      expect(parsed).toEqual(message);
     }
   });
 
   it("roundtrips client → BFF WebAuthn success messages", () => {
     const cases = [
-      new PlatformWebAuthnCreateCredentialSuccessMessage("scope-1", {
+      createPlatformWebAuthnCreateCredentialSuccessMessage("scope-1", {
         credentialJSON: sampleRegistrationResponse,
       }),
-      new PlatformWebAuthnGetCredentialSuccessMessage("scope-2", {
+      createPlatformWebAuthnGetCredentialSuccessMessage("scope-2", {
         credentialJSON: {
           id: "credential-id",
           rawId: "credential-id",
@@ -88,10 +83,10 @@ describe("platform WebAuthn messages", () => {
     ];
 
     for (const message of cases) {
-      const parsed = parseClientToBffMessage(
-        JSON.parse(JSON.stringify(message.toJSON())),
+      const parsed = clientToBffMessageSchema.parse(
+        JSON.parse(JSON.stringify(message)),
       );
-      expect(parsed.toJSON()).toEqual(message.toJSON());
+      expect(parsed).toEqual(message);
     }
   });
 });

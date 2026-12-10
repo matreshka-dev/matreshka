@@ -1,17 +1,22 @@
-import { PingableTargetedBffToClientMessage } from "../../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { mobileConnectToBleDeviceMessageSchema } from "./mobile-connect-to-ble-device-message.schema";
 
-export type MobileConnectToBleDevicePayload = {
-  deviceId: string;
-  /** Target для {@link MobileBleDisconnectMessage} при неожиданном разрыве связи. */
-  disconnectNotifyTarget: string;
-};
+export type MobileConnectToBleDeviceMessage = z.infer<
+  typeof mobileConnectToBleDeviceMessageSchema
+>;
 
-export class MobileConnectToBleDeviceMessage extends PingableTargetedBffToClientMessage<MobileConnectToBleDevicePayload> {
-  static readonly type = "connect-to-ble-device";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: MobileConnectToBleDevicePayload,
-  ) {
-    super(target, payload);
-  }
+export type MobileConnectToBleDevicePayload =
+  MobileConnectToBleDeviceMessage["payload"];
+
+export function createMobileConnectToBleDeviceMessage(
+  target: string,
+  payload: MobileConnectToBleDevicePayload,
+): MobileConnectToBleDeviceMessage {
+  return pingable<MobileConnectToBleDeviceMessage>({
+    type: BffToClientType.MobileConnectToBleDevice,
+    target,
+    payload,
+  });
 }

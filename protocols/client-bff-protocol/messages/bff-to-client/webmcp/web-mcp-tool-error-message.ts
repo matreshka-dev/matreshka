@@ -1,19 +1,21 @@
-import { PingableTargetedBffToClientMessage } from "../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { webMcpToolErrorMessageSchema } from "./web-mcp-tool-error-message.schema";
 
-export type WebMcpToolErrorPayload = {
-  message: string;
-  /** Reliable id входящего web-mcp-tool-call. */
-  callId: string;
-};
+export type WebMcpToolErrorMessage = z.infer<
+  typeof webMcpToolErrorMessageSchema
+>;
 
-/** Ошибка execute. target — id тулза. */
-export class WebMcpToolErrorMessage extends PingableTargetedBffToClientMessage<WebMcpToolErrorPayload> {
-  static readonly type = "web-mcp-tool-error";
+export type WebMcpToolErrorPayload = WebMcpToolErrorMessage["payload"];
 
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: WebMcpToolErrorPayload,
-  ) {
-    super(target, payload);
-  }
+export function createWebMcpToolErrorMessage(
+  target: string,
+  payload: WebMcpToolErrorPayload,
+): WebMcpToolErrorMessage {
+  return pingable<WebMcpToolErrorMessage>({
+    type: BffToClientType.WebMcpToolError,
+    target,
+    payload,
+  });
 }

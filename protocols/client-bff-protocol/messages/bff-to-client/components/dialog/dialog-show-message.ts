@@ -1,12 +1,17 @@
-import type { DialogConfig } from "../../../../types/dialog-config";
-import { PingableTargetedBffToClientMessage } from "../../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { dialogShowMessageSchema } from "./dialog-show-message.schema";
 
-export class DialogShowMessage extends PingableTargetedBffToClientMessage<DialogConfig> {
-  static readonly type = "show-dialog";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: DialogConfig,
-  ) {
-    super(target, payload);
-  }
+export type DialogShowMessage = z.infer<typeof dialogShowMessageSchema>;
+
+export function createDialogShowMessage(
+  target: string,
+  payload: DialogShowMessage["payload"],
+): DialogShowMessage {
+  return pingable<DialogShowMessage>({
+    type: BffToClientType.DialogShow,
+    target,
+    payload,
+  });
 }

@@ -1,8 +1,17 @@
-import { PingableTargetedBffToClientMessage } from "../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { localFileUploadAbortMessageSchema } from "./local-file-upload-abort-message.schema";
 
-export class LocalFileUploadAbortMessage extends PingableTargetedBffToClientMessage<undefined> {
-  static readonly type = "local-file-upload-abort";
-  constructor(public override readonly target: string) {
-    super(target);
-  }
+export type LocalFileUploadAbortMessage = z.infer<
+  typeof localFileUploadAbortMessageSchema
+>;
+
+export function createLocalFileUploadAbortMessage(
+  target: string,
+): LocalFileUploadAbortMessage {
+  return pingable<LocalFileUploadAbortMessage>({
+    type: BffToClientType.LocalFileUploadAbort,
+    target,
+  });
 }

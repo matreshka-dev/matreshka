@@ -1,9 +1,19 @@
-import type { ComponentCommandActionPayload } from "../../component-command-message";
-import { PingableComponentCommandMessage } from "../../pingable-component-command-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { textEditorSuperscriptMessageSchema } from "./text-editor-superscript-message.schema";
 
-export class TextEditorSuperscriptMessage extends PingableComponentCommandMessage {
-  static readonly type = "text-editor-superscript";
-  constructor(target: string, payload: ComponentCommandActionPayload) {
-    super(target, payload);
-  }
+export type TextEditorSuperscriptMessage = z.infer<
+  typeof textEditorSuperscriptMessageSchema
+>;
+
+export function createTextEditorSuperscriptMessage(
+  target: string,
+  payload: TextEditorSuperscriptMessage["payload"],
+): TextEditorSuperscriptMessage {
+  return pingable<TextEditorSuperscriptMessage>({
+    type: BffToClientType.TextEditorSuperscript,
+    target,
+    payload,
+  });
 }

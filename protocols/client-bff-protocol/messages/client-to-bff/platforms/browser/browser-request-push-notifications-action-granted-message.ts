@@ -1,16 +1,21 @@
-import { PingableTargetedClientToBffMessage } from "../../pingable-client-to-bff-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { ClientToBffType } from "../../client-to-bff-type";
+import type { browserRequestPushNotificationsActionGrantedMessageSchema } from "./browser-request-push-notifications-action-granted-message.schema";
 
-export type BrowserRequestPushNotificationsGrantedPayload = {
-  subscription: unknown;
-};
+export type BrowserRequestPushNotificationsActionGrantedMessage = z.infer<
+  typeof browserRequestPushNotificationsActionGrantedMessageSchema
+>;
+export type BrowserRequestPushNotificationsGrantedPayload =
+  BrowserRequestPushNotificationsActionGrantedMessage["payload"];
 
-export class BrowserRequestPushNotificationsActionGrantedMessage extends PingableTargetedClientToBffMessage<BrowserRequestPushNotificationsGrantedPayload> {
-  static readonly type =
-    "browser-platform-request-push-notifications-action-granted";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: BrowserRequestPushNotificationsGrantedPayload,
-  ) {
-    super(target, payload);
-  }
+export function createBrowserRequestPushNotificationsActionGrantedMessage(
+  target: string,
+  payload: BrowserRequestPushNotificationsGrantedPayload,
+): BrowserRequestPushNotificationsActionGrantedMessage {
+  return pingable<BrowserRequestPushNotificationsActionGrantedMessage>({
+    type: ClientToBffType.BrowserRequestPushNotificationsActionGranted,
+    target,
+    payload,
+  });
 }

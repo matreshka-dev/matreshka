@@ -3,10 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/server-component-class';
-import {
-  ContextInitMessage as BffContextInitMessage,
-  ContextValuesMessage as BffContextValuesMessage,
-} from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
+import { type ContextInitMessage as BffContextInitMessage, type ContextValuesMessage as BffContextValuesMessage, createContextInitMessage, createContextValuesMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
 import type { InputConfig } from '@matreshka/client-bff-protocol/types/input-config';
 import { PLATFORM } from '../../../platforms/base/platform';
 import { TestPlatform } from '../../../platforms/tests/test-platform';
@@ -109,7 +106,7 @@ describe('ServerInputComponent', () => {
     beforeEach(() => {
       contextHub.init$(contextId).subscribe();
       postman.incomingMessage$.next(
-        new BffContextInitMessage(contextId, {
+        createContextInitMessage(contextId, {
           field: 'initial-from-context',
         }),
       );
@@ -135,7 +132,7 @@ describe('ServerInputComponent', () => {
       expect(component.value()).toBe('initial-from-context');
 
       postman.incomingMessage$.next(
-        new BffContextValuesMessage(contextId, {
+        createContextValuesMessage(contextId, {
           field: 'updated-from-context',
         }),
       );
@@ -149,7 +146,7 @@ describe('ServerInputComponent', () => {
       setValuesSpy.mockClear();
 
       postman.incomingMessage$.next(
-        new BffContextValuesMessage(contextId, {
+        createContextValuesMessage(contextId, {
           field: 'updated-from-context',
         }),
       );
@@ -163,7 +160,7 @@ describe('ServerInputComponent', () => {
       const initialValue = component.value();
 
       postman.incomingMessage$.next(
-        new BffContextValuesMessage(contextId, {
+        createContextValuesMessage(contextId, {
           field: 'initial-from-context',
         }),
       );
@@ -177,7 +174,7 @@ describe('ServerInputComponent', () => {
       componentHub.freezeConfigSubtree(config);
 
       postman.incomingMessage$.next(
-        new BffContextValuesMessage(contextId, {
+        createContextValuesMessage(contextId, {
           field: 'while-frozen',
         }),
       );
@@ -196,7 +193,7 @@ describe('ServerInputComponent', () => {
     beforeEach(() => {
       contextHub.init$(contextId).subscribe();
       postman.incomingMessage$.next(
-        new BffContextInitMessage(contextId, {
+        createContextInitMessage(contextId, {
           field: 'from-context',
         }),
       );
@@ -248,7 +245,7 @@ describe('ServerInputComponent', () => {
       // Инициализируем meta-контекст с текущим идентификатором пользователя
       contextHub.init$(metaContextId).subscribe();
       postman.incomingMessage$.next(
-        new BffContextInitMessage(metaContextId, {
+        createContextInitMessage(metaContextId, {
           id: '123',
         }),
       );
@@ -256,7 +253,7 @@ describe('ServerInputComponent', () => {
       // Инициализируем контекст пользователей
       contextHub.init$(usersContextId).subscribe();
       postman.incomingMessage$.next(
-        new BffContextInitMessage(usersContextId, {
+        createContextInitMessage(usersContextId, {
           '123': { name: 'User 123' },
           '456': { name: 'User 456' },
         }),
@@ -290,7 +287,7 @@ describe('ServerInputComponent', () => {
       expect(component.value()).toBe('User 123');
 
       postman.incomingMessage$.next(
-        new BffContextValuesMessage(metaContextId, {
+        createContextValuesMessage(metaContextId, {
           id: '456',
         }),
       );
@@ -303,7 +300,7 @@ describe('ServerInputComponent', () => {
       setValuesSpy.mockClear();
 
       postman.incomingMessage$.next(
-        new BffContextValuesMessage(metaContextId, {
+        createContextValuesMessage(metaContextId, {
           id: '456',
         }),
       );

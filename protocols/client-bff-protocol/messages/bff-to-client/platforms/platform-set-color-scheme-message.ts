@@ -1,17 +1,24 @@
-import { PingableTargetedBffToClientMessage } from "../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { platformSetColorSchemeMessageSchema } from "./platform-set-color-scheme-message.schema";
 
-export type PlatformSetColorSchemeMode = "light" | "dark" | "system";
+export type PlatformSetColorSchemeMessage = z.infer<
+  typeof platformSetColorSchemeMessageSchema
+>;
 
-export type PlatformSetColorSchemePayload = {
-  mode: PlatformSetColorSchemeMode;
-};
+export type PlatformSetColorSchemePayload =
+  PlatformSetColorSchemeMessage["payload"];
 
-export class PlatformSetColorSchemeMessage extends PingableTargetedBffToClientMessage<PlatformSetColorSchemePayload> {
-  static readonly type = "platform-set-color-scheme";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: PlatformSetColorSchemePayload,
-  ) {
-    super(target, payload);
-  }
+export type PlatformSetColorSchemeMode = PlatformSetColorSchemePayload["mode"];
+
+export function createPlatformSetColorSchemeMessage(
+  target: string,
+  payload: PlatformSetColorSchemePayload,
+): PlatformSetColorSchemeMessage {
+  return pingable<PlatformSetColorSchemeMessage>({
+    type: BffToClientType.PlatformSetColorScheme,
+    target,
+    payload,
+  });
 }

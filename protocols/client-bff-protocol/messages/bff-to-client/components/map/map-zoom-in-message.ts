@@ -1,9 +1,17 @@
-import type { ComponentCommandActionPayload } from "../../component-command-message";
-import { PingableComponentCommandMessage } from "../../pingable-component-command-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { mapZoomInMessageSchema } from "./map-zoom-in-message.schema";
 
-export class MapZoomInMessage extends PingableComponentCommandMessage {
-  static readonly type = "map-zoom-in";
-  constructor(target: string, payload: ComponentCommandActionPayload) {
-    super(target, payload);
-  }
+export type MapZoomInMessage = z.infer<typeof mapZoomInMessageSchema>;
+
+export function createMapZoomInMessage(
+  target: string,
+  payload: MapZoomInMessage["payload"],
+): MapZoomInMessage {
+  return pingable<MapZoomInMessage>({
+    type: BffToClientType.MapZoomIn,
+    target,
+    payload,
+  });
 }

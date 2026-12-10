@@ -1,9 +1,17 @@
-import type { ComponentCommandActionPayload } from "../../component-command-message";
-import { PingableComponentCommandMessage } from "../../pingable-component-command-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { popoverCloseMessageSchema } from "./popover-close-message.schema";
 
-export class PopoverCloseMessage extends PingableComponentCommandMessage {
-  static readonly type = "popover-close";
-  constructor(target: string, payload: ComponentCommandActionPayload) {
-    super(target, payload);
-  }
+export type PopoverCloseMessage = z.infer<typeof popoverCloseMessageSchema>;
+
+export function createPopoverCloseMessage(
+  target: string,
+  payload: PopoverCloseMessage["payload"],
+): PopoverCloseMessage {
+  return pingable<PopoverCloseMessage>({
+    type: BffToClientType.PopoverClose,
+    target,
+    payload,
+  });
 }

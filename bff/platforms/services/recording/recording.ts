@@ -1,12 +1,13 @@
 import { MediaKind } from "@matreshka/client-bff-protocol/enums/media-kind";
-import { AnyBffToClientMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message";
-import { RecordingCreateMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-create-message";
-import { RecordingDestroyMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-destroy-message";
-import { RecordingPauseMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-pause-message";
-import { RecordingResumeMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-resume-message";
-import { RecordingStartMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-start-message";
-import { RecordingStopMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-stop-message";
-import { RecordingStopSuccessMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/recording-stop-success-message";
+import { type AnyBffToClientMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message";
+import { createRecordingCreateMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-create-message";
+import { createRecordingDestroyMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-destroy-message";
+import { createRecordingPauseMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-pause-message";
+import { createRecordingResumeMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-resume-message";
+import { createRecordingStartMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-start-message";
+import { createRecordingStopMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-stop-message";
+import { ClientToBffType } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type";
+import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import type { ServerComponentInteraction } from "@matreshka/client-bff-protocol/types/server-component-interaction";
 import { filter, Observable, of, Subscription, take, tap } from "rxjs";
 import { ServerAction } from "../../../components/actions/server-action";
@@ -20,10 +21,10 @@ import { incomingMessageObserver } from "../../../core/utils/incoming-message-ob
 import { targetedClientPlatformAction } from "../../utils/targeted-client-platform-action";
 import { LocalFile } from "../local-file";
 import {
+  type RecordingIncomingEvent,
   isRecordingIncomingEvent,
   recordingEventName,
   recordingEventSchema,
-  type RecordingIncomingEvent,
 } from "./recording.schemas";
 import type {
   RecordingAction,
@@ -72,29 +73,29 @@ export class Recording {
   }
 
   start(): Observable<void> {
-    return this.send(
-      (scope) => new RecordingStartMessage(scope, { recordingId: this.id }),
+    return this.send((scope) =>
+      createRecordingStartMessage(scope, { recordingId: this.id }),
     );
   }
 
   pause(): Observable<void> {
-    return this.send(
-      (scope) => new RecordingPauseMessage(scope, { recordingId: this.id }),
+    return this.send((scope) =>
+      createRecordingPauseMessage(scope, { recordingId: this.id }),
     );
   }
 
   resume(): Observable<void> {
-    return this.send(
-      (scope) => new RecordingResumeMessage(scope, { recordingId: this.id }),
+    return this.send((scope) =>
+      createRecordingResumeMessage(scope, { recordingId: this.id }),
     );
   }
 
   stop(): Observable<LocalFile> {
     return targetedClientPlatformAction<LocalFile>(this.client, {
       outgoingMessage: (scope) =>
-        new RecordingStopMessage(scope, { recordingId: this.id }),
+        createRecordingStopMessage(scope, { recordingId: this.id }),
       parseSuccess: (unsafeMessage) => {
-        if (!(unsafeMessage instanceof RecordingStopSuccessMessage)) {
+        if (!isType(ClientToBffType.RecordingStopSuccess)(unsafeMessage)) {
           return;
         }
         return new LocalFile(this.client, unsafeMessage.payload);
@@ -106,8 +107,8 @@ export class Recording {
     if (this.ended) {
       return of(undefined);
     }
-    return this.send(
-      (scope) => new RecordingDestroyMessage(scope, { recordingId: this.id }),
+    return this.send((scope) =>
+      createRecordingDestroyMessage(scope, { recordingId: this.id }),
     ).pipe(tap(() => this.endSession()));
   }
 
@@ -115,15 +116,13 @@ export class Recording {
   open(): Observable<void> {
     return targetedClientPlatformAction<void>(this.client, {
       outgoingMessage: (scope) =>
-        runWithClient(
-          this.client,
-          () =>
-            new RecordingCreateMessage(scope, {
-              recordingId: this.id,
-              streamIds: this.streamIds,
-              mimeType: this.mimeType,
-              interactions: this.serializeInteractions(),
-            }),
+        runWithClient(this.client, () =>
+          createRecordingCreateMessage(scope, {
+            recordingId: this.id,
+            streamIds: this.streamIds,
+            mimeType: this.mimeType,
+            interactions: this.serializeInteractions(),
+          }),
         ),
     }).pipe(tap(() => this.startSession()));
   }

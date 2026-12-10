@@ -64,6 +64,15 @@
       "import": "./dist/esm/*.js",
       "require": "./dist/cjs/*.js",
       "default": "./dist/cjs/*.js"
+    },
+    "./schemas": {
+      "types": "./dist/schemas.d.ts",
+      "import": "./dist/esm/schemas.js",
+      "require": "./dist/cjs/schemas.js",
+      "default": "./dist/cjs/schemas.js"
     }
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }

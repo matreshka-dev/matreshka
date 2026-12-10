@@ -1,4 +1,4 @@
-import { AppStorageValueMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/index";
+import { createAppStorageValueMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/index";
 import { fetchFromObject } from "@matreshka/shared/utils/fetch-from-object";
 import { setObjectProperty } from "@matreshka/shared/utils/set-object-property";
 import type { Client } from "../client";
@@ -32,7 +32,7 @@ export class ClientStorage {
     const storage = this.client.state$.getValue().storage;
     setObjectProperty(storage, key, value as any);
     this.client.state$.next({ ...this.client.state$.getValue(), storage });
-    const message = new AppStorageValueMessage({ key, value });
+    const message = createAppStorageValueMessage({ key, value });
     this.client.outcomingMessage$.next(message);
   }
 

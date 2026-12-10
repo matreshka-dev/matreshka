@@ -1,9 +1,14 @@
-import { ComponentInteractionMessage } from "../component-interaction-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { ClientToBffType } from "../../client-to-bff-type";
+import type { formSubmitMessageSchema } from "./form-submit-message.schema";
 
-export class FormSubmitMessage extends ComponentInteractionMessage<undefined> {
-  static readonly type = "form-submit";
-  readonly eventType = "submit";
-  constructor(target: string) {
-    super(target);
-  }
+export type FormSubmitMessage = z.infer<typeof formSubmitMessageSchema>;
+
+export function createFormSubmitMessage(target: string): FormSubmitMessage {
+  return pingable<FormSubmitMessage>({
+    type: ClientToBffType.FormSubmit,
+    target,
+    handlers: [],
+  });
 }

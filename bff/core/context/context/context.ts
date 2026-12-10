@@ -1,12 +1,14 @@
 import {
-  ContextDestroyMessage,
-  ContextInitMessage,
+  createContextDestroyMessage,
+  createContextInitMessage,
 } from "@matreshka/client-bff-protocol/messages/bff-to-client/context/index";
+import { ClientToBffType } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type";
 import {
-  ContextInitMessage as ClientToBffContextInitMessage,
-  ContextValuesMessage as ClientToBffContextValuesMessage,
-} from "@matreshka/client-bff-protocol/messages/client-to-bff/context/index";
-import { TargetedMessage } from "@matreshka/client-bff-protocol/messages/targeted-message";
+  isTargeted,
+  isType,
+  type AnyMessage,
+  type Targeted,
+} from "@matreshka/client-bff-protocol/messages/message";
 import { JsonObject } from "@matreshka/client-bff-protocol/types/json";
 import { fetchFromObject } from "@matreshka/shared/utils/fetch-from-object";
 import { setObjectProperty } from "@matreshka/shared/utils/set-object-property";
@@ -53,6 +55,8 @@ import {
   type ContextPathPatch,
   type ContextRuntimeInit,
 } from "./context.types";
+
+type TargetedMessage = Targeted<AnyMessage>;
 
 export type { ContextUpdateDelivery } from "../../types/context-update-delivery";
 export * from "../context-create";
@@ -135,7 +139,7 @@ export class Context<
     if (this.destroyed) {
       return;
     }
-    if (unsafeMessage instanceof ClientToBffContextInitMessage) {
+    if (isType(ClientToBffType.ContextInit)(unsafeMessage)) {
       await this.init();
       if (this.destroyed || !isClientBound(this.id, client)) {
         return;
@@ -146,7 +150,7 @@ export class Context<
       }
       return;
     }
-    if (unsafeMessage instanceof ClientToBffContextValuesMessage) {
+    if (isType(ClientToBffType.ContextValues)(unsafeMessage)) {
       const changes = parseClientValuesPayload(unsafeMessage.payload);
       const patch: Partial<Record<string, unknown>> = {};
       for (const change of changes) {
@@ -230,7 +234,7 @@ export class Context<
     this.incoming.dispose();
 
     getRegistryEntry(this.id)?.clients.forEach((_, client) => {
-      client.outcomingMessage$.next(new ContextDestroyMessage(this.id));
+      client.outcomingMessage$.next(createContextDestroyMessage(this.id));
     });
 
     for (const subscription of this.clientSubscriptions.values()) {
@@ -254,7 +258,7 @@ export class Context<
       return;
     }
     client.outcomingMessage$.next(
-      new ContextInitMessage(this.id, structuredClone(this.data$.getValue())),
+      createContextInitMessage(this.id, structuredClone(this.data$.getValue())),
     );
   }
 
@@ -298,8 +302,7 @@ export class Context<
         .pipe(
           filter(
             (unsafeMessage): unsafeMessage is TargetedMessage =>
-              unsafeMessage instanceof TargetedMessage &&
-              unsafeMessage.target === this.id,
+              isTargeted(unsafeMessage) && unsafeMessage.target === this.id,
           ),
         )
         .subscribe((unsafeMessage) => {

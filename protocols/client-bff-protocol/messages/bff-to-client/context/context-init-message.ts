@@ -1,15 +1,17 @@
-import { ReliableTargetedBffToClientMessage } from "../reliable-bff-to-client-message";
+import type { z } from "zod";
+import { reliable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { contextInitMessageSchema } from "./context-init-message.schema";
 
-type ContextInitMessagePayload = Record<string, unknown>;
+export type ContextInitMessage = z.infer<typeof contextInitMessageSchema>;
 
-export class ContextInitMessage extends ReliableTargetedBffToClientMessage<
-  Record<string, unknown>
-> {
-  static readonly type = "context-init";
-  constructor(
-    target: string,
-    public override readonly payload: ContextInitMessagePayload,
-  ) {
-    super(target, payload);
-  }
+export function createContextInitMessage(
+  target: string,
+  payload: ContextInitMessage["payload"],
+): ContextInitMessage {
+  return reliable<ContextInitMessage>({
+    type: BffToClientType.ContextInit,
+    target,
+    payload,
+  });
 }

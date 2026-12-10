@@ -1,12 +1,15 @@
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import { DOCUMENT } from '@angular/common';
 import { inject } from '@angular/core';
-import { HandshakeMessage as BffHandshakeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/app/handshake-message';
-import { HandshakeMessage as ClientHandshakeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/app/handshake-message';
-import { ClientToBffMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message';
-import { MessageData } from '@matreshka/client-bff-protocol/messages/message';
+import { type HandshakeMessage as BffHandshakeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/app/handshake-message';
+import { type HandshakeMessage as ClientHandshakeMessage, createHandshakeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/app/handshake-message';
+import { type ClientToBffMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message';
+import { IncomingMessageData } from '@matreshka/client-bff-protocol/messages/message';
 import { filter, Subject } from 'rxjs';
 import { PLATFORM } from '../platforms/base/platform';
 import { WINDOW } from '../tokens/window';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
 
 const CLIENT_RELOAD_SAFETY_MARGIN_MS = 10_000;
 
@@ -26,7 +29,7 @@ const CLIENT_RELOAD_SAFETY_MARGIN_MS = 10_000;
 export abstract class Source {
   readonly connect$ = new Subject<void>();
   readonly disconnect$ = new Subject<void>();
-  readonly incomingMessage$: Subject<MessageData> = new Subject(); // MessageData потому что сообщение еще не прошло парсинг, поэтому нельзя использовать instanceof
+  readonly incomingMessage$: Subject<IncomingMessageData> = new Subject(); // IncomingMessageData потому что сообщение еще не прошло парсинг, поэтому нельзя использовать instanceof
   readonly outcomingMessage$: Subject<ClientToBffMessage> = new Subject();
   token?: string;
   protected clientDestroyTimeoutMs?: number;
@@ -57,7 +60,7 @@ export abstract class Source {
       .pipe(
         filter(
           (message): message is BffHandshakeMessage =>
-            message.type === BffHandshakeMessage.type &&
+            message.type === BffToClientType.Handshake &&
             typeof (message as BffHandshakeMessage).payload?.token === 'string',
         ),
       )
@@ -74,7 +77,7 @@ export abstract class Source {
   }
 
   protected canSendWithoutToken(message: ClientToBffMessage): boolean {
-    return message instanceof ClientHandshakeMessage;
+    return isType(ClientToBffType.Handshake)(message);
   }
 
   protected canSendMessage(message: ClientToBffMessage): boolean {
@@ -89,7 +92,7 @@ export abstract class Source {
     }
 
     const applicationId = await this.platform.applicationId();
-    this.outcomingMessage$.next(new ClientHandshakeMessage({ applicationId }));
+    this.outcomingMessage$.next(createHandshakeMessage({ applicationId }));
   }
 
   private flushPendingMessages() {

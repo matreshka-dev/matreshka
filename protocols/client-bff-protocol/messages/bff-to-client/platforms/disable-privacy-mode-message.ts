@@ -1,8 +1,17 @@
-import { PingableTargetedBffToClientMessage } from "../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { disablePrivacyModeMessageSchema } from "./disable-privacy-mode-message.schema";
 
-export class DisablePrivacyModeMessage extends PingableTargetedBffToClientMessage<undefined> {
-  static readonly type = "disable-privacy-mode";
-  constructor(public override readonly target: string) {
-    super(target);
-  }
+export type DisablePrivacyModeMessage = z.infer<
+  typeof disablePrivacyModeMessageSchema
+>;
+
+export function createDisablePrivacyModeMessage(
+  target: string,
+): DisablePrivacyModeMessage {
+  return pingable<DisablePrivacyModeMessage>({
+    type: BffToClientType.DisablePrivacyMode,
+    target,
+  });
 }

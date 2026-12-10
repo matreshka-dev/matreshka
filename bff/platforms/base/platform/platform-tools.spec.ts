@@ -1,8 +1,10 @@
-import type { BffToClientMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message";
-import { PlatformSetToolsMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-set-tools-message";
-import { WebMcpToolResultMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/webmcp/web-mcp-tool-result-message";
-import { ActionCompletedMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/action-completed-message";
-import { WebMcpToolCallMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/webmcp/web-mcp-tool-call-message";
+import { type BffToClientMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message";
+import { BffToClientType } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type";
+import { type PlatformSetToolsMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-set-tools-message";
+import { type WebMcpToolResultMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/webmcp/web-mcp-tool-result-message";
+import { createActionCompletedMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/action-completed-message";
+import { createWebMcpToolCallMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/webmcp/web-mcp-tool-call-message";
+import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import { firstValueFrom } from "rxjs";
 import { describe, expect, it } from "vitest";
 import { webMcpTool } from "../../../components/webmcp/web-mcp-tool";
@@ -30,9 +32,8 @@ describe("Platform WebMCP tools", () => {
     });
 
     const done = firstValueFrom(platform.setTools([tool]));
-    const sent = outgoing.find(
-      (message): message is PlatformSetToolsMessage =>
-        message instanceof PlatformSetToolsMessage,
+    const sent = outgoing.find((message): message is PlatformSetToolsMessage =>
+      isType(BffToClientType.PlatformSetTools)(message),
     );
 
     expect(platform.getTools()).toEqual([tool]);
@@ -48,17 +49,17 @@ describe("Platform WebMCP tools", () => {
     if (!sent) {
       return;
     }
-    client.incomingMessage$.next(new ActionCompletedMessage(sent.target));
+    client.incomingMessage$.next(createActionCompletedMessage(sent.target));
     await done;
 
-    const call = new WebMcpToolCallMessage(tool.id);
+    const call = createWebMcpToolCallMessage(tool.id);
     client.incomingMessage$.next(call);
     await flushMicrotasks();
 
     expect(calls).toBe(1);
     const result = outgoing.find(
       (message): message is WebMcpToolResultMessage =>
-        message instanceof WebMcpToolResultMessage,
+        isType(BffToClientType.WebMcpToolResult)(message),
     );
     expect(result?.target).toBe(tool.id);
     expect(result?.payload).toEqual({ result: "55,37", callId: call.id });
@@ -87,12 +88,14 @@ describe("Platform WebMCP tools", () => {
     const firstDone = firstValueFrom(platform.setTools([first]));
     const firstSent = outgoing.find(
       (message): message is PlatformSetToolsMessage =>
-        message instanceof PlatformSetToolsMessage,
+        isType(BffToClientType.PlatformSetTools)(message),
     );
     if (!firstSent) {
       throw new Error("setTools did not send a message");
     }
-    client.incomingMessage$.next(new ActionCompletedMessage(firstSent.target));
+    client.incomingMessage$.next(
+      createActionCompletedMessage(firstSent.target),
+    );
     await firstDone;
 
     outgoing.length = 0;
@@ -100,33 +103,39 @@ describe("Platform WebMCP tools", () => {
     expect(platform.getTools().map((tool) => tool.id)).toEqual([second.id]);
     const secondSent = outgoing.find(
       (message): message is PlatformSetToolsMessage =>
-        message instanceof PlatformSetToolsMessage,
+        isType(BffToClientType.PlatformSetTools)(message),
     );
     if (!secondSent) {
       throw new Error("setTools did not send a message");
     }
-    client.incomingMessage$.next(new ActionCompletedMessage(secondSent.target));
+    client.incomingMessage$.next(
+      createActionCompletedMessage(secondSent.target),
+    );
     await secondDone;
 
-    client.incomingMessage$.next(new WebMcpToolCallMessage(first.id));
+    client.incomingMessage$.next(createWebMcpToolCallMessage(first.id));
     await flushMicrotasks();
     expect(firstCalls).toBe(0);
     expect(
-      outgoing.some((message) => message instanceof WebMcpToolResultMessage),
+      outgoing.some((message) =>
+        isType(BffToClientType.WebMcpToolResult)(message),
+      ),
     ).toBe(false);
 
     outgoing.length = 0;
     const clearDone = firstValueFrom(platform.setTools([]));
     const clearSent = outgoing.find(
       (message): message is PlatformSetToolsMessage =>
-        message instanceof PlatformSetToolsMessage,
+        isType(BffToClientType.PlatformSetTools)(message),
     );
     expect(platform.getTools()).toEqual([]);
     expect(clearSent?.payload.tools).toEqual([]);
     if (!clearSent) {
       return;
     }
-    client.incomingMessage$.next(new ActionCompletedMessage(clearSent.target));
+    client.incomingMessage$.next(
+      createActionCompletedMessage(clearSent.target),
+    );
     await clearDone;
   });
 });

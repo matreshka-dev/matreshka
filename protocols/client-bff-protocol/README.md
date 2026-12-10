@@ -1,6 +1,6 @@
 # @matreshka/client-bff-protocol
 
-Wire-контракт между клиентом Matreshka и BFF: классы сообщений, парсинг, надёжная доставка, enum-ы и сериализуемые типы UI на проводе.
+Wire-контракт между клиентом Matreshka и BFF: типы сообщений (plain-объекты), zod-схемы, enum-ы, надёжная доставка и сериализуемые типы UI на проводе.
 
 Сторонний клиент или BFF может подключить только этот пакет — без `@matreshka/bff` и без утилит `@matreshka/shared`.
 
@@ -13,13 +13,31 @@ npm install @matreshka/client-bff-protocol
 ## Пример
 
 ```typescript
-import { registerBffToClientMessages } from "@matreshka/client-bff-protocol/messages/bff-to-client/register-messages";
-import { parseBffToClientMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/parse-bff-to-client-message";
+import { BffToClientType } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type";
+import { createAppBackMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/app-back-message";
+import { isType } from "@matreshka/client-bff-protocol/messages/message";
+import type { BffToClientMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message";
+import { bffToClientMessageSchema } from "@matreshka/client-bff-protocol/schemas";
 import type { PageConfig } from "@matreshka/client-bff-protocol/types/page-config";
 import { ServerComponentClass } from "@matreshka/client-bff-protocol/enums/server-component-class";
+
+const outgoing = createAppBackMessage();
+const raw = JSON.stringify(outgoing); // сообщение и есть JSON
+
+// BFF/gateway: валидация входящего
+const message = bffToClientMessageSchema.parse(JSON.parse(raw));
+
+// клиент (доверенный BFF): приведение типа
+const trusted = JSON.parse(raw) as BffToClientMessage;
+
+if (isType(BffToClientType.AppBack)(trusted)) {
+  // сужение типа
+}
 ```
 
-Subpath-импорты (`@matreshka/client-bff-protocol/messages/...`, `@matreshka/client-bff-protocol/types/...`, `@matreshka/client-bff-protocol/enums/...`) соответствуют структуре каталогов в `dist/`.
+Сообщения — discriminated unions на enum `BffToClientType` / `ClientToBffType`. Тип выводится из zod-схемы (`z.infer`). Клиент импортирует схемы только через `import type` (или не импортирует вовсе); runtime-валидация — в BFF/gateway через `@matreshka/client-bff-protocol/schemas`.
+
+Subpath-импорты (`@matreshka/client-bff-protocol/messages/...`, `@matreshka/client-bff-protocol/types/...`, `@matreshka/client-bff-protocol/enums/...`, `@matreshka/client-bff-protocol/schemas`) соответствуют структуре каталогов в `dist/`.
 
 Semver npm-пакета в рантайме (Node/BFF, поиск `package.json` вверх от `dist/version.js`, как в `@matreshka/bff`):
 
@@ -33,13 +51,13 @@ import { version } from "@matreshka/client-bff-protocol/version";
 import { protocolVersion } from "@matreshka/client-bff-protocol/protocol-version";
 ```
 
-В handshake поле `protocolVersion` подставляют конструкторы `HandshakeMessage` из `package.json` пакета (в бандле Angular — через инлайн JSON).
+В handshake поле `protocolVersion` подставляют фабрики `createHandshakeMessage` из `package.json` пакета (в бандле Angular — через инлайн JSON).
 
 ## Semver
 
 Breaking для этого пакета: новые или изменённые типы сообщений client ↔ BFF, типы/enums на проводе, контракт надёжной доставки. Переименование npm-пакета с `@matreshka/protocol` не считается breaking само по себе.
 
-Базовые `Message` / `MessageRegistry` продублированы в `@matreshka/gateway-bff-protocol`. При изменении JSON-обёртки (`type`, `payload`) поднимайте major **в обоих** protocol-пакетах в одном релизе.
+Базовые `Message` / guard-хелперы продублированы в `@matreshka/gateway-bff-protocol`. При изменении JSON-обёртки (`type`, `payload`) поднимайте major **в обоих** protocol-пакетах в одном релизе.
 
 ## Документация
 

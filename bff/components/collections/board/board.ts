@@ -1,8 +1,8 @@
 import { ServerComponentClass } from "@matreshka/client-bff-protocol/enums/server-component-class";
-import { BoardSetCenterMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/board/board-set-center-message";
-import { BoardSetZoomMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/board/board-set-zoom-message";
-import { BoardZoomInMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/board/board-zoom-in-message";
-import { BoardZoomOutMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/board/board-zoom-out-message";
+import { type BoardSetCenterMessage, createBoardSetCenterMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/board/board-set-center-message';
+import { type BoardSetZoomMessage, createBoardSetZoomMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/board/board-set-zoom-message';
+import { type BoardZoomInMessage, createBoardZoomInMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/board/board-zoom-in-message';
+import { type BoardZoomOutMessage, createBoardZoomOutMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/board/board-zoom-out-message';
 import type {
   BoardConfig,
   BoardPoint,
@@ -76,7 +76,7 @@ export class Board<
     return this.dispatchComponentCommand(
       instances,
       (target, actionScope) =>
-        new BoardSetCenterMessage(target, { ...center, actionScope }),
+        createBoardSetCenterMessage(target, { ...center, actionScope }),
     );
   }
 
@@ -84,21 +84,21 @@ export class Board<
     return this.dispatchComponentCommand(
       instances,
       (target, actionScope) =>
-        new BoardSetZoomMessage(target, { zoom, actionScope }),
+        createBoardSetZoomMessage(target, { zoom, actionScope }),
     );
   }
 
   zoomIn(instances?: ComponentInstance[]) {
     return this.dispatchComponentCommand(
       instances,
-      (target, actionScope) => new BoardZoomInMessage(target, { actionScope }),
+      (target, actionScope) => createBoardZoomInMessage(target, { actionScope }),
     );
   }
 
   zoomOut(instances?: ComponentInstance[]) {
     return this.dispatchComponentCommand(
       instances,
-      (target, actionScope) => new BoardZoomOutMessage(target, { actionScope }),
+      (target, actionScope) => createBoardZoomOutMessage(target, { actionScope }),
     );
   }
 

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/server-component-class';
-import { ContextInitMessage as BffToClientContextInitMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/context-init-message';
+import { type ContextInitMessage as BffToClientContextInitMessage, createContextInitMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/context-init-message';
 import { firstValueFrom } from 'rxjs';
 import { beforeEach, vi } from 'vitest';
 import { ComponentDependencies } from '../../components/server/server-component-config';
@@ -87,7 +87,7 @@ export function useComponentHubTestEnv(): ComponentHubTestEnv {
     ) => {
       const init$ = env.contextHub.init$(contextId);
       env.postman.incomingMessage$.next(
-        new BffToClientContextInitMessage(contextId, values),
+        createContextInitMessage(contextId, values),
       );
       await firstValueFrom(init$);
     };

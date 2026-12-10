@@ -1,19 +1,21 @@
-import { PingableTargetedBffToClientMessage } from "../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { platformSetOverlaysMessageSchema } from "./platform-set-overlays-message.schema";
 
-/** Конфиги оверлея (anchors + сериализованный component), по смыслу как `properties.overlays` у страницы. */
-export type PlatformSetOverlaysPayload = {
-  overlays: unknown[];
-};
+export type PlatformSetOverlaysMessage = z.infer<
+  typeof platformSetOverlaysMessageSchema
+>;
 
-/**
- * Установка платформенных оверлеев: вне страницы, переживают навигацию.
- */
-export class PlatformSetOverlaysMessage extends PingableTargetedBffToClientMessage<PlatformSetOverlaysPayload> {
-  static readonly type = "platform-set-overlays";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: PlatformSetOverlaysPayload,
-  ) {
-    super(target, payload);
-  }
+export type PlatformSetOverlaysPayload = PlatformSetOverlaysMessage["payload"];
+
+export function createPlatformSetOverlaysMessage(
+  target: string,
+  payload: PlatformSetOverlaysPayload,
+): PlatformSetOverlaysMessage {
+  return pingable<PlatformSetOverlaysMessage>({
+    type: BffToClientType.PlatformSetOverlays,
+    target,
+    payload,
+  });
 }

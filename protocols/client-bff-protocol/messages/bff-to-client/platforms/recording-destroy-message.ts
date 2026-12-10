@@ -1,12 +1,19 @@
-import { PingableTargetedBffToClientMessage } from "../pingable-bff-to-client-message";
-import type { RecordingIdPayload } from "./recording-id-payload";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { recordingDestroyMessageSchema } from "./recording-destroy-message.schema";
 
-export class RecordingDestroyMessage extends PingableTargetedBffToClientMessage<RecordingIdPayload> {
-  static readonly type = "recording-destroy";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: RecordingIdPayload,
-  ) {
-    super(target, payload);
-  }
+export type RecordingDestroyMessage = z.infer<
+  typeof recordingDestroyMessageSchema
+>;
+
+export function createRecordingDestroyMessage(
+  target: string,
+  payload: RecordingDestroyMessage["payload"],
+): RecordingDestroyMessage {
+  return pingable<RecordingDestroyMessage>({
+    type: BffToClientType.RecordingDestroy,
+    target,
+    payload,
+  });
 }

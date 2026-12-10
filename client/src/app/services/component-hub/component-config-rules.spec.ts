@@ -1,7 +1,7 @@
 import { ConditionType } from '@matreshka/client-bff-protocol/enums/condition-type';
 import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/server-component-class';
-import { ContextInitMessage as BffToClientContextInitMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/context-init-message';
-import { ContextDestroyMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
+import { type ContextInitMessage as BffToClientContextInitMessage, createContextInitMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/context-init-message';
+import { type ContextDestroyMessage, createContextDestroyMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
 import { firstValueFrom } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ServerComponent } from '../../components/server/server-component';
@@ -195,7 +195,7 @@ describe('ComponentConfigRules (через ComponentHubService)', () => {
     expect(initSpy).toHaveBeenCalledWith('ctx-rule');
 
     env.postman.incomingMessage$.next(
-      new BffToClientContextInitMessage('ctx-rule', {
+      createContextInitMessage('ctx-rule', {
         name: 'Kate',
       }),
     );
@@ -484,7 +484,7 @@ describe('ComponentConfigRules (через ComponentHubService)', () => {
       expect(env.contextHub.holdCount('ctx-a')).toBe(1);
       expect(env.contextHub.holdCount('ctx-b')).toBe(1);
 
-      env.postman.incomingMessage$.next(new ContextDestroyMessage('ctx-b'));
+      env.postman.incomingMessage$.next(createContextDestroyMessage('ctx-b'));
 
       expect(env.contextHub.loaded('ctx-b')).toBe(true);
       expect(env.contextHub.isPendingDestroy('ctx-b')).toBe(true);
@@ -513,7 +513,7 @@ describe('ComponentConfigRules (через ComponentHubService)', () => {
 
       expect(env.contextHub.holdCount('ctx-b')).toBe(1);
 
-      env.postman.incomingMessage$.next(new ContextDestroyMessage('ctx-b'));
+      env.postman.incomingMessage$.next(createContextDestroyMessage('ctx-b'));
 
       expect(env.contextHub.loaded('ctx-b')).toBe(true);
       expect(env.contextHub.isPendingDestroy('ctx-b')).toBe(true);
@@ -534,7 +534,7 @@ describe('ComponentConfigRules (через ComponentHubService)', () => {
       env.service.registerConfig(config);
       await firstValueFrom(env.service.ready$(config));
 
-      env.postman.incomingMessage$.next(new ContextDestroyMessage('ctx-b'));
+      env.postman.incomingMessage$.next(createContextDestroyMessage('ctx-b'));
       expect(env.contextHub.isPendingDestroy('ctx-b')).toBe(true);
 
       env.contextHub.setValues('ctx-mode', [{ key: 'mode', value: 'default' }]);
@@ -558,7 +558,7 @@ describe('ComponentConfigRules (через ComponentHubService)', () => {
       env.service.registerConfig(config);
       await firstValueFrom(env.service.ready$(config));
 
-      env.postman.incomingMessage$.next(new ContextDestroyMessage('ctx-b'));
+      env.postman.incomingMessage$.next(createContextDestroyMessage('ctx-b'));
       expect(env.contextHub.isPendingDestroy('ctx-b')).toBe(true);
 
       env.service.deleteConfig(config);

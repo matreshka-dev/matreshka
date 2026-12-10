@@ -1,4 +1,7 @@
-import { AppNavigateMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/app-navigate-message";
+import {
+  type AppNavigateMessage,
+  createAppNavigateMessage,
+} from "@matreshka/client-bff-protocol/messages/bff-to-client/app/app-navigate-message";
 import { map, Observable, ReplaySubject, Subscription, switchMap } from "rxjs";
 import { Client } from "../../core";
 import {
@@ -64,7 +67,7 @@ export function clientNavigatePlatformAction(
 
   // Внешний URL: нет SPA route и AppPageMessage — сразу успех без routeMatched.
   if (isExternalNavigatePath(path)) {
-    client.outcomingMessage$.next(new AppNavigateMessage({ path }));
+    client.outcomingMessage$.next(createAppNavigateMessage({ path }));
     finishSuccess(false);
     return result$.asObservable();
   }
@@ -73,7 +76,7 @@ export function clientNavigatePlatformAction(
     baselineVisitedAt$(client)
       .pipe(
         switchMap((baselineVisitedAt) => {
-          client.outcomingMessage$.next(new AppNavigateMessage({ path }));
+          client.outcomingMessage$.next(createAppNavigateMessage({ path }));
 
           return waitForRouteChangeAndPageReceipt(
             client,

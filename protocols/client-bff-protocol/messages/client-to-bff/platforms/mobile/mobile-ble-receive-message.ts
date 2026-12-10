@@ -1,11 +1,19 @@
-import { PingableTargetedClientToBffMessage } from "../../pingable-client-to-bff-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { ClientToBffType } from "../../client-to-bff-type";
+import type { mobileBleReceiveMessageSchema } from "./mobile-ble-receive-message.schema";
 
-export class MobileBleReceiveMessage extends PingableTargetedClientToBffMessage<unknown> {
-  static readonly type = "receive";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: unknown,
-  ) {
-    super(target, payload);
-  }
+export type MobileBleReceiveMessage = z.infer<
+  typeof mobileBleReceiveMessageSchema
+>;
+
+export function createMobileBleReceiveMessage(
+  target: string,
+  payload: unknown,
+): MobileBleReceiveMessage {
+  return pingable<MobileBleReceiveMessage>({
+    type: ClientToBffType.MobileBleReceive,
+    target,
+    payload,
+  });
 }

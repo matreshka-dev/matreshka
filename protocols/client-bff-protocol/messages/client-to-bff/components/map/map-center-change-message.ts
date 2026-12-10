@@ -1,22 +1,24 @@
-import { ComponentInteractionMessage } from "../component-interaction-message";
-
-export type MapCenterChangePayload = {
-  latitude: number;
-  longitude: number;
-  /** Высота над эллипсоидом WGS84, м (третий элемент `center` в Yandex Maps API v3). */
-  altitude?: number;
-};
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { ClientToBffType } from "../../client-to-bff-type";
+import type { mapCenterChangeMessageSchema } from "./map-center-change-message.schema";
 
 /**
  * Событие от клиента к BFF: изменился центр карты.
  */
-export class MapCenterChangeMessage extends ComponentInteractionMessage<MapCenterChangePayload> {
-  static readonly type = "map-center-change";
-  readonly eventType = "center-change";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: MapCenterChangePayload,
-  ) {
-    super(target, payload);
-  }
+export type MapCenterChangeMessage = z.infer<
+  typeof mapCenterChangeMessageSchema
+>;
+export type MapCenterChangePayload = MapCenterChangeMessage["payload"];
+
+export function createMapCenterChangeMessage(
+  target: string,
+  payload: MapCenterChangePayload,
+): MapCenterChangeMessage {
+  return pingable<MapCenterChangeMessage>({
+    type: ClientToBffType.MapCenterChange,
+    target,
+    payload,
+    handlers: [],
+  });
 }

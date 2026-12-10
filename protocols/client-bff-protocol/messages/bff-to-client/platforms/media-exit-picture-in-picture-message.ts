@@ -1,12 +1,19 @@
-import { PingableTargetedBffToClientMessage } from "../pingable-bff-to-client-message";
-import type { MediaIdPayload } from "./media-id-payload";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { mediaExitPictureInPictureMessageSchema } from "./media-exit-picture-in-picture-message.schema";
 
-export class MediaExitPictureInPictureMessage extends PingableTargetedBffToClientMessage<MediaIdPayload> {
-  static readonly type = "media-exit-picture-in-picture";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: MediaIdPayload,
-  ) {
-    super(target, payload);
-  }
+export type MediaExitPictureInPictureMessage = z.infer<
+  typeof mediaExitPictureInPictureMessageSchema
+>;
+
+export function createMediaExitPictureInPictureMessage(
+  target: string,
+  payload: MediaExitPictureInPictureMessage["payload"],
+): MediaExitPictureInPictureMessage {
+  return pingable<MediaExitPictureInPictureMessage>({
+    type: BffToClientType.MediaExitPictureInPicture,
+    target,
+    payload,
+  });
 }

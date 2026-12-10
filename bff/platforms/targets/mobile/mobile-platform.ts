@@ -1,23 +1,21 @@
-import { MobileAddEventToCalendarMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-add-event-to-calendar-message";
-import { MobileConnectToBleDeviceMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-connect-to-ble-device-message";
-import { MobileDisconnectMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-disconnect-message";
-import { MobileDiscoverBleServicesMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-discover-ble-services-message";
-import { MobileDownloadCsvContentMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-download-csv-content-message";
-import { MobileDownloadFileMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-download-file-message";
-import { MobileGetBleServicesMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-get-ble-services-message";
-import { MobileGetGeolocationMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-get-geolocation-message";
-import { MobileReadBleCharacteristicMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-read-ble-characteristic-message";
-import { MobileRequestBleScanMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-request-ble-scan-message";
-import { MobileRequestPushNotificationsMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-request-push-notifications-message";
-import { MobileShareMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-share-message";
-import { MobileStopMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-stop-message";
-import { MobileBleDisconnectMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-ble-disconnect-message";
-import { MobileBleReceiveMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-ble-receive-message";
-import { MobileBleServicesMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-ble-services-message";
-import { MobileBleValueMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-ble-value-message";
-import { MobileGetGeolocationSuccessMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-get-geolocation-success-message";
-import { MobileRequestPushNotificationsActionGrantedMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-request-push-notifications-action-granted-message";
-import { TargetedMessage } from "@matreshka/client-bff-protocol/messages/targeted-message";
+import { createMobileAddEventToCalendarMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-add-event-to-calendar-message";
+import { createMobileConnectToBleDeviceMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-connect-to-ble-device-message";
+import { createMobileDisconnectMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-disconnect-message";
+import { createMobileDiscoverBleServicesMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-discover-ble-services-message";
+import { createMobileDownloadCsvContentMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-download-csv-content-message";
+import { createMobileDownloadFileMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-download-file-message";
+import { createMobileGetBleServicesMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-get-ble-services-message";
+import { createMobileGetGeolocationMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-get-geolocation-message";
+import { createMobileReadBleCharacteristicMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-read-ble-characteristic-message";
+import { createMobileRequestBleScanMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-request-ble-scan-message";
+import { createMobileRequestPushNotificationsMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-request-push-notifications-message";
+import { createMobileShareMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-share-message";
+import { createMobileStopMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-stop-message";
+import { ClientToBffType } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type";
+import {
+  isTargeted,
+  isType,
+} from "@matreshka/client-bff-protocol/messages/message";
 import type { MobileBleService } from "@matreshka/client-bff-protocol/types/mobile-ble-services";
 import {
   filter,
@@ -37,9 +35,9 @@ import { mobileBleServicesSchema } from "../../utils/mobile-ble-services";
 import { targetedClientPlatformAction } from "../../utils/targeted-client-platform-action";
 import { targetedClientPlatformStream } from "../../utils/targeted-client-platform-stream";
 import {
+  type BleScanResult,
   bleScanResultSchema,
   pushTokenGrantedMessageSchema,
-  type BleScanResult,
 } from "./mobile-platform.schemas";
 
 /**
@@ -58,7 +56,7 @@ export abstract class MobilePlatform extends Platform {
   }): Observable<void> {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
-        new MobileAddEventToCalendarMessage(scope, data),
+        createMobileAddEventToCalendarMessage(scope, data),
     });
   }
 
@@ -68,7 +66,7 @@ export abstract class MobilePlatform extends Platform {
   downloadCsvContent(filename: string, content: string[][]): Observable<void> {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
-        new MobileDownloadCsvContentMessage(scope, {
+        createMobileDownloadCsvContentMessage(scope, {
           filename: filename.endsWith(".csv") ? filename : filename + ".csv",
           content,
         }),
@@ -81,7 +79,7 @@ export abstract class MobilePlatform extends Platform {
   downloadFile(url: string, filename: string): Observable<void> {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
-        new MobileDownloadFileMessage(scope, { url, filename }),
+        createMobileDownloadFileMessage(scope, { url, filename }),
     });
   }
 
@@ -94,16 +92,18 @@ export abstract class MobilePlatform extends Platform {
     text?: string;
   }): Observable<void> {
     return targetedClientPlatformAction(this.client, {
-      outgoingMessage: (scope) => new MobileShareMessage(scope, data),
+      outgoingMessage: (scope) => createMobileShareMessage(scope, data),
     });
   }
 
   /** Запрашивает геолокацию пользователя. */
   getGeolocation(): Observable<{ latitude: number; longitude: number }> {
     return targetedClientPlatformAction(this.client, {
-      outgoingMessage: (scope) => new MobileGetGeolocationMessage(scope),
+      outgoingMessage: (scope) => createMobileGetGeolocationMessage(scope),
       parseSuccess: (unsafeMessage) => {
-        if (unsafeMessage instanceof MobileGetGeolocationSuccessMessage) {
+        if (
+          isType(ClientToBffType.MobileGetGeolocationSuccess)(unsafeMessage)
+        ) {
           return z
             .strictObject({
               latitude: z.number(),
@@ -119,11 +119,12 @@ export abstract class MobilePlatform extends Platform {
   registerPushNotifications(): Observable<{ value: string }> {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
-        new MobileRequestPushNotificationsMessage(scope),
+        createMobileRequestPushNotificationsMessage(scope),
       parseSuccess: (unsafeMessage) => {
         if (
-          unsafeMessage instanceof
-          MobileRequestPushNotificationsActionGrantedMessage
+          isType(ClientToBffType.MobileRequestPushNotificationsActionGranted)(
+            unsafeMessage,
+          )
         ) {
           const messagePayload = pushTokenGrantedMessageSchema.parse(
             unsafeMessage.payload,
@@ -146,18 +147,18 @@ export abstract class MobilePlatform extends Platform {
   }): Observable<BleScanResult> {
     return targetedClientPlatformStream(this.client, {
       outgoingMessage: (scope) =>
-        new MobileRequestBleScanMessage(scope, {
+        createMobileRequestBleScanMessage(scope, {
           services: config.services,
           name: config.name,
           namePrefix: config.namePrefix,
         }),
       parseItem: (unsafeMessage) => {
-        if (unsafeMessage instanceof MobileBleReceiveMessage) {
+        if (isType(ClientToBffType.MobileBleReceive)(unsafeMessage)) {
           return bleScanResultSchema.parse(unsafeMessage.payload);
         }
       },
       onTeardown: (scope, client) => {
-        client.outcomingMessage$.next(new MobileStopMessage(scope));
+        client.outcomingMessage$.next(createMobileStopMessage(scope));
       },
     });
   }
@@ -184,7 +185,7 @@ class BLEDevice {
   connect(): Observable<void> {
     return targetedClientPlatformAction<void>(this.client, {
       outgoingMessage: (scope) =>
-        new MobileConnectToBleDeviceMessage(scope, {
+        createMobileConnectToBleDeviceMessage(scope, {
           deviceId: this.id,
           disconnectNotifyTarget: this.sessionScope,
         }),
@@ -200,14 +201,14 @@ class BLEDevice {
       .pipe(
         filter(
           (unsafeMessage) =>
-            unsafeMessage instanceof TargetedMessage &&
+            isTargeted(unsafeMessage) &&
             unsafeMessage.target === this.sessionScope,
         ),
         takeUntil(this.disconnect$),
       )
       .subscribe(
         incomingMessageObserver(this.client, (unsafeMessage) => {
-          if (unsafeMessage instanceof MobileBleDisconnectMessage) {
+          if (isType(ClientToBffType.MobileBleDisconnect)(unsafeMessage)) {
             this.endSession();
           }
         }),
@@ -231,7 +232,7 @@ class BLEDevice {
   disconnect(): Observable<void> {
     return targetedClientPlatformAction<void>(this.client, {
       outgoingMessage: (scope) =>
-        new MobileDisconnectMessage(scope, { deviceId: this.id }),
+        createMobileDisconnectMessage(scope, { deviceId: this.id }),
     }).pipe(tap(() => this.endSession()));
   }
 
@@ -241,13 +242,13 @@ class BLEDevice {
   ): Observable<number> {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
-        new MobileReadBleCharacteristicMessage(scope, {
+        createMobileReadBleCharacteristicMessage(scope, {
           deviceId: this.id,
           serviceId,
           characteristicId,
         }),
       parseSuccess: (unsafeMessage) => {
-        if (unsafeMessage instanceof MobileBleValueMessage) {
+        if (isType(ClientToBffType.MobileBleValue)(unsafeMessage)) {
           const payload = z
             .strictObject({
               value: z.number(),
@@ -262,9 +263,9 @@ class BLEDevice {
   getServices(): Observable<MobileBleService[]> {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
-        new MobileGetBleServicesMessage(scope, { deviceId: this.id }),
+        createMobileGetBleServicesMessage(scope, { deviceId: this.id }),
       parseSuccess: (unsafeMessage) => {
-        if (unsafeMessage instanceof MobileBleServicesMessage) {
+        if (isType(ClientToBffType.MobileBleServices)(unsafeMessage)) {
           const payload = z
             .strictObject({ services: mobileBleServicesSchema })
             .parse(unsafeMessage.payload);
@@ -277,9 +278,9 @@ class BLEDevice {
   discoverServices(): Observable<MobileBleService[]> {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
-        new MobileDiscoverBleServicesMessage(scope, { deviceId: this.id }),
+        createMobileDiscoverBleServicesMessage(scope, { deviceId: this.id }),
       parseSuccess: (unsafeMessage) => {
-        if (unsafeMessage instanceof MobileBleServicesMessage) {
+        if (isType(ClientToBffType.MobileBleServices)(unsafeMessage)) {
           const payload = z
             .strictObject({ services: mobileBleServicesSchema })
             .parse(unsafeMessage.payload);

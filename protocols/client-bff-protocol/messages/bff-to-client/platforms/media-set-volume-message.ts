@@ -1,16 +1,19 @@
-import { PingableTargetedBffToClientMessage } from "../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { mediaSetVolumeMessageSchema } from "./media-set-volume-message.schema";
 
-export type MediaSetVolumePayload = {
-  mediaId: string;
-  volume: number;
-};
+export type MediaSetVolumeMessage = z.infer<typeof mediaSetVolumeMessageSchema>;
 
-export class MediaSetVolumeMessage extends PingableTargetedBffToClientMessage<MediaSetVolumePayload> {
-  static readonly type = "media-set-volume";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: MediaSetVolumePayload,
-  ) {
-    super(target, payload);
-  }
+export type MediaSetVolumePayload = MediaSetVolumeMessage["payload"];
+
+export function createMediaSetVolumeMessage(
+  target: string,
+  payload: MediaSetVolumePayload,
+): MediaSetVolumeMessage {
+  return pingable<MediaSetVolumeMessage>({
+    type: BffToClientType.MediaSetVolume,
+    target,
+    payload,
+  });
 }

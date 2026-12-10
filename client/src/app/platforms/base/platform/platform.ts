@@ -1,5 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { DOCUMENT, inject, InjectionToken, signal } from '@angular/core';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   NavigationCancel,
   NavigationEnd,
@@ -8,20 +10,13 @@ import {
   Router,
 } from '@angular/router';
 import { PlatformId } from '@matreshka/client-bff-protocol/enums/platform-id';
-import {
-  AppBackMessage,
-  AppNavigateMessage,
-  AppReconnectInfoMessage,
-  AppReloadMessage,
-  AppStorageValueMessage,
-  HandshakeMessage as BffHandshakeMessage,
-} from '@matreshka/client-bff-protocol/messages/bff-to-client/app/index';
+import { type AppBackMessage, type AppNavigateMessage, type AppReconnectInfoMessage, type AppReloadMessage, type AppStorageValueMessage, type HandshakeMessage as BffHandshakeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/app/index';
 import type { PlatformSetColorSchemeMode } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-set-color-scheme-message';
-import { PlatformSetColorSchemeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-set-color-scheme-message';
-import { PlatformSetOverlaysMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-set-overlays-message';
-import { PlatformSetToolsMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-set-tools-message';
-import { PlatformShowNativePickerMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-show-native-picker-message';
-import { AppClientStateMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/app/index';
+import { type PlatformSetColorSchemeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-set-color-scheme-message';
+import { type PlatformSetOverlaysMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-set-overlays-message';
+import { type PlatformSetToolsMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-set-tools-message';
+import { type PlatformShowNativePickerMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-show-native-picker-message';
+import { type AppClientStateMessage, createAppClientStateMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/app/index';
 import { ClientState } from '@matreshka/client-bff-protocol/types/client-state';
 import type { WebMcpToolConfig } from '@matreshka/client-bff-protocol/types/web-mcp-tool-config';
 import { parseContextPath } from '@matreshka/shared/utils/parse-context-path';
@@ -123,13 +118,13 @@ export abstract class Platform {
       if (this.localFileService.handle(message)) {
         return;
       }
-      if (message instanceof AppReconnectInfoMessage) {
+      if (isType(BffToClientType.AppReconnectInfo)(message)) {
         if (this.serverInstanceId !== message.payload.serverInstanceId) {
           this.window.location.reload();
         }
         return;
       }
-      if (message instanceof BffHandshakeMessage) {
+      if (isType(BffToClientType.Handshake)(message)) {
         const payload = message.payload;
         if (!payload) {
           return;
@@ -170,11 +165,11 @@ export abstract class Platform {
         }
         return;
       }
-      if (message instanceof AppReloadMessage) {
+      if (isType(BffToClientType.AppReload)(message)) {
         this.window.location.reload();
         return;
       }
-      if (message instanceof AppNavigateMessage) {
+      if (isType(BffToClientType.AppNavigate)(message)) {
         if (stringIsExternalUrl(message.payload.path)) {
           this.openExternalLink(message.payload.path);
           return;
@@ -184,31 +179,31 @@ export abstract class Platform {
         );
         return;
       }
-      if (message instanceof AppBackMessage) {
+      if (isType(BffToClientType.AppBack)(message)) {
         void this.waitForRouterNavigation(() => {
           this.window.history.back();
         });
         return;
       }
-      if (message instanceof PlatformSetOverlaysMessage) {
+      if (isType(BffToClientType.PlatformSetOverlays)(message)) {
         this.runPlatformAction(message.target, () => {
           this.applyPlatformOverlays(message.payload.overlays as Overlay[]);
         });
         return;
       }
-      if (message instanceof PlatformSetToolsMessage) {
+      if (isType(BffToClientType.PlatformSetTools)(message)) {
         this.runPlatformAction(message.target, () => {
           this.applyPlatformTools(message.payload.tools);
         });
         return;
       }
-      if (message instanceof PlatformShowNativePickerMessage) {
+      if (isType(BffToClientType.PlatformShowNativePicker)(message)) {
         this.runPlatformAction(message.target, () =>
           this.showNativePickerAsync(message),
         );
         return;
       }
-      if (message instanceof PlatformSetColorSchemeMessage) {
+      if (isType(BffToClientType.PlatformSetColorScheme)(message)) {
         this.runPlatformAction(message.target, () => {
           applyColorSchemePreference(this.document, message.payload.mode, true);
           this.colorSchemeStatus.refresh();
@@ -216,7 +211,7 @@ export abstract class Platform {
         });
         return;
       }
-      if (message instanceof AppStorageValueMessage) {
+      if (isType(BffToClientType.AppStorageValue)(message)) {
         this.storage.setItem(message.payload.key, message.payload.value);
         return;
       }
@@ -259,7 +254,7 @@ export abstract class Platform {
   async syncClientState(url: URL) {
     const state = await this.generateClientState(url);
     return this.postman.outcomingMessage$.next(
-      new AppClientStateMessage(state),
+      createAppClientStateMessage(state),
     );
   }
 

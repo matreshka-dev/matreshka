@@ -1,12 +1,17 @@
-import { PingableTargetedBffToClientMessage } from "../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { platformEnumerateDevicesMessageSchema } from "./platform-enumerate-devices-message.schema";
 
-/**
- * Запрос от BFF к клиенту: вернуть список доступных media-устройств через MediaDevices.enumerateDevices().
- * Ответ приходит отдельным сообщением с тем же target.
- */
-export class PlatformEnumerateDevicesMessage extends PingableTargetedBffToClientMessage<undefined> {
-  static readonly type = "platform-enumerate-devices";
-  constructor(public override readonly target: string) {
-    super(target);
-  }
+export type PlatformEnumerateDevicesMessage = z.infer<
+  typeof platformEnumerateDevicesMessageSchema
+>;
+
+export function createPlatformEnumerateDevicesMessage(
+  target: string,
+): PlatformEnumerateDevicesMessage {
+  return pingable<PlatformEnumerateDevicesMessage>({
+    type: BffToClientType.PlatformEnumerateDevices,
+    target,
+  });
 }

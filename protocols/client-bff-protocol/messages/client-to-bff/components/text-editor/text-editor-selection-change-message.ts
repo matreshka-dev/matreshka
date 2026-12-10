@@ -1,15 +1,23 @@
-import { ComponentInteractionMessage } from "../component-interaction-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { ClientToBffType } from "../../client-to-bff-type";
+import type { textEditorSelectionChangeMessageSchema } from "./text-editor-selection-change-message.schema";
 
 /**
  * Событие от клиента к BFF: изменился выделенный текст в text-editor.
  */
-export class TextEditorSelectionChangeMessage extends ComponentInteractionMessage<string> {
-  static readonly type = "text-editor-selection-change";
-  readonly eventType = "selection-change";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: string,
-  ) {
-    super(target, payload);
-  }
+export type TextEditorSelectionChangeMessage = z.infer<
+  typeof textEditorSelectionChangeMessageSchema
+>;
+
+export function createTextEditorSelectionChangeMessage(
+  target: string,
+  payload: string,
+): TextEditorSelectionChangeMessage {
+  return pingable<TextEditorSelectionChangeMessage>({
+    type: ClientToBffType.TextEditorSelectionChange,
+    target,
+    payload,
+    handlers: [],
+  });
 }

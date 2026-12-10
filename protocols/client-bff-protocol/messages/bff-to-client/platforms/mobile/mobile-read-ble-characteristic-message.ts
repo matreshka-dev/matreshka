@@ -1,17 +1,22 @@
-import { PingableTargetedBffToClientMessage } from "../../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { mobileReadBleCharacteristicMessageSchema } from "./mobile-read-ble-characteristic-message.schema";
 
-export type MobileReadBleCharacteristicPayload = {
-  deviceId: string;
-  serviceId: number | string;
-  characteristicId: number | string;
-};
+export type MobileReadBleCharacteristicMessage = z.infer<
+  typeof mobileReadBleCharacteristicMessageSchema
+>;
 
-export class MobileReadBleCharacteristicMessage extends PingableTargetedBffToClientMessage<MobileReadBleCharacteristicPayload> {
-  static readonly type = "read-ble-characteristic";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: MobileReadBleCharacteristicPayload,
-  ) {
-    super(target, payload);
-  }
+export type MobileReadBleCharacteristicPayload =
+  MobileReadBleCharacteristicMessage["payload"];
+
+export function createMobileReadBleCharacteristicMessage(
+  target: string,
+  payload: MobileReadBleCharacteristicPayload,
+): MobileReadBleCharacteristicMessage {
+  return pingable<MobileReadBleCharacteristicMessage>({
+    type: BffToClientType.MobileReadBleCharacteristic,
+    target,
+    payload,
+  });
 }

@@ -1,8 +1,13 @@
-import { PingableTargetedBffToClientMessage } from "../../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { mobileStopMessageSchema } from "./mobile-stop-message.schema";
 
-export class MobileStopMessage extends PingableTargetedBffToClientMessage<undefined> {
-  static readonly type = "stop";
-  constructor(public override readonly target: string) {
-    super(target);
-  }
+export type MobileStopMessage = z.infer<typeof mobileStopMessageSchema>;
+
+export function createMobileStopMessage(target: string): MobileStopMessage {
+  return pingable<MobileStopMessage>({
+    type: BffToClientType.MobileStop,
+    target,
+  });
 }

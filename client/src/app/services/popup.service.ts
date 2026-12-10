@@ -1,4 +1,6 @@
 import { DOCUMENT } from '@angular/common';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   ApplicationRef,
   ComponentRef,
@@ -8,8 +10,8 @@ import {
   Injectable,
 } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
-import { DialogShowMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/dialog/dialog-show-message';
-import { PopoverShowMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/popover/popover-show-message';
+import { type DialogShowMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/dialog/dialog-show-message';
+import { type PopoverShowMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/popover/popover-show-message';
 import type { DialogConfig } from '@matreshka/client-bff-protocol/types/dialog-config';
 import type { PopoverConfig } from '@matreshka/client-bff-protocol/types/popover-config';
 import { Subject, take } from 'rxjs';
@@ -46,7 +48,7 @@ export class PopupService {
   readonly destroyed$ = new Subject<string>();
   constructor() {
     this.postman.incomingMessage$.subscribe((message) => {
-      if (message instanceof PopoverShowMessage) {
+      if (isType(BffToClientType.PopoverShow)(message)) {
         const { source, anchor, popover } = message.payload;
         const sourceInstances =
           this.componentHub.getInstancesByComponentId(source);
@@ -64,7 +66,7 @@ export class PopupService {
             platformActionTarget: index === 0 ? message.target : undefined,
           });
         });
-      } else if (message instanceof DialogShowMessage) {
+      } else if (isType(BffToClientType.DialogShow)(message)) {
         this.showDialog(message.payload, message.target);
       }
     });

@@ -1,8 +1,10 @@
-import { PingableBffToClientMessage } from "../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { appBackMessageSchema } from "./app-back-message.schema";
 
-export class AppBackMessage extends PingableBffToClientMessage<undefined> {
-  static readonly type = "back";
-  constructor() {
-    super(undefined);
-  }
+export type AppBackMessage = z.infer<typeof appBackMessageSchema>;
+
+export function createAppBackMessage(): AppBackMessage {
+  return pingable<AppBackMessage>({ type: BffToClientType.AppBack });
 }

@@ -1,6 +1,8 @@
-import { NestedItemsSyncMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/nested-items/nested-items-sync-message";
-import { ComponentShowMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/components/component-show-message";
-import { registerCommonClientToBffMessages } from "@matreshka/client-bff-protocol/messages/client-to-bff/register-common-messages";
+import { withHandlers } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-interaction-message';
+import { createComponentShowMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-show-message';
+import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
+import { type NestedItemsSyncMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/nested-items/nested-items-sync-message';
+import { type ComponentShowMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-show-message';
 import { diffNestedItems } from "@matreshka/shared/utils/diff-nested-items";
 import { beforeAll, describe, expect, it } from "vitest";
 import { Client, createContext, runWithClient } from "../../../core";
@@ -8,6 +10,8 @@ import { Component } from "../../base/component";
 import { itemList, map, type MapMarker, type MapMarkerEntry } from "../../map";
 import { text } from "../../outputs/text";
 import { isItemList } from "./flatten-nested-items";
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 
 function createClient(): Client {
   return new Client();
@@ -148,7 +152,6 @@ describe("diffNestedItems", () => {
 
 describe("itemList sync", () => {
   beforeAll(() => {
-    registerCommonClientToBffMessages();
   });
 
   it("шлёт конфиги только новых ключей и не раздувает полную замену старыми элементами", async () => {
@@ -188,16 +191,13 @@ describe("itemList sync", () => {
     const config = runWithClient(client, () => mapInstance.serialize());
     const messages: NestedItemsSyncMessage[] = [];
     client.outcomingMessage$.subscribe((message) => {
-      if (message instanceof NestedItemsSyncMessage) {
+      if (isType(BffToClientType.NestedItemsSync)(message)) {
         messages.push(message);
       }
     });
     client.newMessage(
-      JSON.stringify({
-        type: ComponentShowMessage.type,
-        target: config.id,
-        handlers: [0],
-      }),
+      JSON.stringify(withHandlers(createComponentShowMessage(config.id), [0],
+      )),
     );
     expect(messages).toHaveLength(0);
     expect((staticMarker as Component).getInstances({ client })).toHaveLength(

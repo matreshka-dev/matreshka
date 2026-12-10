@@ -1,20 +1,22 @@
+import type { z } from "zod";
 import { packageVersion } from "../../../package-version";
-import { ReliableClientToBffMessage } from "../reliable-client-to-bff-message";
-
-export type ClientHandshakePayload = {
-  applicationId: string;
-  protocolVersion: string;
-};
+import { reliable } from "../../message";
+import { ClientToBffType } from "../client-to-bff-type";
+import type { handshakeMessageSchema } from "./handshake-message.schema";
 
 export type ClientHandshakeInput = Omit<
   ClientHandshakePayload,
   "protocolVersion"
 >;
 
-export class HandshakeMessage extends ReliableClientToBffMessage<ClientHandshakePayload> {
-  static readonly type = "handshake";
-  declare readonly payload: ClientHandshakePayload;
-  constructor(input: ClientHandshakeInput) {
-    super({ ...input, protocolVersion: packageVersion });
-  }
+export type HandshakeMessage = z.infer<typeof handshakeMessageSchema>;
+export type ClientHandshakePayload = HandshakeMessage["payload"];
+
+export function createHandshakeMessage(
+  input: ClientHandshakeInput,
+): HandshakeMessage {
+  return reliable<HandshakeMessage>({
+    type: ClientToBffType.Handshake,
+    payload: { ...input, protocolVersion: packageVersion },
+  });
 }

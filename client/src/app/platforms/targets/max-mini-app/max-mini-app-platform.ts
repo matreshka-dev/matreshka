@@ -1,11 +1,13 @@
 import { PlatformId } from '@matreshka/client-bff-protocol/enums/platform-id';
-import { DisablePrivacyModeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/disable-privacy-mode-message';
-import { EnablePrivacyModeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/enable-privacy-mode-message';
-import { MaxMiniAppRequestContactMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/max-mini-app/max-mini-app-request-contact-message';
-import { MaxMiniAppRequestContactActionSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/max-mini-app/max-mini-app-request-contact-action-success-message';
+import { type DisablePrivacyModeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/disable-privacy-mode-message';
+import { type EnablePrivacyModeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/enable-privacy-mode-message';
+import { type MaxMiniAppRequestContactMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/max-mini-app/max-mini-app-request-contact-message';
+import { type MaxMiniAppRequestContactActionSuccessMessage, createMaxMiniAppRequestContactActionSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/max-mini-app/max-mini-app-request-contact-action-success-message';
 import { loadScript } from '../../../utils/load-script';
 import { WebPlatform } from '../../base/web-platform';
 import { BrowserStorage } from '../../utils/browser-storage';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 
 let webApp: any;
 
@@ -27,15 +29,15 @@ export class MaxMiniAppPlatform extends WebPlatform {
   override async boot(): Promise<this> {
     await super.boot();
     this.postman.incomingMessage$.subscribe((message) => {
-      if (message instanceof EnablePrivacyModeMessage) {
+      if (isType(BffToClientType.EnablePrivacyMode)(message)) {
         this.runPlatformAction(message.target, () => this.enablePrivacyMode());
         return;
       }
-      if (message instanceof DisablePrivacyModeMessage) {
+      if (isType(BffToClientType.DisablePrivacyMode)(message)) {
         this.runPlatformAction(message.target, () => this.disablePrivacyMode());
         return;
       }
-      if (message instanceof MaxMiniAppRequestContactMessage) {
+      if (isType(BffToClientType.MaxMiniAppRequestContact)(message)) {
         this.requestContact(message);
         return;
       }
@@ -53,7 +55,7 @@ export class MaxMiniAppPlatform extends WebPlatform {
   requestContact(message: MaxMiniAppRequestContactMessage) {
     webApp.requestContact().then((response: { phone: string }) => {
       this.postman.outcomingMessage$.next(
-        new MaxMiniAppRequestContactActionSuccessMessage(
+        createMaxMiniAppRequestContactActionSuccessMessage(
           message.target,
           response,
         ),

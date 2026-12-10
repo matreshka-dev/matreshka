@@ -1,17 +1,19 @@
-import { PingableTargetedBffToClientMessage } from "../../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { browserShareMessageSchema } from "./browser-share-message.schema";
 
-export type BrowserSharePayload = {
-  url?: string;
-  title?: string;
-  text?: string;
-};
+export type BrowserShareMessage = z.infer<typeof browserShareMessageSchema>;
 
-export class BrowserShareMessage extends PingableTargetedBffToClientMessage<BrowserSharePayload> {
-  static readonly type = "browser-share";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: BrowserSharePayload,
-  ) {
-    super(target, payload);
-  }
+export type BrowserSharePayload = BrowserShareMessage["payload"];
+
+export function createBrowserShareMessage(
+  target: string,
+  payload: BrowserSharePayload,
+): BrowserShareMessage {
+  return pingable<BrowserShareMessage>({
+    type: BffToClientType.BrowserShare,
+    target,
+    payload,
+  });
 }

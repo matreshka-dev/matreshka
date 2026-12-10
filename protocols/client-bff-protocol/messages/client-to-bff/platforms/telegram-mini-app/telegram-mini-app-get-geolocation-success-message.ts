@@ -1,23 +1,21 @@
-import { PingableTargetedClientToBffMessage } from "../../pingable-client-to-bff-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { ClientToBffType } from "../../client-to-bff-type";
+import type { telegramMiniAppGetGeolocationSuccessMessageSchema } from "./telegram-mini-app-get-geolocation-success-message.schema";
 
-export type TelegramMiniAppGetGeolocationSuccessPayload = {
-  latitude: number;
-  longitude: number;
-  altitude: number | null;
-  course: number | null;
-  speed: number | null;
-  horizontal_accuracy: number | null;
-  vertical_accuracy: number | null;
-  course_accuracy: number | null;
-  speed_accuracy: number | null;
-};
+export type TelegramMiniAppGetGeolocationSuccessMessage = z.infer<
+  typeof telegramMiniAppGetGeolocationSuccessMessageSchema
+>;
+export type TelegramMiniAppGetGeolocationSuccessPayload =
+  TelegramMiniAppGetGeolocationSuccessMessage["payload"];
 
-export class TelegramMiniAppGetGeolocationSuccessMessage extends PingableTargetedClientToBffMessage<TelegramMiniAppGetGeolocationSuccessPayload> {
-  static readonly type = "telegram-mini-app-platform-get-geolocation-success";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: TelegramMiniAppGetGeolocationSuccessPayload,
-  ) {
-    super(target, payload);
-  }
+export function createTelegramMiniAppGetGeolocationSuccessMessage(
+  target: string,
+  payload: TelegramMiniAppGetGeolocationSuccessPayload,
+): TelegramMiniAppGetGeolocationSuccessMessage {
+  return pingable<TelegramMiniAppGetGeolocationSuccessMessage>({
+    type: ClientToBffType.TelegramMiniAppGetGeolocationSuccess,
+    target,
+    payload,
+  });
 }

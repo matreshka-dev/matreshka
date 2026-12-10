@@ -1,4 +1,7 @@
-import type { TargetedMessage } from "@matreshka/client-bff-protocol/messages/targeted-message";
+import type {
+  AnyMessage,
+  Targeted,
+} from "@matreshka/client-bff-protocol/messages/message";
 import {
   catchError,
   concatMap,
@@ -8,6 +11,8 @@ import {
   Subscription,
 } from "rxjs";
 import type { Client } from "../../session/client";
+
+type TargetedMessage = Targeted<AnyMessage>;
 
 /** Очередь входящих targeted-сообщений всех клиентов: последовательная обработка. */
 export class ContextIncomingQueue {

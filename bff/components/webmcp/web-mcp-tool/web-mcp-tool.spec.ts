@@ -1,8 +1,10 @@
 import { WebMcpToolAnnotation } from "@matreshka/client-bff-protocol/enums/web-mcp-tool-annotation";
-import type { BffToClientMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message";
-import { WebMcpToolErrorMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/webmcp/web-mcp-tool-error-message";
-import { WebMcpToolResultMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/webmcp/web-mcp-tool-result-message";
-import { WebMcpToolCallMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/webmcp/web-mcp-tool-call-message";
+import { type BffToClientMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message";
+import { BffToClientType } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type";
+import { type WebMcpToolErrorMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/webmcp/web-mcp-tool-error-message";
+import { type WebMcpToolResultMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/webmcp/web-mcp-tool-result-message";
+import { createWebMcpToolCallMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/webmcp/web-mcp-tool-call-message";
+import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import { describe, expect, it } from "vitest";
 import { z, ZodError } from "zod";
 import { Client, runWithClient } from "../../../core";
@@ -359,15 +361,15 @@ describe("WebMCP tools", () => {
     const outgoing: BffToClientMessage[] = [];
     client.outcomingMessage$.subscribe((message) => outgoing.push(message));
 
-    const call = new WebMcpToolCallMessage(page.entryTools[0].id);
+    const call = createWebMcpToolCallMessage(page.entryTools[0].id);
     client.incomingMessage$.next(call);
     await flushMicrotasks();
 
     expect(page.calls).toBe(1);
     expect(outgoing).toHaveLength(1);
     const result = outgoing[0];
-    expect(result).toBeInstanceOf(WebMcpToolResultMessage);
-    if (!(result instanceof WebMcpToolResultMessage)) {
+    expect(result.type).toBe(BffToClientType.WebMcpToolResult);
+    if (!isType(BffToClientType.WebMcpToolResult)(result)) {
       return;
     }
     expect(result.target).toBe(page.entryTools[0]?.id);
@@ -384,14 +386,14 @@ describe("WebMCP tools", () => {
     const outgoing: BffToClientMessage[] = [];
     client.outcomingMessage$.subscribe((message) => outgoing.push(message));
 
-    const call = new WebMcpToolCallMessage(page.entryTools[0].id);
+    const call = createWebMcpToolCallMessage(page.entryTools[0].id);
     client.incomingMessage$.next(call);
     await flushMicrotasks();
 
     expect(outgoing).toHaveLength(1);
     const error = outgoing[0];
-    expect(error).toBeInstanceOf(WebMcpToolErrorMessage);
-    if (!(error instanceof WebMcpToolErrorMessage)) {
+    expect(error.type).toBe(BffToClientType.WebMcpToolError);
+    if (!isType(BffToClientType.WebMcpToolError)(error)) {
       return;
     }
     expect(error.target).toBe(page.entryTools[0]?.id);
@@ -409,12 +411,12 @@ describe("WebMCP tools", () => {
     client.outcomingMessage$.subscribe((message) => outgoing.push(message));
 
     client.incomingMessage$.next(
-      new WebMcpToolCallMessage(page.entryTools[0].id),
+      createWebMcpToolCallMessage(page.entryTools[0].id),
     );
     await flushMicrotasks();
 
     expect(outgoing).toHaveLength(1);
-    expect(outgoing[0]).toBeInstanceOf(WebMcpToolErrorMessage);
+    expect(outgoing[0].type).toBe(BffToClientType.WebMcpToolError);
     expect((outgoing[0] as WebMcpToolErrorMessage).payload.message).toBe(
       "WebMCP tool execute must resolve to a string",
     );
@@ -428,7 +430,7 @@ describe("WebMCP tools", () => {
     client.outcomingMessage$.subscribe((message) => outgoing.push(message));
 
     client.incomingMessage$.next(
-      new WebMcpToolCallMessage(crypto.randomUUID()),
+      createWebMcpToolCallMessage(crypto.randomUUID()),
     );
     await flushMicrotasks();
 
@@ -461,7 +463,7 @@ describe("WebMCP tools", () => {
 
     const outgoing: BffToClientMessage[] = [];
     client.outcomingMessage$.subscribe((message) => outgoing.push(message));
-    const call = new WebMcpToolCallMessage(page.entryTools[0].id, {
+    const call = createWebMcpToolCallMessage(page.entryTools[0].id, {
       input: { text: "Купить молоко" },
     });
     client.incomingMessage$.next(call);
@@ -469,7 +471,7 @@ describe("WebMCP tools", () => {
 
     expect(page.calls).toBe(1);
     expect(page.received).toEqual({ text: "Купить молоко" });
-    expect(outgoing[0]).toBeInstanceOf(WebMcpToolResultMessage);
+    expect(outgoing[0].type).toBe(BffToClientType.WebMcpToolResult);
     expect((outgoing[0] as WebMcpToolResultMessage).payload.result).toBe(
       "Купить молоко",
     );
@@ -483,7 +485,7 @@ describe("WebMCP tools", () => {
     client.outcomingMessage$.subscribe((message) => outgoing.push(message));
 
     client.incomingMessage$.next(
-      new WebMcpToolCallMessage(page.entryTools[0].id, {
+      createWebMcpToolCallMessage(page.entryTools[0].id, {
         input: { text: 1 },
       }),
     );
@@ -491,7 +493,7 @@ describe("WebMCP tools", () => {
 
     expect(page.calls).toBe(0);
     expect(outgoing).toHaveLength(1);
-    expect(outgoing[0]).toBeInstanceOf(WebMcpToolErrorMessage);
+    expect(outgoing[0].type).toBe(BffToClientType.WebMcpToolError);
     expect(
       (outgoing[0] as WebMcpToolErrorMessage).payload.message.length,
     ).toBeGreaterThan(0);

@@ -1,17 +1,19 @@
-import { PingableTargetedBffToClientMessage } from "../../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { mobileShareMessageSchema } from "./mobile-share-message.schema";
 
-export type MobileSharePayload = {
-  url?: string;
-  title?: string;
-  text?: string;
-};
+export type MobileShareMessage = z.infer<typeof mobileShareMessageSchema>;
 
-export class MobileShareMessage extends PingableTargetedBffToClientMessage<MobileSharePayload> {
-  static readonly type = "mobile-share";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: MobileSharePayload,
-  ) {
-    super(target, payload);
-  }
+export type MobileSharePayload = MobileShareMessage["payload"];
+
+export function createMobileShareMessage(
+  target: string,
+  payload: MobileSharePayload,
+): MobileShareMessage {
+  return pingable<MobileShareMessage>({
+    type: BffToClientType.MobileShare,
+    target,
+    payload,
+  });
 }

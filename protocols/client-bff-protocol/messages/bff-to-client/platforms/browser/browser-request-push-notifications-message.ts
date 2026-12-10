@@ -1,15 +1,22 @@
-import { PingableTargetedBffToClientMessage } from "../../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { browserRequestPushNotificationsMessageSchema } from "./browser-request-push-notifications-message.schema";
 
-export type BrowserRequestPushNotificationsPayload = {
-  publicKey: string;
-};
+export type BrowserRequestPushNotificationsMessage = z.infer<
+  typeof browserRequestPushNotificationsMessageSchema
+>;
 
-export class BrowserRequestPushNotificationsMessage extends PingableTargetedBffToClientMessage<BrowserRequestPushNotificationsPayload> {
-  static readonly type = "browser-request-push-notifications";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: BrowserRequestPushNotificationsPayload,
-  ) {
-    super(target, payload);
-  }
+export type BrowserRequestPushNotificationsPayload =
+  BrowserRequestPushNotificationsMessage["payload"];
+
+export function createBrowserRequestPushNotificationsMessage(
+  target: string,
+  payload: BrowserRequestPushNotificationsPayload,
+): BrowserRequestPushNotificationsMessage {
+  return pingable<BrowserRequestPushNotificationsMessage>({
+    type: BffToClientType.BrowserRequestPushNotifications,
+    target,
+    payload,
+  });
 }

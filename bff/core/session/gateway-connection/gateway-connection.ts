@@ -1,11 +1,10 @@
-import { BffMessage } from "@matreshka/gateway-bff-protocol/messages/bff-to-gateway/bff-message";
-import { ClientMessage } from "@matreshka/gateway-bff-protocol/messages/gateway-to-bff/client-message";
-import { ConnectedMessage } from "@matreshka/gateway-bff-protocol/messages/gateway-to-bff/connected-message";
-import { ErrorMessage } from "@matreshka/gateway-bff-protocol/messages/gateway-to-bff/error-message";
-import { parseGatewayToBffMessage } from "@matreshka/gateway-bff-protocol/messages/gateway-to-bff/parse-gateway-to-bff-message";
-import { SessionCloseMessage } from "@matreshka/gateway-bff-protocol/messages/gateway-to-bff/session-close-message";
-import { SessionOpenMessage } from "@matreshka/gateway-bff-protocol/messages/gateway-to-bff/session-open-message";
-import { registerGatewayMessages } from "@matreshka/gateway-bff-protocol/messages/register-gateway-messages";
+import {
+  BffToGatewayType,
+  GatewayToBffType,
+  type BffMessage,
+  type SessionOpenMessage,
+} from "@matreshka/gateway-bff-protocol";
+import { gatewayToBffMessageSchema } from "@matreshka/gateway-bff-protocol/schemas";
 import { Subject, type Subscription } from "rxjs";
 import WebSocket from "ws";
 import type { ClientSettingsResolver, Matreshka } from "../../app/matreshka";
@@ -34,7 +33,6 @@ export class GatewayConnection {
     private readonly matreshka: Matreshka,
     input: ConnectGatewayInput,
   ) {
-    registerGatewayMessages();
     this.resolveClientSettings = input.resolveClientSettings;
 
     this.socket = new WebSocket(
@@ -80,33 +78,27 @@ export class GatewayConnection {
   }
 
   private handleGatewayMessage(raw: string): void {
-    const message = parseGatewayToBffMessage(JSON.parse(raw));
+    const message = gatewayToBffMessageSchema.parse(JSON.parse(raw));
 
-    if (message instanceof ConnectedMessage) {
-      this.connected$.next();
-      return;
-    }
-
-    if (message instanceof ErrorMessage) {
-      this.error$.next(new Error(message.payload.message));
-      this.disconnect();
-      return;
-    }
-
-    if (message instanceof SessionOpenMessage) {
-      this.openSession(message);
-      return;
-    }
-
-    if (message instanceof ClientMessage) {
-      this.sessions
-        .get(message.payload.sessionId)
-        ?.newMessage(message.payload.message);
-      return;
-    }
-
-    if (message instanceof SessionCloseMessage) {
-      this.closeSession(message.payload.sessionId);
+    switch (message.type) {
+      case GatewayToBffType.Connected:
+        this.connected$.next();
+        return;
+      case GatewayToBffType.Error:
+        this.error$.next(new Error(message.payload.message));
+        this.disconnect();
+        return;
+      case GatewayToBffType.SessionOpen:
+        this.openSession(message);
+        return;
+      case GatewayToBffType.ClientMessage:
+        this.sessions
+          .get(message.payload.sessionId)
+          ?.newMessage(message.payload.message);
+        return;
+      case GatewayToBffType.SessionClose:
+        this.closeSession(message.payload.sessionId);
+        return;
     }
   }
 
@@ -124,12 +116,10 @@ export class GatewayConnection {
     });
 
     client.attachTransport((outgoing) => {
-      this.sendToGateway(
-        new BffMessage({
-          sessionId,
-          message: JSON.stringify(outgoing.toJSON()),
-        }),
-      );
+      this.sendToGateway({
+        type: BffToGatewayType.BffMessage,
+        payload: { sessionId, message: JSON.stringify(outgoing) },
+      });
     });
 
     this.sessions.set(sessionId, client);
@@ -159,7 +149,7 @@ export class GatewayConnection {
       return;
     }
 
-    this.socket.send(JSON.stringify(message.toJSON()));
+    this.socket.send(JSON.stringify(message));
   }
 
   private unsubscribeAll(): void {

@@ -1,34 +1,32 @@
-import { PingableTargetedClientToBffMessage } from "../pingable-client-to-bff-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { ClientToBffType } from "../client-to-bff-type";
+import type {
+  platformEnumerateDevicesSuccessMessageSchema,
+  platformEnumeratedDeviceKindSchema,
+  platformEnumeratedDeviceSchema,
+} from "./platform-enumerate-devices-success-message.schema";
 
-export type PlatformEnumeratedDeviceKind =
-  | "audioinput"
-  | "audiooutput"
-  | "videoinput";
+export type PlatformEnumeratedDeviceKind = z.infer<
+  typeof platformEnumeratedDeviceKindSchema
+>;
+export type PlatformEnumeratedDevice = z.infer<
+  typeof platformEnumeratedDeviceSchema
+>;
 
-/**
- * Нормализованное представление устройства, чтобы не дублировать MediaDeviceInfo / InputDeviceInfo.
- * - `kind` уже однозначно показывает input/output (`audiooutput` = output).
- * - `capabilities/settings` заполняются только если доступны (обычно для input устройств).
- */
-export type PlatformEnumeratedDevice = {
-  kind: PlatformEnumeratedDeviceKind;
-  deviceId: string;
-  groupId: string;
-  label?: string;
-  capabilities?: Record<string, unknown>;
-  settings?: Record<string, unknown>;
-};
+export type PlatformEnumerateDevicesSuccessMessage = z.infer<
+  typeof platformEnumerateDevicesSuccessMessageSchema
+>;
+export type PlatformEnumerateDevicesSuccessPayload =
+  PlatformEnumerateDevicesSuccessMessage["payload"];
 
-export type PlatformEnumerateDevicesSuccessPayload = {
-  devices: PlatformEnumeratedDevice[];
-};
-
-export class PlatformEnumerateDevicesSuccessMessage extends PingableTargetedClientToBffMessage<PlatformEnumerateDevicesSuccessPayload> {
-  static readonly type = "platform-enumerate-devices-success";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: PlatformEnumerateDevicesSuccessPayload,
-  ) {
-    super(target, payload);
-  }
+export function createPlatformEnumerateDevicesSuccessMessage(
+  target: string,
+  payload: PlatformEnumerateDevicesSuccessPayload,
+): PlatformEnumerateDevicesSuccessMessage {
+  return pingable<PlatformEnumerateDevicesSuccessMessage>({
+    type: ClientToBffType.PlatformEnumerateDevicesSuccess,
+    target,
+    payload,
+  });
 }

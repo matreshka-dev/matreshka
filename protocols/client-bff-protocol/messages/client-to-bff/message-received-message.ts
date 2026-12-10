@@ -1,10 +1,14 @@
-import { MessageReceivedPayload } from "../reliable-message";
-import { ClientToBffMessage } from "./client-to-bff-message";
+import type { z } from "zod";
+import type { MessageReceivedPayload } from "../message";
+import { ClientToBffType } from "./client-to-bff-type";
+import type { clientToBffMessageReceivedMessageSchema } from "./message-received-message.schema";
 
-export class ClientToBffMessageReceivedMessage extends ClientToBffMessage<MessageReceivedPayload> {
-  static readonly type = "message-received";
+export type ClientToBffMessageReceivedMessage = z.infer<
+  typeof clientToBffMessageReceivedMessageSchema
+>;
 
-  constructor(public override readonly payload: MessageReceivedPayload) {
-    super(payload);
-  }
+export function createClientToBffMessageReceivedMessage(
+  payload: MessageReceivedPayload,
+): ClientToBffMessageReceivedMessage {
+  return { type: ClientToBffType.ClientToBffMessageReceived, payload };
 }

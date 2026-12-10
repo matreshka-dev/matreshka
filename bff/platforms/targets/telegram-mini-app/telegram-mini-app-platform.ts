@@ -1,10 +1,9 @@
-import { TelegramMiniAppDownloadFileMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/telegram-mini-app/telegram-mini-app-download-file-message";
-import { TelegramMiniAppGetGeolocationMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/telegram-mini-app/telegram-mini-app-get-geolocation-message";
-import { TelegramMiniAppRequestContactMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/telegram-mini-app/telegram-mini-app-request-contact-message";
-import { TelegramMiniAppShareMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/telegram-mini-app/telegram-mini-app-share-message";
-import { TelegramMiniAppGetGeolocationSuccessMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/telegram-mini-app/telegram-mini-app-get-geolocation-success-message";
-import { TelegramMiniAppRequestContactActionCancelMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/telegram-mini-app/telegram-mini-app-request-contact-action-cancel-message";
-import { TelegramMiniAppRequestContactActionSuccessMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/telegram-mini-app/telegram-mini-app-request-contact-action-success-message";
+import { createTelegramMiniAppDownloadFileMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/telegram-mini-app/telegram-mini-app-download-file-message";
+import { createTelegramMiniAppGetGeolocationMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/telegram-mini-app/telegram-mini-app-get-geolocation-message";
+import { createTelegramMiniAppRequestContactMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/telegram-mini-app/telegram-mini-app-request-contact-message";
+import { createTelegramMiniAppShareMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/telegram-mini-app/telegram-mini-app-share-message";
+import { ClientToBffType } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type";
+import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import crypto from "crypto";
 import type { Observable } from "rxjs";
 import { z } from "zod";
@@ -23,7 +22,7 @@ export class TelegramMiniAppPlatform extends WebPlatform {
   downloadFile(url: string, filename: string): Observable<void> {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
-        new TelegramMiniAppDownloadFileMessage(scope, { url, filename }),
+        createTelegramMiniAppDownloadFileMessage(scope, { url, filename }),
     });
   }
 
@@ -33,7 +32,8 @@ export class TelegramMiniAppPlatform extends WebPlatform {
     text?: string;
   }): Observable<void> {
     return targetedClientPlatformAction(this.client, {
-      outgoingMessage: (scope) => new TelegramMiniAppShareMessage(scope, data),
+      outgoingMessage: (scope) =>
+        createTelegramMiniAppShareMessage(scope, data),
     });
   }
 
@@ -88,10 +88,12 @@ export class TelegramMiniAppPlatform extends WebPlatform {
   > {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
-        new TelegramMiniAppGetGeolocationMessage(scope),
+        createTelegramMiniAppGetGeolocationMessage(scope),
       parseSuccess: (unsafeMessage) => {
         if (
-          unsafeMessage instanceof TelegramMiniAppGetGeolocationSuccessMessage
+          isType(ClientToBffType.TelegramMiniAppGetGeolocationSuccess)(
+            unsafeMessage,
+          )
         ) {
           return telegramGeolocationSuccessSchema.parse(unsafeMessage.payload);
         }
@@ -104,11 +106,12 @@ export class TelegramMiniAppPlatform extends WebPlatform {
   > {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
-        new TelegramMiniAppRequestContactMessage(scope),
+        createTelegramMiniAppRequestContactMessage(scope),
       parseSuccess: (unsafeMessage) => {
         if (
-          unsafeMessage instanceof
-          TelegramMiniAppRequestContactActionSuccessMessage
+          isType(ClientToBffType.TelegramMiniAppRequestContactActionSuccess)(
+            unsafeMessage,
+          )
         ) {
           return requestContactSuccessMessageSchema.parse(
             unsafeMessage.payload,
@@ -117,8 +120,9 @@ export class TelegramMiniAppPlatform extends WebPlatform {
       },
       parseFailure: (unsafeMessage) => {
         if (
-          unsafeMessage instanceof
-          TelegramMiniAppRequestContactActionCancelMessage
+          isType(ClientToBffType.TelegramMiniAppRequestContactActionCancel)(
+            unsafeMessage,
+          )
         ) {
           return new Error("User cancelled contact request");
         }

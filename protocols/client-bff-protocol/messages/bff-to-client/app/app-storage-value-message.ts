@@ -1,13 +1,19 @@
-import { PingableBffToClientMessage } from "../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { appStorageValueMessageSchema } from "./app-storage-value-message.schema";
 
-export type AppStorageValuePayload = {
-  key: string;
-  value: string | undefined;
-};
+export type AppStorageValueMessage = z.infer<
+  typeof appStorageValueMessageSchema
+>;
 
-export class AppStorageValueMessage extends PingableBffToClientMessage<AppStorageValuePayload> {
-  static readonly type = "storage-value";
-  constructor(public override readonly payload: AppStorageValuePayload) {
-    super(payload);
-  }
+export type AppStorageValuePayload = AppStorageValueMessage["payload"];
+
+export function createAppStorageValueMessage(
+  payload: AppStorageValuePayload,
+): AppStorageValueMessage {
+  return pingable<AppStorageValueMessage>({
+    type: BffToClientType.AppStorageValue,
+    payload,
+  });
 }

@@ -2,11 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/server-component-class';
-import { ForEachSyncComponentsMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/for-each/for-each-sync-components-message';
-import {
-  ContextInitMessage as BffContextInitMessage,
-  ContextValuesMessage as BffContextValuesMessage,
-} from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
+import { type ForEachSyncComponentsMessage, createForEachSyncComponentsMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/for-each/for-each-sync-components-message';
+import { type ContextInitMessage as BffContextInitMessage, type ContextValuesMessage as BffContextValuesMessage, createContextInitMessage, createContextValuesMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
 import type {
   ForEachConfig,
   ForEachSyncComponentsPayload,
@@ -122,7 +119,7 @@ describe('ForEachComponent', () => {
       };
 
       postman.incomingMessage$.next(
-        new ForEachSyncComponentsMessage(configId, payload),
+        createForEachSyncComponentsMessage(configId, payload),
       );
 
       expect(syncConfigsSpy).toHaveBeenCalledTimes(1);
@@ -154,7 +151,7 @@ describe('ForEachComponent', () => {
 
       // Сообщение для другого компонента
       postman.incomingMessage$.next(
-        new ForEachSyncComponentsMessage('other-id', payload),
+        createForEachSyncComponentsMessage('other-id', payload),
       );
 
       expect(syncConfigsSpy).not.toHaveBeenCalled();
@@ -217,7 +214,7 @@ describe('ForEachComponent', () => {
       };
       component.ngOnInit();
       postman.incomingMessage$.next(
-        new ForEachSyncComponentsMessage(configId, {
+        createForEachSyncComponentsMessage(configId, {
           order: ['a'],
           upserts: [{ key: 'a', components: [kept] }],
         }),
@@ -228,7 +225,7 @@ describe('ForEachComponent', () => {
         class: ServerComponentClass.UnitTest,
       };
       postman.incomingMessage$.next(
-        new ForEachSyncComponentsMessage(configId, {
+        createForEachSyncComponentsMessage(configId, {
           order: ['a', 'b'],
           upserts: [{ key: 'b', components: [added] }],
         }),
@@ -298,7 +295,7 @@ describe('ForEachComponent', () => {
     ): void {
       contextHub.init$(contextId).subscribe();
       postman.incomingMessage$.next(
-        new BffContextInitMessage(contextId, { items }),
+        createContextInitMessage(contextId, { items }),
       );
     }
 
@@ -340,7 +337,7 @@ describe('ForEachComponent', () => {
       const freezeSpy = vi.spyOn(componentHub, 'freezeConfigSubtree');
 
       postman.incomingMessage$.next(
-        new BffContextValuesMessage(contextId, {
+        createContextValuesMessage(contextId, {
           items: {
             '0': {
               progress: 42,
@@ -359,7 +356,7 @@ describe('ForEachComponent', () => {
       const freezeSpy = vi.spyOn(componentHub, 'freezeConfigSubtree');
 
       postman.incomingMessage$.next(
-        new BffContextValuesMessage(contextId, {
+        createContextValuesMessage(contextId, {
           items: {
             $set: [
               { key: 'upload-1', progress: 0 },
@@ -379,7 +376,7 @@ describe('ForEachComponent', () => {
       const freezeSpy = vi.spyOn(componentHub, 'freezeConfigSubtree');
 
       postman.incomingMessage$.next(
-        new ForEachSyncComponentsMessage(configId, {
+        createForEachSyncComponentsMessage(configId, {
           order: ['upload-1', 'upload-2@3'],
           upserts: [
             {
@@ -396,7 +393,7 @@ describe('ForEachComponent', () => {
       );
 
       postman.incomingMessage$.next(
-        new BffContextValuesMessage(contextId, {
+        createContextValuesMessage(contextId, {
           items: {
             $insert: [[1, [{ key: 'upload-2', progress: 0 }]]],
           },
@@ -413,7 +410,7 @@ describe('ForEachComponent', () => {
       const freezeSpy = vi.spyOn(componentHub, 'freezeConfigSubtree');
 
       postman.incomingMessage$.next(
-        new BffContextValuesMessage(contextId, {
+        createContextValuesMessage(contextId, {
           items: {
             $insert: [[1, [{ key: 'upload-2', progress: 0 }]]],
           },

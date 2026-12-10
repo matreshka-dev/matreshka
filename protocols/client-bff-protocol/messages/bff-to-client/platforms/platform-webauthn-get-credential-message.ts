@@ -1,16 +1,22 @@
-import type { PublicKeyCredentialRequestOptionsJSON } from "@simplewebauthn/types";
-import { PingableTargetedBffToClientMessage } from "../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { platformWebAuthnGetCredentialMessageSchema } from "./platform-webauthn-get-credential-message.schema";
 
-export type PlatformWebAuthnGetCredentialPayload = {
-  optionsJSON: PublicKeyCredentialRequestOptionsJSON;
-};
+export type PlatformWebAuthnGetCredentialMessage = z.infer<
+  typeof platformWebAuthnGetCredentialMessageSchema
+>;
 
-export class PlatformWebAuthnGetCredentialMessage extends PingableTargetedBffToClientMessage<PlatformWebAuthnGetCredentialPayload> {
-  static readonly type = "platform-webauthn-get-credential";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: PlatformWebAuthnGetCredentialPayload,
-  ) {
-    super(target, payload);
-  }
+export type PlatformWebAuthnGetCredentialPayload =
+  PlatformWebAuthnGetCredentialMessage["payload"];
+
+export function createPlatformWebAuthnGetCredentialMessage(
+  target: string,
+  payload: PlatformWebAuthnGetCredentialPayload,
+): PlatformWebAuthnGetCredentialMessage {
+  return pingable<PlatformWebAuthnGetCredentialMessage>({
+    type: BffToClientType.PlatformWebAuthnGetCredential,
+    target,
+    payload,
+  });
 }

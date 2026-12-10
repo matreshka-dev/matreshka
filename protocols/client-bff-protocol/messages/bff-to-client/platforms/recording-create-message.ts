@@ -1,20 +1,21 @@
-import type { ServerComponentInteraction } from "../../../types/server-component-interaction";
-import { PingableTargetedBffToClientMessage } from "../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { recordingCreateMessageSchema } from "./recording-create-message.schema";
 
-export type RecordingCreatePayload = {
-  recordingId: string;
-  streamIds: string[];
-  mimeType?: string;
-  /** Сериализованные действия по имени события (`start`, `pause`, `timeupdate`, …). */
-  interactions: Record<string, ServerComponentInteraction[]>;
-};
+export type RecordingCreateMessage = z.infer<
+  typeof recordingCreateMessageSchema
+>;
 
-export class RecordingCreateMessage extends PingableTargetedBffToClientMessage<RecordingCreatePayload> {
-  static readonly type = "recording-create";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: RecordingCreatePayload,
-  ) {
-    super(target, payload);
-  }
+export type RecordingCreatePayload = RecordingCreateMessage["payload"];
+
+export function createRecordingCreateMessage(
+  target: string,
+  payload: RecordingCreatePayload,
+): RecordingCreateMessage {
+  return pingable<RecordingCreateMessage>({
+    type: BffToClientType.RecordingCreate,
+    target,
+    payload,
+  });
 }

@@ -1,16 +1,15 @@
 import { Injectable } from '@angular/core';
-import { BffToClientMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message';
-import { BffToClientMessageReceivedMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/message-received-message';
-import { parseBffToClientMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/parse-bff-to-client-message';
-import { ClientToBffMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message';
-import { ClientToBffMessageReceivedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/message-received-message';
+import { type BffToClientMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
+import { type ClientToBffMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message';
+import { createClientToBffMessageReceivedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/message-received-message';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
 import { ReliableDelivery } from '@matreshka/client-bff-protocol/messages/reliable-delivery';
 import { BehaviorSubject, Observable, Subject, takeUntil } from 'rxjs';
 import { ServerSentEventsSource } from '../transports/server-sent-events-source';
 import { Source } from '../transports/source';
 import { WebsocketSource } from '../transports/websocket-source';
 import { SourceConfig } from '../types/source-config';
-
 @Injectable({
   providedIn: 'root',
 })
@@ -82,16 +81,16 @@ export class PostmanService {
     >({
       emitOutgoing: (message) => this.outcomingMessage$.next(message),
       createReceipt: (payload) =>
-        new ClientToBffMessageReceivedMessage(payload),
+        createClientToBffMessageReceivedMessage(payload),
       isReceiptMessage: (message) =>
-        message instanceof BffToClientMessageReceivedMessage,
+        isType(BffToClientType.BffToClientMessageReceived)(message),
       ping$: this.ping$,
     });
 
     this.source.incomingMessage$
       .pipe(takeUntil(this.detach$))
       .subscribe((data) => {
-        const message = parseBffToClientMessage(data);
+        const message = data as BffToClientMessage;
         const nextMessage = this.reliableDelivery!.handleIncoming(message);
         if (nextMessage) {
           this.incomingMessageSubject.next(nextMessage);

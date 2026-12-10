@@ -1,48 +1,19 @@
 import { Observable, ReplaySubject, Subscription, timer } from "rxjs";
+import type { BffToClientMessage } from "./bff-to-client/bff-to-client-message";
+import type { ClientToBffMessage } from "./client-to-bff/client-to-bff-message";
 import {
-  BffToClientMessage,
-  TargetedBffToClientMessage,
-} from "./bff-to-client/bff-to-client-message";
-import {
-  PingableBffToClientMessage,
-  PingableTargetedBffToClientMessage,
-} from "./bff-to-client/pingable-bff-to-client-message";
-import {
-  isReliableBffToClientMessage,
-  ReliableBffToClientMessage,
-  ReliableTargetedBffToClientMessage,
-} from "./bff-to-client/reliable-bff-to-client-message";
-import {
-  ClientToBffMessage,
-  TargetedClientToBffMessage,
-} from "./client-to-bff/client-to-bff-message";
-import {
-  PingableClientToBffMessage,
-  PingableTargetedClientToBffMessage,
-} from "./client-to-bff/pingable-client-to-bff-message";
-import {
-  isReliableClientToBffMessage,
-  ReliableClientToBffMessage,
-  ReliableTargetedClientToBffMessage,
-} from "./client-to-bff/reliable-client-to-bff-message";
-import { MessageReceivedPayload } from "./reliable-message";
+  isPingable,
+  isReliable,
+  nextAttempt,
+  type MessageReceivedPayload,
+} from "./message";
 
-type AnyIncomingMessage =
-  | BffToClientMessage
-  | ClientToBffMessage
-  | TargetedBffToClientMessage
-  | TargetedClientToBffMessage;
+type AnyIncomingMessage = BffToClientMessage | ClientToBffMessage;
 type AnyOutgoingMessage = AnyIncomingMessage;
-type AnyReliableMessage =
-  | ReliableBffToClientMessage
-  | ReliableClientToBffMessage
-  | ReliableTargetedBffToClientMessage
-  | ReliableTargetedClientToBffMessage;
-type AnyPingableMessage =
-  | PingableBffToClientMessage
-  | PingableClientToBffMessage
-  | PingableTargetedBffToClientMessage
-  | PingableTargetedClientToBffMessage;
+type AnyReliableMessage = Extract<
+  AnyIncomingMessage,
+  { readonly id: string; attempt: number }
+>;
 
 type PendingEntry<OUTGOING extends AnyOutgoingMessage> = {
   message: OUTGOING & AnyReliableMessage;
@@ -343,7 +314,7 @@ export class ReliableDelivery<
       }
 
       // Повторяем тот же логический пакет с тем же id, но с новым номером попытки.
-      message.nextAttempt();
+      nextAttempt(message);
       this.config.emitOutgoing(message);
     });
   }
@@ -384,20 +355,13 @@ export class ReliableDelivery<
 export function isReliableMessage(
   message: AnyIncomingMessage,
 ): message is AnyReliableMessage {
-  return (
-    isReliableBffToClientMessage(message) ||
-    isReliableClientToBffMessage(message)
-  );
+  return isReliable(message);
 }
 
-/** Проверяет, можно ли использовать сообщение для расчета RTT/ping. */
-export function isPingableMessage(
-  message: AnyIncomingMessage,
-): message is AnyPingableMessage {
-  return (
-    message instanceof PingableBffToClientMessage ||
-    message instanceof PingableClientToBffMessage ||
-    message instanceof PingableTargetedBffToClientMessage ||
-    message instanceof PingableTargetedClientToBffMessage
-  );
+/**
+ * Проверяет, можно ли использовать сообщение для расчета RTT/ping.
+ * Пометка `pingable()` хранится только на объекте отправителя и не попадает в JSON.
+ */
+export function isPingableMessage(message: AnyIncomingMessage): boolean {
+  return isPingable(message);
 }

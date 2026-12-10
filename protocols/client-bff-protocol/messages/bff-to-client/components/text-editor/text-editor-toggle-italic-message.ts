@@ -1,9 +1,19 @@
-import type { ComponentCommandActionPayload } from "../../component-command-message";
-import { PingableComponentCommandMessage } from "../../pingable-component-command-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { textEditorToggleItalicMessageSchema } from "./text-editor-toggle-italic-message.schema";
 
-export class TextEditorToggleItalicMessage extends PingableComponentCommandMessage {
-  static readonly type = "text-editor-toggle-italic";
-  constructor(target: string, payload: ComponentCommandActionPayload) {
-    super(target, payload);
-  }
+export type TextEditorToggleItalicMessage = z.infer<
+  typeof textEditorToggleItalicMessageSchema
+>;
+
+export function createTextEditorToggleItalicMessage(
+  target: string,
+  payload: TextEditorToggleItalicMessage["payload"],
+): TextEditorToggleItalicMessage {
+  return pingable<TextEditorToggleItalicMessage>({
+    type: BffToClientType.TextEditorToggleItalic,
+    target,
+    payload,
+  });
 }

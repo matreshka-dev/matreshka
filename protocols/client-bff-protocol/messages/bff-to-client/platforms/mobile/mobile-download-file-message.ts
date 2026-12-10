@@ -1,16 +1,21 @@
-import { PingableTargetedBffToClientMessage } from "../../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { mobileDownloadFileMessageSchema } from "./mobile-download-file-message.schema";
 
-export type MobileDownloadFilePayload = {
-  url: string;
-  filename: string;
-};
+export type MobileDownloadFileMessage = z.infer<
+  typeof mobileDownloadFileMessageSchema
+>;
 
-export class MobileDownloadFileMessage extends PingableTargetedBffToClientMessage<MobileDownloadFilePayload> {
-  static readonly type = "mobile-download-file";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: MobileDownloadFilePayload,
-  ) {
-    super(target, payload);
-  }
+export type MobileDownloadFilePayload = MobileDownloadFileMessage["payload"];
+
+export function createMobileDownloadFileMessage(
+  target: string,
+  payload: MobileDownloadFilePayload,
+): MobileDownloadFileMessage {
+  return pingable<MobileDownloadFileMessage>({
+    type: BffToClientType.MobileDownloadFile,
+    target,
+    payload,
+  });
 }

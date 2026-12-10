@@ -1,15 +1,5 @@
-import { BffToGatewayMessage } from "./bff-to-gateway-message";
+import type { z } from "zod";
+import type { bffMessageSchema } from "./bff-message.schema";
 
-export type BffMessagePayload = {
-  sessionId: string;
-  message: string;
-};
-
-/** BFF → gateway: сообщение клиенту (opaque JSON string). */
-export class BffMessage extends BffToGatewayMessage<BffMessagePayload> {
-  static readonly type = "bff-message";
-
-  constructor(public override readonly payload: BffMessagePayload) {
-    super(payload);
-  }
-}
+export type BffMessage = z.infer<typeof bffMessageSchema>;
+export type BffMessagePayload = BffMessage["payload"];

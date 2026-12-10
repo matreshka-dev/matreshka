@@ -1,16 +1,19 @@
-import { PingableTargetedBffToClientMessage } from "../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { mediaSetMutedMessageSchema } from "./media-set-muted-message.schema";
 
-export type MediaSetMutedPayload = {
-  mediaId: string;
-  muted: boolean;
-};
+export type MediaSetMutedMessage = z.infer<typeof mediaSetMutedMessageSchema>;
 
-export class MediaSetMutedMessage extends PingableTargetedBffToClientMessage<MediaSetMutedPayload> {
-  static readonly type = "media-set-muted";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: MediaSetMutedPayload,
-  ) {
-    super(target, payload);
-  }
+export type MediaSetMutedPayload = MediaSetMutedMessage["payload"];
+
+export function createMediaSetMutedMessage(
+  target: string,
+  payload: MediaSetMutedPayload,
+): MediaSetMutedMessage {
+  return pingable<MediaSetMutedMessage>({
+    type: BffToClientType.MediaSetMuted,
+    target,
+    payload,
+  });
 }

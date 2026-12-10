@@ -1,4 +1,4 @@
-import { ContextValuesMessage as ClientToBffContextValuesMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/context/index";
+import { createContextValuesMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/context/index";
 import { Subject } from "rxjs";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
@@ -89,14 +89,10 @@ describe("Context incoming message queue", () => {
     await ctx.init();
 
     slow.incomingMessage$.next(
-      new ClientToBffContextValuesMessage(ctx.id, [
-        { key: "name", value: "slow" },
-      ]),
+      createContextValuesMessage(ctx.id, [{ key: "name", value: "slow" }]),
     );
     fast.incomingMessage$.next(
-      new ClientToBffContextValuesMessage(ctx.id, [
-        { key: "name", value: "fast" },
-      ]),
+      createContextValuesMessage(ctx.id, [{ key: "name", value: "fast" }]),
     );
 
     await waitUntil(() => applyOrder.length === 2);
@@ -124,9 +120,7 @@ describe("Context incoming message queue", () => {
     await ctx.init();
 
     source.incomingMessage$.next(
-      new ClientToBffContextValuesMessage(ctx.id, [
-        { key: "name", value: "new" },
-      ]),
+      createContextValuesMessage(ctx.id, [{ key: "name", value: "new" }]),
     );
     source.destroy$.next(undefined);
     await waitUntil(() => validationFinished);

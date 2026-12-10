@@ -1,3 +1,5 @@
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,7 +9,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ForEachSyncComponentsMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/for-each/for-each-sync-components-message';
+import { type ForEachSyncComponentsMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/for-each/for-each-sync-components-message';
 import type {
   ForEachConfig,
   ForEachSyncComponentsPayload,
@@ -69,7 +71,7 @@ export class ForEachComponent
       .pipe(
         filter(
           (message): message is ForEachSyncComponentsMessage =>
-            message instanceof ForEachSyncComponentsMessage,
+            isType(BffToClientType.ForEachSyncComponents)(message),
         ),
         map((message) => message.payload),
       )

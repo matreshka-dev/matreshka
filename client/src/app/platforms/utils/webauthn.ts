@@ -1,9 +1,9 @@
-import { PlatformWebAuthnCreateCredentialMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-webauthn-create-credential-message';
-import { PlatformWebAuthnGetCredentialMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-webauthn-get-credential-message';
-import type { ClientToBffMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message';
-import { ErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
-import { PlatformWebAuthnCreateCredentialSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-webauthn-create-credential-success-message';
-import { PlatformWebAuthnGetCredentialSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-webauthn-get-credential-success-message';
+import { type PlatformWebAuthnCreateCredentialMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-webauthn-create-credential-message';
+import { type PlatformWebAuthnGetCredentialMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-webauthn-get-credential-message';
+import { type ClientToBffMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message';
+import { type ErrorMessage, createErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
+import { type PlatformWebAuthnCreateCredentialSuccessMessage, createPlatformWebAuthnCreateCredentialSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-webauthn-create-credential-success-message';
+import { type PlatformWebAuthnGetCredentialSuccessMessage, createPlatformWebAuthnGetCredentialSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-webauthn-get-credential-success-message';
 import {
   startAuthentication,
   startRegistration,
@@ -60,14 +60,14 @@ export function handlePlatformWebAuthnCreateCredentialMessage(
   void createWebAuthnCredential(message.payload.optionsJSON)
     .then((credentialJSON) => {
       postman.outcomingMessage$.next(
-        new PlatformWebAuthnCreateCredentialSuccessMessage(message.target, {
+        createPlatformWebAuthnCreateCredentialSuccessMessage(message.target, {
           credentialJSON,
         }),
       );
     })
     .catch((error) => {
       postman.outcomingMessage$.next(
-        new ErrorMessage(message.target, {
+        createErrorMessage(message.target, {
           message: webAuthnErrorMessage(error),
         }),
       );
@@ -81,14 +81,14 @@ export function handlePlatformWebAuthnGetCredentialMessage(
   void getWebAuthnCredential(message.payload.optionsJSON)
     .then((credentialJSON) => {
       postman.outcomingMessage$.next(
-        new PlatformWebAuthnGetCredentialSuccessMessage(message.target, {
+        createPlatformWebAuthnGetCredentialSuccessMessage(message.target, {
           credentialJSON,
         }),
       );
     })
     .catch((error) => {
       postman.outcomingMessage$.next(
-        new ErrorMessage(message.target, {
+        createErrorMessage(message.target, {
           message: webAuthnErrorMessage(error),
         }),
       );

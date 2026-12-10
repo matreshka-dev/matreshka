@@ -23,6 +23,26 @@ export default tseslint.config(
   ...tseslint.configs.recommendedTypeChecked,
   eslintPluginPrettierRecommended,
   {
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@matreshka/client-bff-protocol/schemas",
+              message:
+                "Zod-схемы протокола не для клиентского бандла. Используйте import type и isType/enum.",
+            },
+            {
+              name: "@matreshka/gateway-bff-protocol/schemas",
+              message: "Схемы gateway-протокола не используются на клиенте.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     languageOptions: {
       ecmaVersion: 5,
       sourceType: "module",

@@ -1,9 +1,17 @@
-import type { ComponentCommandActionPayload } from "../../component-command-message";
-import { PingableComponentCommandMessage } from "../../pingable-component-command-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { boardZoomOutMessageSchema } from "./board-zoom-out-message.schema";
 
-export class BoardZoomOutMessage extends PingableComponentCommandMessage {
-  static readonly type = "board-zoom-out";
-  constructor(target: string, payload: ComponentCommandActionPayload) {
-    super(target, payload);
-  }
+export type BoardZoomOutMessage = z.infer<typeof boardZoomOutMessageSchema>;
+
+export function createBoardZoomOutMessage(
+  target: string,
+  payload: BoardZoomOutMessage["payload"],
+): BoardZoomOutMessage {
+  return pingable<BoardZoomOutMessage>({
+    type: BffToClientType.BoardZoomOut,
+    target,
+    payload,
+  });
 }

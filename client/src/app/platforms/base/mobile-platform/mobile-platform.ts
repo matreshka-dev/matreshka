@@ -1,4 +1,6 @@
 import { BleClient, numberToUUID } from '@capacitor-community/bluetooth-le';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   FileOpener,
   FileOpenerOptions,
@@ -16,29 +18,28 @@ import {
 } from '@capacitor/push-notifications';
 import { Share } from '@capacitor/share';
 import { StatusBar, Style } from '@capacitor/status-bar';
-import { DisablePrivacyModeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/disable-privacy-mode-message';
-import { EnablePrivacyModeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/enable-privacy-mode-message';
-import { MobileAddEventToCalendarMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-add-event-to-calendar-message';
-import { MobileConnectToBleDeviceMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-connect-to-ble-device-message';
-import { MobileDisconnectMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-disconnect-message';
-import { MobileDiscoverBleServicesMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-discover-ble-services-message';
-import { MobileDownloadCsvContentMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-download-csv-content-message';
-import { MobileDownloadFileMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-download-file-message';
-import { MobileGetBleServicesMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-get-ble-services-message';
-import { MobileGetGeolocationMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-get-geolocation-message';
-import { MobileReadBleCharacteristicMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-read-ble-characteristic-message';
-import { MobileRequestBleScanMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-request-ble-scan-message';
-import { MobileRequestPushNotificationsMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-request-push-notifications-message';
-import { MobileShareMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-share-message';
-import { MobileStopMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-stop-message';
-import { ErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
-import { MobileBleDisconnectMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-ble-disconnect-message';
-import { MobileBleReceiveMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-ble-receive-message';
-import { MobileBleServicesMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-ble-services-message';
-import { MobileBleValueMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-ble-value-message';
-import { MobileGetGeolocationSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-get-geolocation-success-message';
-import { MobileRequestPushNotificationsActionGrantedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-request-push-notifications-action-granted-message';
-import { TargetedMessage } from '@matreshka/client-bff-protocol/messages/targeted-message';
+import { type DisablePrivacyModeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/disable-privacy-mode-message';
+import { type EnablePrivacyModeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/enable-privacy-mode-message';
+import { type MobileAddEventToCalendarMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-add-event-to-calendar-message';
+import { type MobileConnectToBleDeviceMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-connect-to-ble-device-message';
+import { type MobileDisconnectMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-disconnect-message';
+import { type MobileDiscoverBleServicesMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-discover-ble-services-message';
+import { type MobileDownloadCsvContentMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-download-csv-content-message';
+import { type MobileDownloadFileMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-download-file-message';
+import { type MobileGetBleServicesMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-get-ble-services-message';
+import { type MobileGetGeolocationMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-get-geolocation-message';
+import { type MobileReadBleCharacteristicMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-read-ble-characteristic-message';
+import { type MobileRequestBleScanMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-request-ble-scan-message';
+import { type MobileRequestPushNotificationsMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-request-push-notifications-message';
+import { type MobileShareMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-share-message';
+import { type MobileStopMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-stop-message';
+import { type ErrorMessage, createErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
+import { type MobileBleDisconnectMessage, createMobileBleDisconnectMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-ble-disconnect-message';
+import { type MobileBleReceiveMessage, createMobileBleReceiveMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-ble-receive-message';
+import { type MobileBleServicesMessage, createMobileBleServicesMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-ble-services-message';
+import { type MobileBleValueMessage, createMobileBleValueMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-ble-value-message';
+import { type MobileGetGeolocationSuccessMessage, createMobileGetGeolocationSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-get-geolocation-success-message';
+import { type MobileRequestPushNotificationsActionGrantedMessage, createMobileRequestPushNotificationsActionGrantedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-request-push-notifications-action-granted-message';
 import { setObjectProperty } from '@matreshka/shared/utils/set-object-property';
 import { SafeArea } from 'capacitor-plugin-safe-area';
 import { filter, Subject, take } from 'rxjs';
@@ -124,11 +125,11 @@ export abstract class MobilePlatform extends Platform {
       }
       const value = dataView.getUint8(0);
       this.postman.outcomingMessage$.next(
-        new MobileBleValueMessage(message.target, { value }),
+        createMobileBleValueMessage(message.target, { value }),
       );
     } catch (error: any) {
       this.postman.outcomingMessage$.next(
-        new ErrorMessage(message.target, {
+        createErrorMessage(message.target, {
           message: error.toString(),
         }),
       );
@@ -140,11 +141,11 @@ export abstract class MobilePlatform extends Platform {
       await this.initBleClient();
       const services = await BleClient.getServices(message.payload.deviceId);
       this.postman.outcomingMessage$.next(
-        new MobileBleServicesMessage(message.target, { services }),
+        createMobileBleServicesMessage(message.target, { services }),
       );
     } catch (error: any) {
       this.postman.outcomingMessage$.next(
-        new ErrorMessage(message.target, {
+        createErrorMessage(message.target, {
           message: error.toString(),
         }),
       );
@@ -157,11 +158,11 @@ export abstract class MobilePlatform extends Platform {
       await BleClient.discoverServices(message.payload.deviceId);
       const services = await BleClient.getServices(message.payload.deviceId);
       this.postman.outcomingMessage$.next(
-        new MobileBleServicesMessage(message.target, { services }),
+        createMobileBleServicesMessage(message.target, { services }),
       );
     } catch (error: any) {
       this.postman.outcomingMessage$.next(
-        new ErrorMessage(message.target, {
+        createErrorMessage(message.target, {
           message: error.toString(),
         }),
       );
@@ -173,7 +174,7 @@ export abstract class MobilePlatform extends Platform {
       await this.initBleClient();
       await BleClient.connect(message.payload.deviceId, () => {
         this.postman.outcomingMessage$.next(
-          new MobileBleDisconnectMessage(
+          createMobileBleDisconnectMessage(
             message.payload.disconnectNotifyTarget,
           ),
         );
@@ -187,12 +188,12 @@ export abstract class MobilePlatform extends Platform {
       this.postman.incomingMessage$
         .pipe(
           filter(
-            (m) => m instanceof TargetedMessage && m.target === message.target,
+            (m) => isTargeted(m) && m.target === message.target,
           ),
           take(1),
         )
         .subscribe((incoming) => {
-          if (incoming instanceof MobileStopMessage) {
+          if (isType(BffToClientType.MobileStop)(incoming)) {
             BleClient.stopLEScan();
           }
         });
@@ -211,13 +212,13 @@ export abstract class MobilePlatform extends Platform {
         },
         (result) => {
           this.postman.outcomingMessage$.next(
-            new MobileBleReceiveMessage(message.target, result),
+            createMobileBleReceiveMessage(message.target, result),
           );
         },
       );
     } catch (error: any) {
       this.postman.outcomingMessage$.next(
-        new ErrorMessage(message.target, {
+        createErrorMessage(message.target, {
           message: error.message,
         }),
       );
@@ -238,45 +239,45 @@ export abstract class MobilePlatform extends Platform {
   override async boot(): Promise<this> {
     await super.boot();
     this.postman.incomingMessage$.subscribe((message) => {
-      if (message instanceof MobileAddEventToCalendarMessage) {
+      if (isType(BffToClientType.MobileAddEventToCalendar)(message)) {
         this.runPlatformAction(message.target, () =>
           this.addEventToCalendar(message.payload),
         );
         return;
       }
-      if (message instanceof MobileDownloadCsvContentMessage) {
+      if (isType(BffToClientType.MobileDownloadCsvContent)(message)) {
         this.runPlatformAction(message.target, () =>
           this.saveCsvContent(message.payload),
         );
         return;
       }
-      if (message instanceof MobileDownloadFileMessage) {
+      if (isType(BffToClientType.MobileDownloadFile)(message)) {
         this.runPlatformAction(message.target, () =>
           this.downloadFile(message.payload),
         );
         return;
       }
-      if (message instanceof MobileShareMessage) {
+      if (isType(BffToClientType.MobileShare)(message)) {
         this.runPlatformAction(message.target, () =>
           this.share(message.payload),
         );
         return;
       }
-      if (message instanceof EnablePrivacyModeMessage) {
+      if (isType(BffToClientType.EnablePrivacyMode)(message)) {
         this.runPlatformAction(message.target, () => this.enablePrivacyMode());
         return;
       }
-      if (message instanceof DisablePrivacyModeMessage) {
+      if (isType(BffToClientType.DisablePrivacyMode)(message)) {
         this.runPlatformAction(message.target, () => this.disablePrivacyMode());
         return;
       }
-      if (message instanceof MobileGetGeolocationMessage) {
+      if (isType(BffToClientType.MobileGetGeolocation)(message)) {
         const sendGeolocation = () => {
           Geolocation.checkPermissions().then((res) => {
             switch (res.location) {
               case 'denied':
                 this.postman.outcomingMessage$.next(
-                  new ErrorMessage(message.target, {
+                  createErrorMessage(message.target, {
                     message: 'User denied permissions!',
                   }),
                 );
@@ -285,7 +286,7 @@ export abstract class MobilePlatform extends Platform {
                 Geolocation.getCurrentPosition()
                   .then((res) => {
                     this.postman.outcomingMessage$.next(
-                      new MobileGetGeolocationSuccessMessage(message.target, {
+                      createMobileGetGeolocationSuccessMessage(message.target, {
                         latitude: res.coords.latitude,
                         longitude: res.coords.longitude,
                       }),
@@ -293,7 +294,7 @@ export abstract class MobilePlatform extends Platform {
                   })
                   .catch((err) => {
                     this.postman.outcomingMessage$.next(
-                      new ErrorMessage(message.target, {
+                      createErrorMessage(message.target, {
                         message: err.message,
                       }),
                     );
@@ -307,7 +308,7 @@ export abstract class MobilePlatform extends Platform {
                   })
                   .catch((err) => {
                     this.postman.outcomingMessage$.next(
-                      new ErrorMessage(message.target, {
+                      createErrorMessage(message.target, {
                         message: err.message,
                       }),
                     );
@@ -319,34 +320,34 @@ export abstract class MobilePlatform extends Platform {
         sendGeolocation();
         return;
       }
-      if (message instanceof MobileRequestBleScanMessage) {
+      if (isType(BffToClientType.MobileRequestBleScan)(message)) {
         this.requestBleScan(message);
         return;
       }
-      if (message instanceof MobileRequestPushNotificationsMessage) {
+      if (isType(BffToClientType.MobileRequestPushNotifications)(message)) {
         this.requestPushNotifications(message);
         return;
       }
-      if (message instanceof MobileConnectToBleDeviceMessage) {
+      if (isType(BffToClientType.MobileConnectToBleDevice)(message)) {
         this.connectToBleDevice(message);
         return;
       }
-      if (message instanceof MobileDisconnectMessage) {
+      if (isType(BffToClientType.MobileDisconnect)(message)) {
         this.runPlatformAction(message.target, async () => {
           await this.initBleClient();
           await BleClient.disconnect(message.payload.deviceId);
         });
         return;
       }
-      if (message instanceof MobileReadBleCharacteristicMessage) {
+      if (isType(BffToClientType.MobileReadBleCharacteristic)(message)) {
         this.readBleCharacteristic(message);
         return;
       }
-      if (message instanceof MobileGetBleServicesMessage) {
+      if (isType(BffToClientType.MobileGetBleServices)(message)) {
         this.getBleServices(message);
         return;
       }
-      if (message instanceof MobileDiscoverBleServicesMessage) {
+      if (isType(BffToClientType.MobileDiscoverBleServices)(message)) {
         this.discoverBleServices(message);
         return;
       }
@@ -506,7 +507,7 @@ export abstract class MobilePlatform extends Platform {
 
     if (permStatus.receive !== 'granted') {
       this.postman.outcomingMessage$.next(
-        new ErrorMessage(message.target, {
+        createErrorMessage(message.target, {
           message: 'User denied permissions!',
         }),
       );
@@ -517,7 +518,7 @@ export abstract class MobilePlatform extends Platform {
       tokenSubscription.unsubscribe();
       errorSubscription.unsubscribe();
       this.postman.outcomingMessage$.next(
-        new MobileRequestPushNotificationsActionGrantedMessage(message.target, {
+        createMobileRequestPushNotificationsActionGrantedMessage(message.target, {
           token,
         }),
       );
@@ -527,7 +528,7 @@ export abstract class MobilePlatform extends Platform {
       tokenSubscription.unsubscribe();
       errorSubscription.unsubscribe();
       this.postman.outcomingMessage$.next(
-        new ErrorMessage(message.target, {
+        createErrorMessage(message.target, {
           message: err.toString(),
         }),
       );

@@ -1,12 +1,13 @@
+import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
 import '@angular/compiler';
 
 import { HttpEventType } from '@angular/common/http';
-import { LocalFileDestroyMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-destroy-message';
-import { LocalFileUploadAbortMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-upload-abort-message';
-import { LocalFileUploadMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-upload-message';
-import { ActionCompletedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/action-completed-message';
-import { LocalFileUploadProgressMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/local-file-upload-progress-message';
-import { LocalFileUploadSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/local-file-upload-success-message';
+import { type LocalFileDestroyMessage, createLocalFileDestroyMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-destroy-message';
+import { type LocalFileUploadAbortMessage, createLocalFileUploadAbortMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-upload-abort-message';
+import { type LocalFileUploadMessage, createLocalFileUploadMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-upload-message';
+import { type ActionCompletedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/action-completed-message';
+import { type LocalFileUploadProgressMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/local-file-upload-progress-message';
+import { type LocalFileUploadSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/local-file-upload-success-message';
 import { Observable, Subject, Subscription } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocalFileService } from './local-file.service';
@@ -35,11 +36,11 @@ describe('LocalFileService', () => {
     expect(host.get('file-1')?.name).toBe('a.txt');
 
     host.handle(
-      new LocalFileDestroyMessage('platform-action-1', { fileId: 'file-1' }),
+      createLocalFileDestroyMessage('platform-action-1', { fileId: 'file-1' }),
     );
     expect(revoke).toHaveBeenCalledWith('blob:file-1');
     expect(host.get('file-1')).toBeUndefined();
-    expect(next.mock.calls[0][0]).toBeInstanceOf(ActionCompletedMessage);
+    expect(next.mock.calls[0][0].type).toBe(ClientToBffType.ActionCompleted);
   });
 
   it('upload sends progress and success, abort cancels request', () => {
@@ -66,7 +67,7 @@ describe('LocalFileService', () => {
     host.register('file-1', new Blob(['x']), 'blob:file-1', 'a.txt');
 
     host.handle(
-      new LocalFileUploadMessage('platform-action-upload', {
+      createLocalFileUploadMessage('platform-action-upload', {
         fileId: 'file-1',
         url: '/upload',
         headers: { 'X-Test': '1' },
@@ -103,21 +104,21 @@ describe('LocalFileService', () => {
       body: '{"id":1}',
       status: 200,
     });
-    expect(next.mock.calls[1][0]).toBeInstanceOf(LocalFileUploadSuccessMessage);
+    expect(next.mock.calls[1][0].type).toBe(ClientToBffType.LocalFileUploadSuccess);
     expect(
       (next.mock.calls[1][0] as LocalFileUploadSuccessMessage).payload.response,
     ).toEqual({ id: 1 });
-    expect(next.mock.calls[2][0]).toBeInstanceOf(ActionCompletedMessage);
+    expect(next.mock.calls[2][0].type).toBe(ClientToBffType.ActionCompleted);
 
     host.handle(
-      new LocalFileUploadMessage('platform-action-upload-2', {
+      createLocalFileUploadMessage('platform-action-upload-2', {
         fileId: 'file-1',
         url: '/upload',
       }),
     );
     const abortSubscription = subscriptions[1];
     expect(abortSubscription.closed).toBe(false);
-    host.handle(new LocalFileUploadAbortMessage('platform-action-upload-2'));
+    host.handle(createLocalFileUploadAbortMessage('platform-action-upload-2'));
     expect(abortSubscription.closed).toBe(true);
   });
 });

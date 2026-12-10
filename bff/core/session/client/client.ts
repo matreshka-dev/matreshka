@@ -4,19 +4,19 @@ import { DeviceType } from "@matreshka/client-bff-protocol/enums/device-type";
 import { OsName } from "@matreshka/client-bff-protocol/enums/os-name";
 import { PlatformId } from "@matreshka/client-bff-protocol/enums/platform-id";
 import {
-  AnyBffToClientMessage,
-  BffToClientMessage,
+  type AnyBffToClientMessage,
+  type BffToClientMessage,
 } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message";
-import { BffToClientMessageReceivedMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/message-received-message";
-import { AppClientStateMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/app/app-client-state-message";
-import { HandshakeMessage as ClientHandshakeMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/app/handshake-message";
+import { createBffToClientMessageReceivedMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/message-received-message";
+import { type HandshakeMessage as ClientHandshakeMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/app/handshake-message";
 import {
-  AnyClientToBffMessage,
-  ClientToBffMessage,
+  type AnyClientToBffMessage,
+  type ClientToBffMessage,
 } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message";
-import { ClientToBffMessageReceivedMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/message-received-message";
-import { parseClientToBffMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/parse-client-to-bff-message";
+import { ClientToBffType } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type";
+import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import { ReliableDelivery } from "@matreshka/client-bff-protocol/messages/reliable-delivery";
+import { clientToBffMessageSchema } from "@matreshka/client-bff-protocol/schemas";
 import { ClientState } from "@matreshka/client-bff-protocol/types/client-state";
 import {
   getDeviceTypeFromUserAgent,
@@ -102,9 +102,10 @@ export class Client {
     BffToClientMessage
   >({
     emitOutgoing: (message) => this.outcomingMessage$.next(message),
-    createReceipt: (payload) => new BffToClientMessageReceivedMessage(payload),
+    createReceipt: (payload) =>
+      createBffToClientMessageReceivedMessage(payload),
     isReceiptMessage: (message) =>
-      message instanceof ClientToBffMessageReceivedMessage,
+      isType(ClientToBffType.ClientToBffMessageReceived)(message),
     ping$: this.ping$,
   });
 
@@ -131,8 +132,8 @@ export class Client {
     });
     this.incomingMessage$
       .pipe(
-        filter(
-          (unsafeMessage) => unsafeMessage instanceof AppClientStateMessage,
+        filter((unsafeMessage) =>
+          isType(ClientToBffType.AppClientState)(unsafeMessage),
         ),
       )
       .subscribe(
@@ -143,9 +144,8 @@ export class Client {
       );
     this.incomingMessage$
       .pipe(
-        filter(
-          (unsafeMessage): unsafeMessage is ClientHandshakeMessage =>
-            unsafeMessage instanceof ClientHandshakeMessage,
+        filter((unsafeMessage): unsafeMessage is ClientHandshakeMessage =>
+          isType(ClientToBffType.Handshake)(unsafeMessage),
         ),
       )
       .subscribe(
@@ -251,7 +251,7 @@ export class Client {
       const message = abstractMessageSchema.parse(JSON.parse(messageString));
       runWithClient(this, () => {
         const nextMessage = this.reliableDelivery.handleIncoming(
-          parseClientToBffMessage(message),
+          clientToBffMessageSchema.parse(message),
         );
         if (nextMessage) {
           this.incomingMessage$.next(nextMessage);

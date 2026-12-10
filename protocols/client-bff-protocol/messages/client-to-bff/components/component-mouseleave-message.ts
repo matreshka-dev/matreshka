@@ -1,9 +1,18 @@
-import { ComponentInteractionMessage } from "./component-interaction-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { ClientToBffType } from "../client-to-bff-type";
+import type { componentMouseLeaveMessageSchema } from "./component-mouseleave-message.schema";
 
-export class ComponentMouseLeaveMessage extends ComponentInteractionMessage<undefined> {
-  static readonly type = "component-mouseleave";
-  readonly eventType = "mouseleave";
-  constructor(target: string) {
-    super(target);
-  }
+export type ComponentMouseLeaveMessage = z.infer<
+  typeof componentMouseLeaveMessageSchema
+>;
+
+export function createComponentMouseLeaveMessage(
+  target: string,
+): ComponentMouseLeaveMessage {
+  return pingable<ComponentMouseLeaveMessage>({
+    type: ClientToBffType.ComponentMouseLeave,
+    target,
+    handlers: [],
+  });
 }

@@ -1,4 +1,4 @@
-import { AppBackMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/app-back-message";
+import { createAppBackMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/app-back-message";
 import { map, Observable, ReplaySubject, Subscription, switchMap } from "rxjs";
 import { Client } from "../../core";
 import {
@@ -48,7 +48,7 @@ export function clientBackPlatformAction(client: Client): Observable<void> {
     baselineVisitedAt$(client)
       .pipe(
         switchMap((baselineVisitedAt) => {
-          client.outcomingMessage$.next(new AppBackMessage());
+          client.outcomingMessage$.next(createAppBackMessage());
           return waitForRouteChangeAndPageReceipt(
             client,
             baselineVisitedAt,

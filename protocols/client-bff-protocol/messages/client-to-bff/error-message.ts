@@ -1,19 +1,22 @@
-import { ComponentInteractionMessage } from "./components/component-interaction-message";
-
-export type ErrorMessagePayload = {
-  message: string;
-};
+import type { z } from "zod";
+import { pingable } from "../message";
+import { ClientToBffType } from "./client-to-bff-type";
+import type { errorMessageSchema } from "./error-message.schema";
 
 /**
  * Ошибка по target (компонент, платформа и т.д.); для компонентов `eventType` = error.
  */
-export class ErrorMessage extends ComponentInteractionMessage<ErrorMessagePayload> {
-  static readonly type = "error-message";
-  readonly eventType = "error";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: ErrorMessagePayload,
-  ) {
-    super(target, payload);
-  }
+export type ErrorMessage = z.infer<typeof errorMessageSchema>;
+export type ErrorMessagePayload = ErrorMessage["payload"];
+
+export function createErrorMessage(
+  target: string,
+  payload: ErrorMessagePayload,
+): ErrorMessage {
+  return pingable<ErrorMessage>({
+    type: ClientToBffType.Error,
+    target,
+    payload,
+    handlers: [],
+  });
 }

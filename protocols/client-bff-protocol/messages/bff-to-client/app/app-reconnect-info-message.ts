@@ -1,10 +1,19 @@
-import { PingableBffToClientMessage } from "../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { appReconnectInfoMessageSchema } from "./app-reconnect-info-message.schema";
 
-export type AppReconnectInfoPayload = { serverInstanceId: string };
+export type AppReconnectInfoMessage = z.infer<
+  typeof appReconnectInfoMessageSchema
+>;
 
-export class AppReconnectInfoMessage extends PingableBffToClientMessage<AppReconnectInfoPayload> {
-  static readonly type = "reconnect-info";
-  constructor(public override readonly payload: AppReconnectInfoPayload) {
-    super(payload);
-  }
+export type AppReconnectInfoPayload = AppReconnectInfoMessage["payload"];
+
+export function createAppReconnectInfoMessage(
+  payload: AppReconnectInfoPayload,
+): AppReconnectInfoMessage {
+  return pingable<AppReconnectInfoMessage>({
+    type: BffToClientType.AppReconnectInfo,
+    payload,
+  });
 }

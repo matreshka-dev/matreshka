@@ -1,12 +1,17 @@
-import { PingableTargetedBffToClientMessage } from "../pingable-bff-to-client-message";
-import type { MediaIdPayload } from "./media-id-payload";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { mediaPauseMessageSchema } from "./media-pause-message.schema";
 
-export class MediaPauseMessage extends PingableTargetedBffToClientMessage<MediaIdPayload> {
-  static readonly type = "media-pause";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: MediaIdPayload,
-  ) {
-    super(target, payload);
-  }
+export type MediaPauseMessage = z.infer<typeof mediaPauseMessageSchema>;
+
+export function createMediaPauseMessage(
+  target: string,
+  payload: MediaPauseMessage["payload"],
+): MediaPauseMessage {
+  return pingable<MediaPauseMessage>({
+    type: BffToClientType.MediaPause,
+    target,
+    payload,
+  });
 }

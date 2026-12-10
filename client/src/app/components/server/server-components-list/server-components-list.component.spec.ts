@@ -3,10 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ConditionType } from '@matreshka/client-bff-protocol/enums/condition-type';
 import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/server-component-class';
-import {
-  ContextInitMessage as BffContextInitMessage,
-  ContextValuesMessage as BffContextValuesMessage,
-} from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
+import { type ContextInitMessage as BffContextInitMessage, type ContextValuesMessage as BffContextValuesMessage, createContextInitMessage, createContextValuesMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
 import { PLATFORM } from '../../../platforms/base/platform';
 import { TestPlatform } from '../../../platforms/tests/test-platform';
 import { ComponentHubService } from '../../../services/component-hub.service';
@@ -84,7 +81,7 @@ describe('ServerComponentsListComponent', () => {
   function initContext(status: string | undefined): void {
     contextHub.init$(contextId).subscribe();
     postman.incomingMessage$.next(
-      new BffContextInitMessage(contextId, { status }),
+      createContextInitMessage(contextId, { status }),
     );
   }
 
@@ -123,7 +120,7 @@ describe('ServerComponentsListComponent', () => {
     componentHub.freezeConfigSubtree(config);
 
     postman.incomingMessage$.next(
-      new BffContextValuesMessage(contextId, {
+      createContextValuesMessage(contextId, {
         status: 'other',
       }),
     );

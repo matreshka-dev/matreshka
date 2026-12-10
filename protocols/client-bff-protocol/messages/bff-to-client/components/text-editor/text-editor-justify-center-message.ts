@@ -1,9 +1,19 @@
-import type { ComponentCommandActionPayload } from "../../component-command-message";
-import { PingableComponentCommandMessage } from "../../pingable-component-command-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { textEditorJustifyCenterMessageSchema } from "./text-editor-justify-center-message.schema";
 
-export class TextEditorJustifyCenterMessage extends PingableComponentCommandMessage {
-  static readonly type = "text-editor-justify-center";
-  constructor(target: string, payload: ComponentCommandActionPayload) {
-    super(target, payload);
-  }
+export type TextEditorJustifyCenterMessage = z.infer<
+  typeof textEditorJustifyCenterMessageSchema
+>;
+
+export function createTextEditorJustifyCenterMessage(
+  target: string,
+  payload: TextEditorJustifyCenterMessage["payload"],
+): TextEditorJustifyCenterMessage {
+  return pingable<TextEditorJustifyCenterMessage>({
+    type: BffToClientType.TextEditorJustifyCenter,
+    target,
+    payload,
+  });
 }

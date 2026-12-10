@@ -1,20 +1,19 @@
-import type { PopoverConfig } from "../../../../types/popover-config";
-import { PingableTargetedBffToClientMessage } from "../../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { popoverShowMessageSchema } from "./popover-show-message.schema";
 
-export type PopoverShowPayload = {
-  /** Id инстанса source (инициатор открытия) на клиенте (`uuid-0`, …). */
-  source: string;
-  /** Id визуального якоря; если не задан на wire, source одновременно якорь. */
-  anchor?: string;
-  popover: PopoverConfig;
-};
+export type PopoverShowMessage = z.infer<typeof popoverShowMessageSchema>;
 
-export class PopoverShowMessage extends PingableTargetedBffToClientMessage<PopoverShowPayload> {
-  static readonly type = "show-popover";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: PopoverShowPayload,
-  ) {
-    super(target, payload);
-  }
+export type PopoverShowPayload = PopoverShowMessage["payload"];
+
+export function createPopoverShowMessage(
+  target: string,
+  payload: PopoverShowPayload,
+): PopoverShowMessage {
+  return pingable<PopoverShowMessage>({
+    type: BffToClientType.PopoverShow,
+    target,
+    payload,
+  });
 }

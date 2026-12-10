@@ -1,6 +1,7 @@
-import { PlatformWebAuthnCreateCredentialMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-webauthn-create-credential-message';
-import { ErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
-import { PlatformWebAuthnCreateCredentialSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-webauthn-create-credential-success-message';
+import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
+import { type PlatformWebAuthnCreateCredentialMessage, createPlatformWebAuthnCreateCredentialMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-webauthn-create-credential-message';
+import { type ErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
+import { type PlatformWebAuthnCreateCredentialSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-webauthn-create-credential-success-message';
 import { Subject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -66,7 +67,7 @@ describe('webauthn utils', () => {
     const scope = 'platform-action-test';
     handlePlatformWebAuthnCreateCredentialMessage(
       { outcomingMessage$ } as never,
-      new PlatformWebAuthnCreateCredentialMessage(scope, {
+      createPlatformWebAuthnCreateCredentialMessage(scope, {
         optionsJSON: {
           challenge: 'c',
           rp: { name: 'Test', id: 'localhost' },
@@ -114,7 +115,7 @@ describe('webauthn utils', () => {
 
     handlePlatformWebAuthnCreateCredentialMessage(
       { outcomingMessage$ } as never,
-      new PlatformWebAuthnCreateCredentialMessage('scope-err', {
+      createPlatformWebAuthnCreateCredentialMessage('scope-err', {
         optionsJSON: {
           challenge: 'c',
           rp: { name: 'Test', id: 'localhost' },
@@ -128,7 +129,7 @@ describe('webauthn utils', () => {
       expect(messages.length).toBe(1);
     });
 
-    expect(messages[0]).toBeInstanceOf(ErrorMessage);
+    expect(messages[0].type).toBe(ClientToBffType.Error);
     expect((messages[0] as ErrorMessage).payload.message).toBe('cancelled');
   });
 });

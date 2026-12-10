@@ -1,12 +1,17 @@
-import { PingableTargetedBffToClientMessage } from "../pingable-bff-to-client-message";
-import type { RecordingIdPayload } from "./recording-id-payload";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { recordingStopMessageSchema } from "./recording-stop-message.schema";
 
-export class RecordingStopMessage extends PingableTargetedBffToClientMessage<RecordingIdPayload> {
-  static readonly type = "recording-stop";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: RecordingIdPayload,
-  ) {
-    super(target, payload);
-  }
+export type RecordingStopMessage = z.infer<typeof recordingStopMessageSchema>;
+
+export function createRecordingStopMessage(
+  target: string,
+  payload: RecordingStopMessage["payload"],
+): RecordingStopMessage {
+  return pingable<RecordingStopMessage>({
+    type: BffToClientType.RecordingStop,
+    target,
+    payload,
+  });
 }

@@ -1,8 +1,10 @@
-import { PingableBffToClientMessage } from "../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { appReloadMessageSchema } from "./app-reload-message.schema";
 
-export class AppReloadMessage extends PingableBffToClientMessage<undefined> {
-  static readonly type = "reload";
-  constructor() {
-    super(undefined);
-  }
+export type AppReloadMessage = z.infer<typeof appReloadMessageSchema>;
+
+export function createAppReloadMessage(): AppReloadMessage {
+  return pingable<AppReloadMessage>({ type: BffToClientType.AppReload });
 }

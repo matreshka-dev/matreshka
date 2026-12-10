@@ -1,15 +1,21 @@
-import { PingableTargetedBffToClientMessage } from "../../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { browserOpenFileMessageSchema } from "./browser-open-file-message.schema";
 
-export type BrowserOpenFilePayload = {
-  url: string;
-};
+export type BrowserOpenFileMessage = z.infer<
+  typeof browserOpenFileMessageSchema
+>;
 
-export class BrowserOpenFileMessage extends PingableTargetedBffToClientMessage<BrowserOpenFilePayload> {
-  static readonly type = "browser-open-file";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: BrowserOpenFilePayload,
-  ) {
-    super(target, payload);
-  }
+export type BrowserOpenFilePayload = BrowserOpenFileMessage["payload"];
+
+export function createBrowserOpenFileMessage(
+  target: string,
+  payload: BrowserOpenFilePayload,
+): BrowserOpenFileMessage {
+  return pingable<BrowserOpenFileMessage>({
+    type: BffToClientType.BrowserOpenFile,
+    target,
+    payload,
+  });
 }

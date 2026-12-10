@@ -1,9 +1,18 @@
-import { PingableTargetedClientToBffMessage } from "../../pingable-client-to-bff-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { ClientToBffType } from "../../client-to-bff-type";
+import type { telegramMiniAppRequestContactActionCancelMessageSchema } from "./telegram-mini-app-request-contact-action-cancel-message.schema";
 
-export class TelegramMiniAppRequestContactActionCancelMessage extends PingableTargetedClientToBffMessage<{}> {
-  static readonly type =
-    "telegram-mini-app-platform-request-contact-action-cancel";
-  constructor(public override readonly target: string) {
-    super(target, {});
-  }
+export type TelegramMiniAppRequestContactActionCancelMessage = z.infer<
+  typeof telegramMiniAppRequestContactActionCancelMessageSchema
+>;
+
+export function createTelegramMiniAppRequestContactActionCancelMessage(
+  target: string,
+): TelegramMiniAppRequestContactActionCancelMessage {
+  return pingable<TelegramMiniAppRequestContactActionCancelMessage>({
+    type: ClientToBffType.TelegramMiniAppRequestContactActionCancel,
+    target,
+    payload: {},
+  });
 }

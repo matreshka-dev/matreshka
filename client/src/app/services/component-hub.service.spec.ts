@@ -1,12 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { ConditionType } from '@matreshka/client-bff-protocol/enums/condition-type';
 import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/server-component-class';
-import { ContextInitMessage as BffToClientContextInitMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/context-init-message';
-import { ContextDestroyMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
-import { ContextInitMessage as ClientToBffContextInitMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/context/context-init-message';
+import { type ContextInitMessage as BffToClientContextInitMessage, createContextInitMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/context-init-message';
+import { type ContextDestroyMessage, createContextDestroyMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
+import { type ContextInitMessage as ClientToBffContextInitMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/context/context-init-message';
 import { firstValueFrom } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ServerComponent } from '../components/server/server-component';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
 import {
   ComponentDependencies,
   ServerComponentConfig,
@@ -35,7 +37,7 @@ describe('ComponentHubService', () => {
     const init$ = contextHub.init$(contextId);
     // Отправляем ответ от сервера
     postman.incomingMessage$.next(
-      new BffToClientContextInitMessage(contextId, values),
+      createContextInitMessage(contextId, values),
     );
     await firstValueFrom(init$);
   }
@@ -425,18 +427,18 @@ describe('ComponentHubService', () => {
 
       // Эмулируем ответы сервера только когда сервис запросит инициализацию контекстов
       const sub = postman.outcomingMessage$.subscribe((message) => {
-        if (message instanceof ClientToBffContextInitMessage) {
+        if (isType(ClientToBffType.ContextInit)(message)) {
           if (message.target === 'ctx1') {
             // ctx1 содержит плейсхолдер на второй контекст
             postman.incomingMessage$.next(
-              new BffToClientContextInitMessage('ctx1', {
+              createContextInitMessage('ctx1', {
                 field: '@{ctx2.nested}',
               }),
             );
           }
           if (message.target === 'ctx2') {
             postman.incomingMessage$.next(
-              new BffToClientContextInitMessage('ctx2', {
+              createContextInitMessage('ctx2', {
                 nested: 'final-value',
               }),
             );
@@ -1376,7 +1378,7 @@ describe('ComponentHubService', () => {
       service.registerConfig(config, 'page-root');
       expect(contextHub.holdCount('ctx-page')).toBeGreaterThan(0);
 
-      postman.incomingMessage$.next(new ContextDestroyMessage('ctx-page'));
+      postman.incomingMessage$.next(createContextDestroyMessage('ctx-page'));
 
       expect(contextHub.loaded('ctx-page')).toBe(true);
       expect(contextHub.isPendingDestroy('ctx-page')).toBe(true);

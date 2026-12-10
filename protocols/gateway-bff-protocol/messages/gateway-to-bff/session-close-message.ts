@@ -1,14 +1,5 @@
-import { GatewayToBffMessage } from "./gateway-to-bff-message";
+import type { z } from "zod";
+import type { sessionCloseMessageSchema } from "./session-close-message.schema";
 
-export type SessionClosePayload = {
-  sessionId: string;
-};
-
-/** Gateway → BFF: клиентская сессия закрыта. */
-export class SessionCloseMessage extends GatewayToBffMessage<SessionClosePayload> {
-  static readonly type = "session-close";
-
-  constructor(public override readonly payload: SessionClosePayload) {
-    super(payload);
-  }
-}
+export type SessionCloseMessage = z.infer<typeof sessionCloseMessageSchema>;
+export type SessionClosePayload = SessionCloseMessage["payload"];

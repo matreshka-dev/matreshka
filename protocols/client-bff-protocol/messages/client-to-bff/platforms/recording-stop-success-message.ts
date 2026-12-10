@@ -1,24 +1,21 @@
-import { MediaKind } from "../../../enums/media-kind";
-import { PingableTargetedClientToBffMessage } from "../pingable-client-to-bff-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { ClientToBffType } from "../client-to-bff-type";
+import type { recordingStopSuccessMessageSchema } from "./recording-stop-success-message.schema";
 
-/** Результат записи: метаданные LocalFile + duration/kind. */
-export type RecordingStopSuccessPayload = {
-  id: string;
-  url: string;
-  type: string;
-  size: number;
-  name: string;
-  lastModified: number;
-  duration: number;
-  kind: MediaKind;
-};
+export type RecordingStopSuccessMessage = z.infer<
+  typeof recordingStopSuccessMessageSchema
+>;
+export type RecordingStopSuccessPayload =
+  RecordingStopSuccessMessage["payload"];
 
-export class RecordingStopSuccessMessage extends PingableTargetedClientToBffMessage<RecordingStopSuccessPayload> {
-  static readonly type = "recording-stop-success";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: RecordingStopSuccessPayload,
-  ) {
-    super(target, payload);
-  }
+export function createRecordingStopSuccessMessage(
+  target: string,
+  payload: RecordingStopSuccessPayload,
+): RecordingStopSuccessMessage {
+  return pingable<RecordingStopSuccessMessage>({
+    type: ClientToBffType.RecordingStopSuccess,
+    target,
+    payload,
+  });
 }

@@ -1,16 +1,21 @@
-import { PingableTargetedClientToBffMessage } from "../../pingable-client-to-bff-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { ClientToBffType } from "../../client-to-bff-type";
+import type { mobileGetGeolocationSuccessMessageSchema } from "./mobile-get-geolocation-success-message.schema";
 
-export type MobileGetGeolocationSuccessPayload = {
-  latitude: number;
-  longitude: number;
-};
+export type MobileGetGeolocationSuccessMessage = z.infer<
+  typeof mobileGetGeolocationSuccessMessageSchema
+>;
+export type MobileGetGeolocationSuccessPayload =
+  MobileGetGeolocationSuccessMessage["payload"];
 
-export class MobileGetGeolocationSuccessMessage extends PingableTargetedClientToBffMessage<MobileGetGeolocationSuccessPayload> {
-  static readonly type = "mobile-platform-get-geolocation-success";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: MobileGetGeolocationSuccessPayload,
-  ) {
-    super(target, payload);
-  }
+export function createMobileGetGeolocationSuccessMessage(
+  target: string,
+  payload: MobileGetGeolocationSuccessPayload,
+): MobileGetGeolocationSuccessMessage {
+  return pingable<MobileGetGeolocationSuccessMessage>({
+    type: ClientToBffType.MobileGetGeolocationSuccess,
+    target,
+    payload,
+  });
 }

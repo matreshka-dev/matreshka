@@ -1,5 +1,5 @@
 import {
-  ContextValuesMessage as BffToClientContextValuesMessage,
+  createContextValuesMessage,
   type ContextDiffBranch,
   type ContextDiffNode,
 } from "@matreshka/client-bff-protocol/messages/bff-to-client/context/index";
@@ -61,7 +61,7 @@ export class ContextSync<T extends JsonObject> {
         if (hasChanges(diff)) {
           for (const client of this.recipients()) {
             client.outcomingMessage$.next(
-              new BffToClientContextValuesMessage(this.options.contextId, diff),
+              createContextValuesMessage(this.options.contextId, diff),
             );
           }
         }
@@ -137,10 +137,7 @@ export class ContextSync<T extends JsonObject> {
     };
 
     for (const client of recipients) {
-      const message = new BffToClientContextValuesMessage(
-        this.options.contextId,
-        diff,
-      );
+      const message = createContextValuesMessage(this.options.contextId, diff);
       subscriptions.add(
         client.waitForDelivery(message).subscribe({
           next: () => finishSuccess(client),

@@ -1,15 +1,5 @@
-import { GatewayToBffMessage } from "./gateway-to-bff-message";
+import type { z } from "zod";
+import type { connectedMessageSchema } from "./connected-message.schema";
 
-export type ConnectedPayload = {
-  bffId: string;
-  applicationIds: readonly string[];
-};
-
-/** Gateway → BFF: BFF успешно подключён. */
-export class ConnectedMessage extends GatewayToBffMessage<ConnectedPayload> {
-  static readonly type = "connected";
-
-  constructor(public override readonly payload: ConnectedPayload) {
-    super(payload);
-  }
-}
+export type ConnectedMessage = z.infer<typeof connectedMessageSchema>;
+export type ConnectedPayload = ConnectedMessage["payload"];

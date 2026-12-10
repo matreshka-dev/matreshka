@@ -1,19 +1,19 @@
-import type { ComponentCommandActionPayload } from "../../component-command-message";
-import { PingableComponentCommandMessage } from "../../pingable-component-command-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { mapSetCenterMessageSchema } from "./map-set-center-message.schema";
 
-export type MapSetCenterPayload = ComponentCommandActionPayload & {
-  latitude: number;
-  longitude: number;
-  /** Высота над эллипсоидом WGS84, м (третий элемент `center` в Yandex Maps API v3). */
-  altitude?: number;
-};
+export type MapSetCenterMessage = z.infer<typeof mapSetCenterMessageSchema>;
 
-export class MapSetCenterMessage extends PingableComponentCommandMessage<MapSetCenterPayload> {
-  static readonly type = "map-set-center";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: MapSetCenterPayload,
-  ) {
-    super(target, payload);
-  }
+export type MapSetCenterPayload = MapSetCenterMessage["payload"];
+
+export function createMapSetCenterMessage(
+  target: string,
+  payload: MapSetCenterPayload,
+): MapSetCenterMessage {
+  return pingable<MapSetCenterMessage>({
+    type: BffToClientType.MapSetCenter,
+    target,
+    payload,
+  });
 }

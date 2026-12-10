@@ -1,4 +1,5 @@
-import { ContextInitMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/context/index";
+import { BffToClientType } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type";
+import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import { Subject } from "rxjs";
 import { describe, expect, it } from "vitest";
 import { createContext } from "./context";
@@ -65,7 +66,9 @@ describe("Context persistent", () => {
     await context.init();
 
     expect(context.get("name")).toBe("shared");
-    expect(outMessages.some((m) => m instanceof ContextInitMessage)).toBe(true);
+    expect(
+      outMessages.some((m) => isType(BffToClientType.ContextInit)(m)),
+    ).toBe(true);
   });
 
   it("persistent: явный destroy() после unbind всех клиентов", async () => {

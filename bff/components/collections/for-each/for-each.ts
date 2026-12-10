@@ -1,5 +1,5 @@
 import { ServerComponentClass } from "@matreshka/client-bff-protocol/enums/server-component-class";
-import { ForEachSyncComponentsMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/for-each/for-each-sync-components-message";
+import { type ForEachSyncComponentsMessage, createForEachSyncComponentsMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/for-each/for-each-sync-components-message';
 import type {
   ForEachConfig,
   ForEachSyncComponentsPayload,
@@ -264,7 +264,7 @@ export class ForEach<
         forEachInstance.client!,
         () => {
           forEachInstance.client!.outcomingMessage$.next(
-            new ForEachSyncComponentsMessage(
+            createForEachSyncComponentsMessage(
               forEachInstance.id,
               this.buildSyncPayload(forEachInstance),
             ),

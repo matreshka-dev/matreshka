@@ -1,12 +1,17 @@
-import { PingableTargetedBffToClientMessage } from "../pingable-bff-to-client-message";
-import type { MediaIdPayload } from "./media-id-payload";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { mediaDestroyMessageSchema } from "./media-destroy-message.schema";
 
-export class MediaDestroyMessage extends PingableTargetedBffToClientMessage<MediaIdPayload> {
-  static readonly type = "media-destroy";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: MediaIdPayload,
-  ) {
-    super(target, payload);
-  }
+export type MediaDestroyMessage = z.infer<typeof mediaDestroyMessageSchema>;
+
+export function createMediaDestroyMessage(
+  target: string,
+  payload: MediaDestroyMessage["payload"],
+): MediaDestroyMessage {
+  return pingable<MediaDestroyMessage>({
+    type: BffToClientType.MediaDestroy,
+    target,
+    payload,
+  });
 }

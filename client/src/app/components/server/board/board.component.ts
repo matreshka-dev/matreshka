@@ -1,3 +1,5 @@
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -6,12 +8,12 @@ import {
   viewChildren,
   ViewEncapsulation,
 } from '@angular/core';
-import { BoardSetCenterMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/board/board-set-center-message';
-import { BoardSetZoomMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/board/board-set-zoom-message';
-import { BoardZoomInMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/board/board-zoom-in-message';
-import { BoardZoomOutMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/board/board-zoom-out-message';
-import { BoardCenterChangeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/board/board-center-change-message';
-import { BoardZoomChangeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/board/board-zoom-change-message';
+import { type BoardSetCenterMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/board/board-set-center-message';
+import { type BoardSetZoomMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/board/board-set-zoom-message';
+import { type BoardZoomInMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/board/board-zoom-in-message';
+import { type BoardZoomOutMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/board/board-zoom-out-message';
+import { type BoardCenterChangeMessage, createBoardCenterChangeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/board/board-center-change-message';
+import { type BoardZoomChangeMessage, createBoardZoomChangeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/board/board-zoom-change-message';
 import type {
   BoardConfig,
   BoardPoint,
@@ -103,21 +105,21 @@ export class BoardComponent extends NestedItemsHostComponent<
     this.currentCenter = this.config.properties.center;
     this.currentZoom = this.config.properties.zoom;
     this.componentCommandMessages$.subscribe((message) => {
-      if (message instanceof BoardSetCenterMessage) {
+      if (isType(BffToClientType.BoardSetCenter)(message)) {
         this.runComponentCommand(message, () => {
           const { actionScope: _actionScope, ...center } = message.payload;
           this.currentCenter = center;
           this.applyView();
         });
-      } else if (message instanceof BoardSetZoomMessage) {
+      } else if (isType(BffToClientType.BoardSetZoom)(message)) {
         this.runComponentCommand(message, () => {
           this.zoomToScaleAtViewportCenter(message.payload.zoom);
         });
-      } else if (message instanceof BoardZoomInMessage) {
+      } else if (isType(BffToClientType.BoardZoomIn)(message)) {
         this.runComponentCommand(message, () => {
           this.zoomBy(1);
         });
-      } else if (message instanceof BoardZoomOutMessage) {
+      } else if (isType(BffToClientType.BoardZoomOut)(message)) {
         this.runComponentCommand(message, () => {
           this.zoomBy(-1);
         });
@@ -345,13 +347,13 @@ export class BoardComponent extends NestedItemsHostComponent<
     this.interact(
       'center-change',
       this.componentInteractionMessage(
-        (target) => new BoardCenterChangeMessage(target, center),
+        (target) => createBoardCenterChangeMessage(target, center),
       ),
     );
     this.interact(
       'zoom-change',
       this.componentInteractionMessage(
-        (target) => new BoardZoomChangeMessage(target, zoom),
+        (target) => createBoardZoomChangeMessage(target, zoom),
       ),
     );
   }

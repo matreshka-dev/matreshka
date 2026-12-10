@@ -83,7 +83,6 @@ import { StackDependencies } from './components/server/stack/stack-config';
 import { StackComponent } from './components/server/stack/stack.component';
 import { PLATFORM } from './platforms/base/platform';
 import { platformProvider } from './platforms/platform-provider';
-import { registerBffToClientMessages } from './platforms/register-bff-to-client-messages';
 import { AndroidPlatform } from './platforms/targets/android';
 import { IosPlatform } from './platforms/targets/ios';
 import { EnvironmentService } from './services/environment.service';
@@ -282,7 +281,6 @@ export const appConfig: ApplicationConfig = {
     {
       provide: APP_INITIALIZER,
       useFactory: () => {
-        registerBffToClientMessages(); // Чтобы парсить сообщения от сервера
         const env = inject(EnvironmentService);
         const platform = inject(PLATFORM);
         return () => env.initConfig().pipe(combineLatestWith(platform.boot()));

@@ -1,16 +1,22 @@
-import type { ComponentCommandActionPayload } from "../../component-command-message";
-import { PingableComponentCommandMessage } from "../../pingable-component-command-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { textEditorFormatBlockMessageSchema } from "./text-editor-format-block-message.schema";
 
-export type TextEditorFormatBlockPayload = ComponentCommandActionPayload & {
-  tag: string;
-};
+export type TextEditorFormatBlockMessage = z.infer<
+  typeof textEditorFormatBlockMessageSchema
+>;
 
-export class TextEditorFormatBlockMessage extends PingableComponentCommandMessage<TextEditorFormatBlockPayload> {
-  static readonly type = "text-editor-format-block";
-  constructor(
-    target: string,
-    public override readonly payload: TextEditorFormatBlockPayload,
-  ) {
-    super(target, payload);
-  }
+export type TextEditorFormatBlockPayload =
+  TextEditorFormatBlockMessage["payload"];
+
+export function createTextEditorFormatBlockMessage(
+  target: string,
+  payload: TextEditorFormatBlockPayload,
+): TextEditorFormatBlockMessage {
+  return pingable<TextEditorFormatBlockMessage>({
+    type: BffToClientType.TextEditorFormatBlock,
+    target,
+    payload,
+  });
 }

@@ -1,3 +1,5 @@
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -10,12 +12,12 @@ import {
 } from '@angular/core';
 import { MapMarkerHorizontalAnchor } from '@matreshka/client-bff-protocol/enums/map-marker-horizontal-anchor';
 import { MapMarkerVerticalAnchor } from '@matreshka/client-bff-protocol/enums/map-marker-vertical-anchor';
-import { MapSetCenterMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-set-center-message';
-import { MapSetZoomMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-set-zoom-message';
-import { MapZoomInMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-zoom-in-message';
-import { MapZoomOutMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-zoom-out-message';
-import { MapCenterChangeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/map/map-center-change-message';
-import { MapZoomChangeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/map/map-zoom-change-message';
+import { type MapSetCenterMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-set-center-message';
+import { type MapSetZoomMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-set-zoom-message';
+import { type MapZoomInMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-zoom-in-message';
+import { type MapZoomOutMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-zoom-out-message';
+import { type MapCenterChangeMessage, createMapCenterChangeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/map/map-center-change-message';
+import { type MapZoomChangeMessage, createMapZoomChangeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/map/map-zoom-change-message';
 import type {
   MapConfig,
   SerializedMapMarker,
@@ -151,7 +153,7 @@ export class MapComponent extends NestedItemsHostComponent<
   override ngOnInit(): void {
     super.ngOnInit();
     this.componentCommandMessages$.subscribe((message) => {
-      if (message instanceof MapSetCenterMessage) {
+      if (isType(BffToClientType.MapSetCenter)(message)) {
         this.runComponentCommand(message, () => {
           this.currentCenter = this.yMapCenterFromLonLat(
             message.payload.longitude,
@@ -160,18 +162,18 @@ export class MapComponent extends NestedItemsHostComponent<
           );
           this.applyLocation();
         });
-      } else if (message instanceof MapSetZoomMessage) {
+      } else if (isType(BffToClientType.MapSetZoom)(message)) {
         this.runComponentCommand(message, () => {
           this.currentZoom = message.payload.zoom;
           this.applyLocation();
         });
-      } else if (message instanceof MapZoomInMessage) {
+      } else if (isType(BffToClientType.MapZoomIn)(message)) {
         this.runComponentCommand(message, () => {
           this.currentZoom =
             (this.currentZoom ?? this.config.properties.zoom) + 1;
           this.applyLocation();
         });
-      } else if (message instanceof MapZoomOutMessage) {
+      } else if (isType(BffToClientType.MapZoomOut)(message)) {
         this.runComponentCommand(message, () => {
           this.currentZoom =
             (this.currentZoom ?? this.config.properties.zoom) - 1;
@@ -267,14 +269,14 @@ export class MapComponent extends NestedItemsHostComponent<
                 'zoom-change',
                 this.componentInteractionMessage(
                   (target) =>
-                    new MapZoomChangeMessage(target, event.location.zoom),
+                    createMapZoomChangeMessage(target, event.location.zoom),
                 ),
               );
               this.interact(
                 'center-change',
                 this.componentInteractionMessage((target) => {
                   const alt = centerArr[2];
-                  return new MapCenterChangeMessage(target, {
+                  return createMapCenterChangeMessage(target, {
                     longitude: centerArr[0],
                     latitude: centerArr[1],
                     ...(alt !== undefined && !Number.isNaN(alt)

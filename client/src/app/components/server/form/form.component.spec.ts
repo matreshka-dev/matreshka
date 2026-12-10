@@ -1,8 +1,9 @@
+import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/server-component-class';
-import { FormSubmitMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/form/form-submit-message';
+import { type FormSubmitMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/form/form-submit-message';
 import type { FormConfig } from '@matreshka/client-bff-protocol/types/form-config';
 import { PLATFORM } from '../../../platforms/base/platform';
 import { TestPlatform } from '../../../platforms/tests/test-platform';
@@ -82,7 +83,7 @@ describe('FormComponent', () => {
     const [, factory] = interactSpy.mock.calls[0];
     const message = (factory as () => any)() as FormSubmitMessage;
 
-    expect(message).toBeInstanceOf(FormSubmitMessage);
+    expect(message.type).toBe(ClientToBffType.FormSubmit);
     // FormSubmitMessage не передаёт payload, идентификатор формы находится в scope
     expect(message.target).toBe(configId);
   });

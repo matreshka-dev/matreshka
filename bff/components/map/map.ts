@@ -1,8 +1,8 @@
 import { ServerComponentClass } from "@matreshka/client-bff-protocol/enums/server-component-class";
-import { MapSetCenterMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-set-center-message";
-import { MapSetZoomMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-set-zoom-message";
-import { MapZoomInMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-zoom-in-message";
-import { MapZoomOutMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-zoom-out-message";
+import { type MapSetCenterMessage, createMapSetCenterMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-set-center-message';
+import { type MapSetZoomMessage, createMapSetZoomMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-set-zoom-message';
+import { type MapZoomInMessage, createMapZoomInMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-zoom-in-message';
+import { type MapZoomOutMessage, createMapZoomOutMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-zoom-out-message';
 import { normalizeFlexItem } from "@matreshka/client-bff-protocol/types/flex-item";
 import type { MapConfig } from "@matreshka/client-bff-protocol/types/map-config";
 import type { NestedItemBase } from "@matreshka/client-bff-protocol/types/nested-item-base";
@@ -79,7 +79,7 @@ export class Map<
     return this.dispatchComponentCommand(
       instances,
       (target, actionScope) =>
-        new MapSetCenterMessage(target, { ...center, actionScope }),
+        createMapSetCenterMessage(target, { ...center, actionScope }),
     );
   }
 
@@ -87,21 +87,21 @@ export class Map<
     return this.dispatchComponentCommand(
       instances,
       (target, actionScope) =>
-        new MapSetZoomMessage(target, { zoom, actionScope }),
+        createMapSetZoomMessage(target, { zoom, actionScope }),
     );
   }
 
   zoomIn(instances?: ComponentInstance[]) {
     return this.dispatchComponentCommand(
       instances,
-      (target, actionScope) => new MapZoomInMessage(target, { actionScope }),
+      (target, actionScope) => createMapZoomInMessage(target, { actionScope }),
     );
   }
 
   zoomOut(instances?: ComponentInstance[]) {
     return this.dispatchComponentCommand(
       instances,
-      (target, actionScope) => new MapZoomOutMessage(target, { actionScope }),
+      (target, actionScope) => createMapZoomOutMessage(target, { actionScope }),
     );
   }
 

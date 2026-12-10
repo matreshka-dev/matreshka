@@ -1,8 +1,9 @@
+import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/server-component-class';
-import { FilePickerSelectMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/file-picker/file-picker-select-message';
+import { type FilePickerSelectMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/file-picker/file-picker-select-message';
 import type { FilePickerConfig } from '@matreshka/client-bff-protocol/types/file-picker-config';
 import { TestPlatform } from '../../../../app/platforms/tests/test-platform';
 import { PLATFORM, type Platform } from '../../../platforms/base/platform';
@@ -114,7 +115,7 @@ describe('FilePickerComponent', () => {
     expect(interactSpy).toHaveBeenCalledWith('select', expect.any(Function));
     const [, selectFactory] = interactSpy.mock.calls[0];
     const selectMessage = (selectFactory as () => FilePickerSelectMessage)();
-    expect(selectMessage).toBeInstanceOf(FilePickerSelectMessage);
+    expect(selectMessage.type).toBe(ClientToBffType.FilePickerSelect);
     expect(selectMessage.payload.files).toHaveLength(1);
     expect(selectMessage.payload.files[0]).toEqual(
       expect.objectContaining({

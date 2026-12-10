@@ -1,29 +1,25 @@
 import { inject } from '@angular/core';
 import { SwPush } from '@angular/service-worker';
 import { PlatformId } from '@matreshka/client-bff-protocol/enums/platform-id';
-import {
-  HandshakeMessage as BffHandshakeMessage,
-  HandshakePayload,
-} from '@matreshka/client-bff-protocol/messages/bff-to-client/app/handshake-message';
-import { BrowserAddEventToCalendarMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-add-event-to-calendar-message';
-import { BrowserDownloadCsvContentMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-download-csv-content-message';
-import { BrowserDownloadFileMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-download-file-message';
-import { BrowserGetGeolocationMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-get-geolocation-message';
-import { BrowserOpenFileMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-open-file-message';
-import { BrowserRequestPushNotificationsMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-request-push-notifications-message';
-import { BrowserShareMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-share-message';
-import { DisablePrivacyModeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/disable-privacy-mode-message';
-import { EnablePrivacyModeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/enable-privacy-mode-message';
-import { PlatformEnumerateDevicesMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-enumerate-devices-message';
-import { PlatformWebAuthnCreateCredentialMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-webauthn-create-credential-message';
-import { PlatformWebAuthnGetCredentialMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-webauthn-get-credential-message';
-import { ErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
-import { BrowserGetGeolocationSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/browser/browser-get-geolocation-success-message';
-import { BrowserRequestPushNotificationsActionGrantedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/browser/browser-request-push-notifications-action-granted-message';
-import {
-  PlatformEnumeratedDevice,
-  PlatformEnumerateDevicesSuccessMessage,
-} from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-enumerate-devices-success-message';
+import { type HandshakeMessage as BffHandshakeMessage, HandshakePayload } from '@matreshka/client-bff-protocol/messages/bff-to-client/app/handshake-message';
+import { type BrowserAddEventToCalendarMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-add-event-to-calendar-message';
+import { type BrowserDownloadCsvContentMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-download-csv-content-message';
+import { type BrowserDownloadFileMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-download-file-message';
+import { type BrowserGetGeolocationMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-get-geolocation-message';
+import { type BrowserOpenFileMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-open-file-message';
+import { type BrowserRequestPushNotificationsMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-request-push-notifications-message';
+import { type BrowserShareMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-share-message';
+import { type DisablePrivacyModeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/disable-privacy-mode-message';
+import { type EnablePrivacyModeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/enable-privacy-mode-message';
+import { type PlatformEnumerateDevicesMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-enumerate-devices-message';
+import { type PlatformWebAuthnCreateCredentialMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-webauthn-create-credential-message';
+import { type PlatformWebAuthnGetCredentialMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-webauthn-get-credential-message';
+import { type ErrorMessage, createErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
+import { type BrowserGetGeolocationSuccessMessage, createBrowserGetGeolocationSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/browser/browser-get-geolocation-success-message';
+import { type BrowserRequestPushNotificationsActionGrantedMessage, createBrowserRequestPushNotificationsActionGrantedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/browser/browser-request-push-notifications-action-granted-message';
+import { type PlatformEnumerateDevicesSuccessMessage, createPlatformEnumerateDevicesSuccessMessage, PlatformEnumeratedDevice } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-enumerate-devices-success-message';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   concat,
   defer,
@@ -205,23 +201,23 @@ export class BrowserPlatform extends WebPlatform {
   override async boot(): Promise<this> {
     await super.boot();
     this.postman.incomingMessage$.subscribe((message) => {
-      if (message instanceof BffHandshakeMessage) {
+      if (isType(BffToClientType.Handshake)(message)) {
         this.init(message.payload.settings);
         return;
       }
-      if (message instanceof EnablePrivacyModeMessage) {
+      if (isType(BffToClientType.EnablePrivacyMode)(message)) {
         this.runPlatformAction(message.target, () => this.enablePrivacyMode());
         return;
       }
-      if (message instanceof DisablePrivacyModeMessage) {
+      if (isType(BffToClientType.DisablePrivacyMode)(message)) {
         this.runPlatformAction(message.target, () => this.disablePrivacyMode());
         return;
       }
-      if (message instanceof BrowserGetGeolocationMessage) {
+      if (isType(BffToClientType.BrowserGetGeolocation)(message)) {
         navigator.geolocation.getCurrentPosition(
           (success) => {
             this.postman.outcomingMessage$.next(
-              new BrowserGetGeolocationSuccessMessage(message.target, {
+              createBrowserGetGeolocationSuccessMessage(message.target, {
                 latitude: success.coords.latitude,
                 longitude: success.coords.longitude,
               }),
@@ -229,7 +225,7 @@ export class BrowserPlatform extends WebPlatform {
           },
           (error) => {
             this.postman.outcomingMessage$.next(
-              new ErrorMessage(message.target, {
+              createErrorMessage(message.target, {
                 message: error.message,
               }),
             );
@@ -237,49 +233,49 @@ export class BrowserPlatform extends WebPlatform {
         );
         return;
       }
-      if (message instanceof BrowserAddEventToCalendarMessage) {
+      if (isType(BffToClientType.BrowserAddEventToCalendar)(message)) {
         this.runPlatformAction(message.target, () => {
           this.addEventToCalendar(message.payload);
         });
         return;
       }
-      if (message instanceof BrowserDownloadCsvContentMessage) {
+      if (isType(BffToClientType.BrowserDownloadCsvContent)(message)) {
         this.runPlatformAction(message.target, () => {
           this.saveCsvContent(message.payload);
         });
         return;
       }
-      if (message instanceof BrowserShareMessage) {
+      if (isType(BffToClientType.BrowserShare)(message)) {
         this.runPlatformAction(message.target, () =>
           this.share(message.payload),
         );
         return;
       }
-      if (message instanceof BrowserDownloadFileMessage) {
+      if (isType(BffToClientType.BrowserDownloadFile)(message)) {
         this.runPlatformAction(message.target, () =>
           this.downloadFile(message.payload),
         );
         return;
       }
-      if (message instanceof BrowserOpenFileMessage) {
+      if (isType(BffToClientType.BrowserOpenFile)(message)) {
         this.runPlatformAction(message.target, () =>
           this.openFileAsync(message.payload),
         );
         return;
       }
-      if (message instanceof BrowserRequestPushNotificationsMessage) {
+      if (isType(BffToClientType.BrowserRequestPushNotifications)(message)) {
         this.requestPushNotifications(message);
         return;
       }
-      if (message instanceof PlatformEnumerateDevicesMessage) {
+      if (isType(BffToClientType.PlatformEnumerateDevices)(message)) {
         this.enumerateMediaDevices(message.target);
         return;
       }
-      if (message instanceof PlatformWebAuthnCreateCredentialMessage) {
+      if (isType(BffToClientType.PlatformWebAuthnCreateCredential)(message)) {
         handlePlatformWebAuthnCreateCredentialMessage(this.postman, message);
         return;
       }
-      if (message instanceof PlatformWebAuthnGetCredentialMessage) {
+      if (isType(BffToClientType.PlatformWebAuthnGetCredential)(message)) {
         handlePlatformWebAuthnGetCredentialMessage(this.postman, message);
         return;
       }
@@ -320,13 +316,13 @@ export class BrowserPlatform extends WebPlatform {
       });
 
       this.postman.outcomingMessage$.next(
-        new PlatformEnumerateDevicesSuccessMessage(scope, {
+        createPlatformEnumerateDevicesSuccessMessage(scope, {
           devices: normalized,
         }),
       );
     } catch (e: any) {
       this.postman.outcomingMessage$.next(
-        new ErrorMessage(scope, {
+        createErrorMessage(scope, {
           message: e instanceof Error ? e.message : String(e),
         }),
       );
@@ -385,7 +381,7 @@ export class BrowserPlatform extends WebPlatform {
         .requestSubscription({ serverPublicKey: message.payload.publicKey })
         .then((subscription) => {
           this.postman.outcomingMessage$.next(
-            new BrowserRequestPushNotificationsActionGrantedMessage(
+            createBrowserRequestPushNotificationsActionGrantedMessage(
               message.target,
               { subscription },
             ),
@@ -393,7 +389,7 @@ export class BrowserPlatform extends WebPlatform {
         })
         .catch((e) => {
           this.postman.outcomingMessage$.next(
-            new ErrorMessage(message.target, {
+            createErrorMessage(message.target, {
               message: e.toString(),
             }),
           );

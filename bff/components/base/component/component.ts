@@ -1,7 +1,10 @@
 import { ColorRole } from "@matreshka/client-bff-protocol/enums/color-role";
 import { ServerComponentClass } from "@matreshka/client-bff-protocol/enums/server-component-class";
-import { ComponentCommandMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/component-command-message";
-import { ComponentInteractionMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/components/component-interaction-message";
+import { type ComponentCommandMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/component-command-message";
+import {
+  getEventType,
+  isComponentInteractionMessage,
+} from "@matreshka/client-bff-protocol/messages/client-to-bff/components/component-interaction-message";
 import { ColorToken } from "@matreshka/client-bff-protocol/types/color-token";
 import type { ServerComponentConfig } from "@matreshka/client-bff-protocol/types/server-component-config";
 import type { ServerComponentInteraction } from "@matreshka/client-bff-protocol/types/server-component-interaction";
@@ -448,7 +451,7 @@ export abstract class Component<
     sub.add(
       client.incomingMessage$
         .pipe(
-          filter((message) => message instanceof ComponentInteractionMessage),
+          filter((message) => isComponentInteractionMessage(message)),
           filter((message) => componentBaseId(message.target) === this.id), // Потому что в идентификаторе компонента теперь присутствутет порядковый суффикс
         )
         .subscribe(
@@ -458,7 +461,7 @@ export abstract class Component<
             );
             if (!instance) {
               client.error$.next(
-                `Component interaction call, component instance not found. Component class: ${this.class()}, interaction type: ${message.eventType}`,
+                `Component interaction call, component instance not found. Component class: ${this.class()}, interaction type: ${getEventType(message)}`,
               );
               return;
             }
@@ -469,10 +472,10 @@ export abstract class Component<
               return;
             }
             this.emitInteraction(
-              message.eventType,
+              getEventType(message),
               message.payload,
               instance,
-              message.getHandlers(),
+              message.handlers,
             );
           }),
         ),

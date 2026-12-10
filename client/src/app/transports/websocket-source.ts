@@ -1,4 +1,4 @@
-import { BffToClientMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message';
+import { type BffToClientMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message';
 import { Subscription, timer } from 'rxjs';
 import { Source } from './source';
 

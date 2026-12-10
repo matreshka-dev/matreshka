@@ -1,12 +1,11 @@
 import { MediaKind } from '@matreshka/client-bff-protocol/enums/media-kind';
-import type { AnyBffToClientMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message';
-import { PlatformGetDisplayMediaMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-get-display-media-message';
-import { PlatformGetUserMediaMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-get-user-media-message';
-import { PlatformMediaStreamStopMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-media-stream-stop-message';
-import {
-  PlatformMediaStreamSuccessMessage,
-  type PlatformMediaStreamTrackInfo,
-} from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-media-stream-success-message';
+import { type AnyBffToClientMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message';
+import { type PlatformGetDisplayMediaMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-get-display-media-message';
+import { type PlatformGetUserMediaMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-get-user-media-message';
+import { type PlatformMediaStreamStopMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-media-stream-stop-message';
+import { type PlatformMediaStreamSuccessMessage, createPlatformMediaStreamSuccessMessage, type PlatformMediaStreamTrackInfo } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-media-stream-success-message';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   completeTargetedAction,
   failTargetedAction,
@@ -22,15 +21,15 @@ export class MediaStreamService {
   constructor(private readonly postman: PostmanService) {}
 
   handle(message: AnyBffToClientMessage): boolean {
-    if (message instanceof PlatformGetUserMediaMessage) {
+    if (isType(BffToClientType.PlatformGetUserMedia)(message)) {
       void this.getUserMedia(message);
       return true;
     }
-    if (message instanceof PlatformGetDisplayMediaMessage) {
+    if (isType(BffToClientType.PlatformGetDisplayMedia)(message)) {
       void this.getDisplayMedia(message);
       return true;
     }
-    if (message instanceof PlatformMediaStreamStopMessage) {
+    if (isType(BffToClientType.PlatformMediaStreamStop)(message)) {
       void this.stop(message);
       return true;
     }
@@ -94,7 +93,7 @@ export class MediaStreamService {
     stream: MediaStream,
   ): void {
     this.postman.outcomingMessage$.next(
-      new PlatformMediaStreamSuccessMessage(target, {
+      createPlatformMediaStreamSuccessMessage(target, {
         streamId,
         tracks: stream.getTracks().map(toTrackInfo),
       }),

@@ -1,3 +1,5 @@
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -15,21 +17,21 @@ import { ServerInputComponent } from '../server-input-component';
 
 import { WINDOW } from '../../../../tokens/window';
 
-import { TextEditorFormatBlockMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-format-block-message';
-import { TextEditorInsertHtmlMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-insert-html-message';
-import { TextEditorInsertOrderedListMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-insert-ordered-list-message';
-import { TextEditorInsertUnorderedListMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-insert-unordered-list-message';
-import { TextEditorJustifyCenterMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-justify-center-message';
-import { TextEditorJustifyFullMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-justify-full-message';
-import { TextEditorJustifyLeftMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-justify-left-message';
-import { TextEditorJustifyRightMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-justify-right-message';
-import { TextEditorRedoMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-redo-message';
-import { TextEditorSuperscriptMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-superscript-message';
-import { TextEditorToggleBoldMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-toggle-bold-message';
-import { TextEditorToggleItalicMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-toggle-italic-message';
-import { TextEditorToggleUnderlineMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-toggle-underline-message';
-import { TextEditorUndoMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-undo-message';
-import { TextEditorSelectionChangeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/text-editor/text-editor-selection-change-message';
+import { type TextEditorFormatBlockMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-format-block-message';
+import { type TextEditorInsertHtmlMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-insert-html-message';
+import { type TextEditorInsertOrderedListMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-insert-ordered-list-message';
+import { type TextEditorInsertUnorderedListMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-insert-unordered-list-message';
+import { type TextEditorJustifyCenterMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-justify-center-message';
+import { type TextEditorJustifyFullMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-justify-full-message';
+import { type TextEditorJustifyLeftMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-justify-left-message';
+import { type TextEditorJustifyRightMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-justify-right-message';
+import { type TextEditorRedoMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-redo-message';
+import { type TextEditorSuperscriptMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-superscript-message';
+import { type TextEditorToggleBoldMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-toggle-bold-message';
+import { type TextEditorToggleItalicMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-toggle-italic-message';
+import { type TextEditorToggleUnderlineMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-toggle-underline-message';
+import { type TextEditorUndoMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-undo-message';
+import { type TextEditorSelectionChangeMessage, createTextEditorSelectionChangeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/text-editor/text-editor-selection-change-message';
 import type { ServerComponentInteraction } from '@matreshka/client-bff-protocol/types/server-component-interaction';
 
 @Component({
@@ -122,72 +124,72 @@ export class TextEditorComponent
     //     }
     //   });
     this.componentCommandMessages$.subscribe((message) => {
-      if (message instanceof TextEditorInsertHtmlMessage) {
+      if (isType(BffToClientType.TextEditorInsertHtml)(message)) {
         this.runComponentCommand(message, () => {
           this.focusInput();
           this.document.execCommand('insertHTML', false, message.payload.value);
         });
-      } else if (message instanceof TextEditorToggleItalicMessage) {
+      } else if (isType(BffToClientType.TextEditorToggleItalic)(message)) {
         this.runComponentCommand(message, () => {
           this.focusInput();
           this.document.execCommand('italic', false);
         });
-      } else if (message instanceof TextEditorToggleBoldMessage) {
+      } else if (isType(BffToClientType.TextEditorToggleBold)(message)) {
         this.runComponentCommand(message, () => {
           this.focusInput();
           this.document.execCommand('bold', false);
         });
-      } else if (message instanceof TextEditorToggleUnderlineMessage) {
+      } else if (isType(BffToClientType.TextEditorToggleUnderline)(message)) {
         this.runComponentCommand(message, () => {
           this.focusInput();
           this.document.execCommand('underline', false);
         });
-      } else if (message instanceof TextEditorUndoMessage) {
+      } else if (isType(BffToClientType.TextEditorUndo)(message)) {
         this.runComponentCommand(message, () => {
           this.focusInput();
           this.document.execCommand('undo', false);
         });
-      } else if (message instanceof TextEditorRedoMessage) {
+      } else if (isType(BffToClientType.TextEditorRedo)(message)) {
         this.runComponentCommand(message, () => {
           this.focusInput();
           this.document.execCommand('redo', false);
         });
-      } else if (message instanceof TextEditorSuperscriptMessage) {
+      } else if (isType(BffToClientType.TextEditorSuperscript)(message)) {
         this.runComponentCommand(message, () => {
           this.focusInput();
           this.document.execCommand('superscript', false);
         });
-      } else if (message instanceof TextEditorInsertOrderedListMessage) {
+      } else if (isType(BffToClientType.TextEditorInsertOrderedList)(message)) {
         this.runComponentCommand(message, () => {
           this.focusInput();
           this.document.execCommand('insertOrderedList', false);
         });
-      } else if (message instanceof TextEditorInsertUnorderedListMessage) {
+      } else if (isType(BffToClientType.TextEditorInsertUnorderedList)(message)) {
         this.runComponentCommand(message, () => {
           this.focusInput();
           this.document.execCommand('insertUnorderedList', false);
         });
-      } else if (message instanceof TextEditorJustifyLeftMessage) {
+      } else if (isType(BffToClientType.TextEditorJustifyLeft)(message)) {
         this.runComponentCommand(message, () => {
           this.focusInput();
           this.document.execCommand('justifyLeft', false);
         });
-      } else if (message instanceof TextEditorJustifyCenterMessage) {
+      } else if (isType(BffToClientType.TextEditorJustifyCenter)(message)) {
         this.runComponentCommand(message, () => {
           this.focusInput();
           this.document.execCommand('justifyCenter', false);
         });
-      } else if (message instanceof TextEditorJustifyRightMessage) {
+      } else if (isType(BffToClientType.TextEditorJustifyRight)(message)) {
         this.runComponentCommand(message, () => {
           this.focusInput();
           this.document.execCommand('justifyRight', false);
         });
-      } else if (message instanceof TextEditorJustifyFullMessage) {
+      } else if (isType(BffToClientType.TextEditorJustifyFull)(message)) {
         this.runComponentCommand(message, () => {
           this.focusInput();
           this.document.execCommand('justifyFull', false);
         });
-      } else if (message instanceof TextEditorFormatBlockMessage) {
+      } else if (isType(BffToClientType.TextEditorFormatBlock)(message)) {
         this.runComponentCommand(message, () => {
           this.focusInput();
           this.document.execCommand('formatBlock', false, message.payload.tag);
@@ -259,7 +261,7 @@ export class TextEditorComponent
         'selection-change',
         this.componentInteractionMessage(
           (target) =>
-            new TextEditorSelectionChangeMessage(target, newSelection),
+            createTextEditorSelectionChangeMessage(target, newSelection),
         ),
       );
     }

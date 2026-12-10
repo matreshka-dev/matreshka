@@ -1,7 +1,7 @@
 {
   "name": "@matreshka/bff",
   "version": "0.46.0",
-  "description": "Matreshka BFF: server-driven UI runtime — routing, pages, context, component DSL, and platform APIs",
+  "description": "Matreshka BFF: server-driven UI runtime \u2014 routing, pages, context, component DSL, and platform APIs",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [

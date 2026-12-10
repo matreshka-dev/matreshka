@@ -1,6 +1,8 @@
-import { PlatformWebAuthnCreateCredentialMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-webauthn-create-credential-message";
-import { ErrorMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/error-message";
-import { PlatformWebAuthnCreateCredentialSuccessMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-webauthn-create-credential-success-message";
+import { BffToClientType } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type";
+import { type PlatformWebAuthnCreateCredentialMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-webauthn-create-credential-message";
+import { createErrorMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/error-message";
+import { createPlatformWebAuthnCreateCredentialSuccessMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-webauthn-create-credential-success-message";
+import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import { firstValueFrom } from "rxjs";
 import { describe, expect, it } from "vitest";
 import { Client } from "../../../core/session/client";
@@ -12,7 +14,7 @@ describe("Platform WebAuthn", () => {
     const platform = new BrowserPlatform(client);
     const outgoing: PlatformWebAuthnCreateCredentialMessage[] = [];
     client.outcomingMessage$.subscribe((message) => {
-      if (message instanceof PlatformWebAuthnCreateCredentialMessage) {
+      if (isType(BffToClientType.PlatformWebAuthnCreateCredential)(message)) {
         outgoing.push(message);
       }
     });
@@ -37,12 +39,12 @@ describe("Platform WebAuthn", () => {
     if (!sent) {
       return;
     }
-    expect(sent).toBeInstanceOf(PlatformWebAuthnCreateCredentialMessage);
+    expect(sent.type).toBe(BffToClientType.PlatformWebAuthnCreateCredential);
     expect(sent.target).toMatch(/^platform-action-/);
     expect(sent.payload.optionsJSON).toEqual(optionsJSON);
 
     client.incomingMessage$.next(
-      new PlatformWebAuthnCreateCredentialSuccessMessage(sent.target, {
+      createPlatformWebAuthnCreateCredentialSuccessMessage(sent.target, {
         credentialJSON: {
           id: "id",
           rawId: "rawId",
@@ -66,7 +68,7 @@ describe("Platform WebAuthn", () => {
     const platform = new BrowserPlatform(client);
     const outgoing: PlatformWebAuthnCreateCredentialMessage[] = [];
     client.outcomingMessage$.subscribe((message) => {
-      if (message instanceof PlatformWebAuthnCreateCredentialMessage) {
+      if (isType(BffToClientType.PlatformWebAuthnCreateCredential)(message)) {
         outgoing.push(message);
       }
     });
@@ -87,7 +89,7 @@ describe("Platform WebAuthn", () => {
       return;
     }
     client.incomingMessage$.next(
-      new ErrorMessage(scope, { message: "User cancelled" }),
+      createErrorMessage(scope, { message: "User cancelled" }),
     );
 
     await expect(credentialPromise).rejects.toThrow("User cancelled");

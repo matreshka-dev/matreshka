@@ -1,54 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { BffMessage } from "./bff-to-gateway/bff-message";
-import { parseBffToGatewayMessage } from "./bff-to-gateway/parse-bff-to-gateway-message";
-import { ClientMessage } from "./gateway-to-bff/client-message";
-import { ConnectedMessage } from "./gateway-to-bff/connected-message";
-import { parseGatewayToBffMessage } from "./gateway-to-bff/parse-gateway-to-bff-message";
-import { SessionOpenMessage } from "./gateway-to-bff/session-open-message";
-import { registerGatewayMessages } from "./register-gateway-messages";
-
-registerGatewayMessages();
+import type { BffToGatewayMessage } from "./bff-to-gateway";
+import type { GatewayToBffMessage } from "./gateway-to-bff";
+import { isTargeted, isType } from "./message";
+import { BffToGatewayType, GatewayToBffType } from "./message-type";
 
 describe("gateway messages", () => {
-  it("roundtrips gateway → BFF messages", () => {
-    const cases = [
-      new ConnectedMessage({ bffId: "1", applicationIds: ["localhost:4200"] }),
-      new SessionOpenMessage({ sessionId: "session-1" }),
-      new SessionOpenMessage({
-        sessionId: "session-2",
-        reconnectToken: "token-123",
-      }),
-      new ClientMessage({
-        sessionId: "session-1",
-        message: '{"type":"handshake"}',
-      }),
-    ];
+  it("roundtrips through JSON without any wrapper", () => {
+    const message: GatewayToBffMessage = {
+      type: GatewayToBffType.SessionOpen,
+      payload: { sessionId: "s1", reconnectToken: "t" },
+    };
+    expect(JSON.parse(JSON.stringify(message))).toEqual(message);
 
-    for (const message of cases) {
-      const parsed = parseGatewayToBffMessage(
-        JSON.parse(JSON.stringify(message.toJSON())),
-      );
-      expect(parsed.toJSON()).toEqual(message.toJSON());
+    const out: BffToGatewayMessage = {
+      type: BffToGatewayType.BffMessage,
+      payload: { sessionId: "s1", message: "{}" },
+    };
+    expect(JSON.parse(JSON.stringify(out))).toEqual(out);
+  });
+
+  it("narrows by type", () => {
+    const message = {
+      type: GatewayToBffType.ClientMessage,
+      payload: { sessionId: "s1", message: "{}" },
+    } as GatewayToBffMessage;
+
+    expect(isType(GatewayToBffType.SessionClose)(message)).toBe(false);
+    if (isType(GatewayToBffType.ClientMessage)(message)) {
+      expect(message.payload.message).toBe("{}");
     }
-  });
-
-  it("roundtrips BFF → gateway messages", () => {
-    const message = new BffMessage({
-      sessionId: "session-1",
-      message: '{"type":"page"}',
-    });
-    const parsed = parseBffToGatewayMessage(
-      JSON.parse(JSON.stringify(message.toJSON())),
-    );
-    expect(parsed.toJSON()).toEqual(message.toJSON());
-  });
-
-  it("throws for unregistered message type", () => {
-    expect(() =>
-      parseGatewayToBffMessage({
-        type: "unknown",
-        payload: {},
-      }),
-    ).toThrow("Message type unknown not registered");
+    expect(isTargeted(message)).toBe(false);
   });
 });

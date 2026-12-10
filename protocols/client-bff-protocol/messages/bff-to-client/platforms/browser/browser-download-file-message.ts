@@ -1,16 +1,21 @@
-import { PingableTargetedBffToClientMessage } from "../../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { browserDownloadFileMessageSchema } from "./browser-download-file-message.schema";
 
-export type BrowserDownloadFilePayload = {
-  url: string;
-  filename: string;
-};
+export type BrowserDownloadFileMessage = z.infer<
+  typeof browserDownloadFileMessageSchema
+>;
 
-export class BrowserDownloadFileMessage extends PingableTargetedBffToClientMessage<BrowserDownloadFilePayload> {
-  static readonly type = "browser-download-file";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: BrowserDownloadFilePayload,
-  ) {
-    super(target, payload);
-  }
+export type BrowserDownloadFilePayload = BrowserDownloadFileMessage["payload"];
+
+export function createBrowserDownloadFileMessage(
+  target: string,
+  payload: BrowserDownloadFilePayload,
+): BrowserDownloadFileMessage {
+  return pingable<BrowserDownloadFileMessage>({
+    type: BffToClientType.BrowserDownloadFile,
+    target,
+    payload,
+  });
 }

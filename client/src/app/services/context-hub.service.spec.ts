@@ -1,3 +1,5 @@
+import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -6,15 +8,10 @@ import { ContextHubService } from './context-hub.service';
 import { PostmanService } from './postman.service';
 import { TestPostmanService } from './tests/test-postman.service';
 
-import {
-  ContextInitMessage as BffContextInitMessage,
-  ContextValuesMessage as BffContextValuesMessage,
-  ContextDestroyMessage,
-  type ContextDiffNode,
-} from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
-import { ClientToBffMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message';
-import { ContextInitMessage as ClientToBffContextInitMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/context/context-init-message';
-import { ContextValuesMessage as ClientToBffContextValuesMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/context/context-values-message';
+import { type ContextInitMessage as BffContextInitMessage, type ContextValuesMessage as BffContextValuesMessage, type ContextDestroyMessage, createContextInitMessage, createContextValuesMessage, createContextDestroyMessage, type ContextDiffNode } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
+import { type ClientToBffMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message';
+import { type ContextInitMessage as ClientToBffContextInitMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/context/context-init-message';
+import { type ContextValuesMessage as ClientToBffContextValuesMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/context/context-values-message';
 import { ContextChangeEvent } from '../types/context-change-event';
 
 describe('Контекст', () => {
@@ -62,7 +59,7 @@ describe('Контекст', () => {
     // Клиент отправляет запрос на инициализацию контекста
     expect(sentMessages).toHaveLength(1);
     const initMessage = sentMessages[0] as ClientToBffContextInitMessage;
-    expect(initMessage).toBeInstanceOf(ClientToBffContextInitMessage);
+    expect(initMessage.type).toBe(ClientToBffType.ContextInit);
     expect(initMessage.target).toBe(contextId);
 
     // До ответа сервера контекст не загружен
@@ -72,7 +69,7 @@ describe('Контекст', () => {
     // Сервер присылает значения контекста
     const initialValues = { field: 1 };
     postman.incomingMessage$.next(
-      new BffContextInitMessage(contextId, initialValues),
+      createContextInitMessage(contextId, initialValues),
     );
 
     // После инициализации контекст загружен и observable инициализации срабатывает
@@ -94,7 +91,7 @@ describe('Контекст', () => {
     expect(service.loaded(contextId)).toBe(false);
 
     postman.incomingMessage$.next(
-      new BffContextInitMessage(contextId, { foo: 'bar' }),
+      createContextInitMessage(contextId, { foo: 'bar' }),
     );
 
     expect(service.loaded(contextId)).toBe(true);
@@ -105,7 +102,7 @@ describe('Контекст', () => {
 
     service.init$(contextId);
     postman.incomingMessage$.next(
-      new BffContextInitMessage(contextId, {
+      createContextInitMessage(contextId, {
         simple: 1,
         nested: { value: 42 },
       }),
@@ -120,7 +117,7 @@ describe('Контекст', () => {
 
     service.init$(contextId);
     postman.incomingMessage$.next(
-      new BffContextInitMessage(contextId, {
+      createContextInitMessage(contextId, {
         simple: 1,
         nested: { value: 42 },
       }),
@@ -135,7 +132,7 @@ describe('Контекст', () => {
 
     service.init$(contextId);
     postman.incomingMessage$.next(
-      new BffContextInitMessage(contextId, {
+      createContextInitMessage(contextId, {
         keyName: 'target',
         target: 'same-context-value',
       }),
@@ -150,7 +147,7 @@ describe('Контекст', () => {
 
     service.init$(contextId);
     postman.incomingMessage$.next(
-      new BffContextInitMessage(contextId, {
+      createContextInitMessage(contextId, {
         defaultKey: 'default-value',
       }),
     );
@@ -169,12 +166,12 @@ describe('Контекст', () => {
     service.init$(mainId);
 
     postman.incomingMessage$.next(
-      new BffContextInitMessage(otherId, {
+      createContextInitMessage(otherId, {
         keyName: 'field',
       }),
     );
     postman.incomingMessage$.next(
-      new BffContextInitMessage(mainId, {
+      createContextInitMessage(mainId, {
         field: 'cross-context-value',
       }),
     );
@@ -193,17 +190,17 @@ describe('Контекст', () => {
     service.init$(mainId);
 
     postman.incomingMessage$.next(
-      new BffContextInitMessage(ctxB, {
+      createContextInitMessage(ctxB, {
         keyName: 'field',
       }),
     );
     postman.incomingMessage$.next(
-      new BffContextInitMessage(ctxA, {
+      createContextInitMessage(ctxA, {
         nestedPath: '@{ctx-b.keyName}',
       }),
     );
     postman.incomingMessage$.next(
-      new BffContextInitMessage(mainId, {
+      createContextInitMessage(mainId, {
         field: 'nested-cross-context-value',
       }),
     );
@@ -217,7 +214,7 @@ describe('Контекст', () => {
 
     service.init$(contextId);
     postman.incomingMessage$.next(
-      new BffContextInitMessage(contextId, {
+      createContextInitMessage(contextId, {
         existing: 'value',
       }),
     );
@@ -238,7 +235,7 @@ describe('Контекст', () => {
 
     service.init$(contextId);
     postman.incomingMessage$.next(
-      new BffContextInitMessage(contextId, { field: 1 }),
+      createContextInitMessage(contextId, { field: 1 }),
     );
 
     const changeEvents: ContextChangeEvent[] = [];
@@ -252,7 +249,7 @@ describe('Контекст', () => {
       field: 2,
     };
     postman.incomingMessage$.next(
-      new BffContextValuesMessage(contextId, serverDiff),
+      createContextValuesMessage(contextId, serverDiff),
     );
 
     expect(service.value('ctx-server-change.field')).toBe(2);
@@ -273,14 +270,14 @@ describe('Контекст', () => {
 
     service.init$(contextId);
     postman.incomingMessage$.next(
-      new BffContextInitMessage(contextId, { items: ['A', 'C'] }),
+      createContextInitMessage(contextId, { items: ['A', 'C'] }),
     );
 
     const changeEvents: ContextChangeEvent[] = [];
     service.change$.subscribe((event) => changeEvents.push(event));
 
     postman.incomingMessage$.next(
-      new BffContextValuesMessage(contextId, {
+      createContextValuesMessage(contextId, {
         items: { $insert: [[1, ['B']]] },
       }),
     );
@@ -298,13 +295,13 @@ describe('Контекст', () => {
     const contextId = 'ctx-server-new-object';
 
     service.init$(contextId);
-    postman.incomingMessage$.next(new BffContextInitMessage(contextId, {}));
+    postman.incomingMessage$.next(createContextInitMessage(contextId, {}));
 
     const changeEvents: ContextChangeEvent[] = [];
     service.change$.subscribe((event) => changeEvents.push(event));
 
     postman.incomingMessage$.next(
-      new BffContextValuesMessage(contextId, {
+      createContextValuesMessage(contextId, {
         'id31@1': { index: '30' },
       }),
     );
@@ -323,14 +320,14 @@ describe('Контекст', () => {
 
     service.init$(contextId);
     postman.incomingMessage$.next(
-      new BffContextInitMessage(contextId, { items: [1, 2] }),
+      createContextInitMessage(contextId, { items: [1, 2] }),
     );
 
     const changeEvents: ContextChangeEvent[] = [];
     service.change$.subscribe((event) => changeEvents.push(event));
 
     postman.incomingMessage$.next(
-      new BffContextValuesMessage(contextId, {
+      createContextValuesMessage(contextId, {
         items: { $remove: [9] },
       }),
     );
@@ -349,7 +346,7 @@ describe('Контекст', () => {
 
     service.init$(contextId);
     postman.incomingMessage$.next(
-      new BffContextInitMessage(contextId, { field: 1 }),
+      createContextInitMessage(contextId, { field: 1 }),
     );
 
     const changeEvents: ContextChangeEvent[] = [];
@@ -367,7 +364,7 @@ describe('Контекст', () => {
 
     expect(sentMessages).toHaveLength(1);
     const sentMessage = sentMessages[0] as ClientToBffContextValuesMessage;
-    expect(sentMessage).toBeInstanceOf(ClientToBffContextValuesMessage);
+    expect(sentMessage.type).toBe(ClientToBffType.ContextValues);
     expect(sentMessage.target).toBe(contextId);
     expect(sentMessage.payload).toEqual(clientChange);
 
@@ -392,7 +389,7 @@ describe('Контекст', () => {
 
     service.init$(contextId);
     postman.incomingMessage$.next(
-      new BffContextInitMessage(contextId, { hovered: false }),
+      createContextInitMessage(contextId, { hovered: false }),
     );
     sentMessages.length = 0;
 
@@ -422,7 +419,7 @@ describe('Контекст', () => {
 
     expect(secondInit$).toBe(firstInit$);
     expect(sentMessages).toHaveLength(1);
-    expect(sentMessages[0]).toBeInstanceOf(ClientToBffContextInitMessage);
+    expect(sentMessages[0].type).toBe(ClientToBffType.ContextInit);
 
     const firstValues: boolean[] = [];
     const firstSubscription = firstInit$.subscribe((value) =>
@@ -431,7 +428,7 @@ describe('Контекст', () => {
     expect(firstValues).toEqual([]);
 
     postman.incomingMessage$.next(
-      new BffContextInitMessage(contextId, { value: 1 }),
+      createContextInitMessage(contextId, { value: 1 }),
     );
 
     expect(firstValues).toEqual([true]);
@@ -461,7 +458,7 @@ describe('Контекст', () => {
 
     service.init$(contextId);
     postman.incomingMessage$.next(
-      new BffContextInitMessage(contextId, {
+      createContextInitMessage(contextId, {
         field: 1,
         nested: { value: 2 },
       }),
@@ -487,9 +484,7 @@ describe('Контекст', () => {
     expect(sentMessages).toHaveLength(1);
     const partialUpdateMessage =
       sentMessages[0] as ClientToBffContextValuesMessage;
-    expect(partialUpdateMessage).toBeInstanceOf(
-      ClientToBffContextValuesMessage,
-    );
+    expect(partialUpdateMessage.type).toBe(ClientToBffType.ContextValues);
     expect(partialUpdateMessage.target).toBe(contextId);
     expect(partialUpdateMessage.payload).toEqual([
       { key: 'nested.value', value: 3 },
@@ -504,7 +499,7 @@ describe('Контекст', () => {
 
     service.init$(contextId);
     postman.incomingMessage$.next(
-      new BffContextInitMessage(contextId, {
+      createContextInitMessage(contextId, {
         finalValue: 'resolved',
         secondLevel: '@{ctx-recursive-placeholders.finalValue}',
         firstLevel: '@{ctx-recursive-placeholders.secondLevel}',
@@ -528,7 +523,7 @@ describe('Контекст', () => {
 
     service.init$(contextId);
     postman.incomingMessage$.next(
-      new BffContextInitMessage(contextId, {
+      createContextInitMessage(contextId, {
         existing: 'value',
       }),
     );
@@ -545,12 +540,12 @@ describe('Контекст', () => {
 
     service.init$(contextId);
     postman.incomingMessage$.next(
-      new BffContextInitMessage(contextId, { field: 1 }),
+      createContextInitMessage(contextId, { field: 1 }),
     );
 
     expect(service.loaded(contextId)).toBe(true);
 
-    postman.incomingMessage$.next(new ContextDestroyMessage(contextId));
+    postman.incomingMessage$.next(createContextDestroyMessage(contextId));
 
     expect(service.loaded(contextId)).toBe(false);
   });
@@ -561,11 +556,11 @@ describe('Контекст', () => {
 
       service.init$(contextId);
       postman.incomingMessage$.next(
-        new BffContextInitMessage(contextId, { field: 'x' }),
+        createContextInitMessage(contextId, { field: 'x' }),
       );
       retainContext(contextId);
 
-      postman.incomingMessage$.next(new ContextDestroyMessage(contextId));
+      postman.incomingMessage$.next(createContextDestroyMessage(contextId));
 
       expect(service.loaded(contextId)).toBe(true);
       expect(service.isPendingDestroy(contextId)).toBe(true);
@@ -577,10 +572,10 @@ describe('Контекст', () => {
 
       service.init$(contextId);
       postman.incomingMessage$.next(
-        new BffContextInitMessage(contextId, { n: 1 }),
+        createContextInitMessage(contextId, { n: 1 }),
       );
       retainContext(contextId);
-      postman.incomingMessage$.next(new ContextDestroyMessage(contextId));
+      postman.incomingMessage$.next(createContextDestroyMessage(contextId));
 
       releaseContext(contextId);
 
@@ -596,17 +591,17 @@ describe('Контекст', () => {
 
       service.init$(contextId);
       postman.incomingMessage$.next(
-        new BffContextInitMessage(contextId, { field: 0 }),
+        createContextInitMessage(contextId, { field: 0 }),
       );
       retainContext(contextId);
-      postman.incomingMessage$.next(new ContextDestroyMessage(contextId));
+      postman.incomingMessage$.next(createContextDestroyMessage(contextId));
 
       const before = sentMessages.length;
       service.setValues(contextId, [{ key: 'field', value: 1 }]);
 
       const outValues = sentMessages
         .slice(before)
-        .filter((m) => m instanceof ClientToBffContextValuesMessage);
+        .filter((m) => isType(ClientToBffType.ContextValues)(m));
       expect(outValues).toHaveLength(0);
       expect(service.value(`${contextId}.field`)).toBe(1);
 
@@ -618,13 +613,13 @@ describe('Контекст', () => {
 
       service.init$(contextId);
       postman.incomingMessage$.next(
-        new BffContextInitMessage(contextId, { field: 'old' }),
+        createContextInitMessage(contextId, { field: 'old' }),
       );
       retainContext(contextId);
-      postman.incomingMessage$.next(new ContextDestroyMessage(contextId));
+      postman.incomingMessage$.next(createContextDestroyMessage(contextId));
 
       postman.incomingMessage$.next(
-        new BffContextInitMessage(contextId, { field: 'new' }),
+        createContextInitMessage(contextId, { field: 'new' }),
       );
 
       expect(service.isPendingDestroy(contextId)).toBe(false);
@@ -640,17 +635,17 @@ describe('Контекст', () => {
 
       service.init$(contextId);
       postman.incomingMessage$.next(
-        new BffContextInitMessage(contextId, { ok: true }),
+        createContextInitMessage(contextId, { ok: true }),
       );
       retainContext(contextId);
-      postman.incomingMessage$.next(new ContextDestroyMessage(contextId));
+      postman.incomingMessage$.next(createContextDestroyMessage(contextId));
 
       const before = sentMessages.length;
       service.init$(contextId).subscribe();
 
       const initRequests = sentMessages
         .slice(before)
-        .filter((m) => m instanceof ClientToBffContextInitMessage);
+        .filter((m) => isType(ClientToBffType.ContextInit)(m));
       expect(initRequests).toHaveLength(0);
 
       sub.unsubscribe();

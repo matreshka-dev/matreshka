@@ -1,9 +1,16 @@
-import { ComponentInteractionMessage } from "./component-interaction-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { ClientToBffType } from "../client-to-bff-type";
+import type { componentShowMessageSchema } from "./component-show-message.schema";
 
-export class ComponentShowMessage extends ComponentInteractionMessage<undefined> {
-  static readonly type = "component-show";
-  readonly eventType = "show";
-  constructor(target: string) {
-    super(target);
-  }
+export type ComponentShowMessage = z.infer<typeof componentShowMessageSchema>;
+
+export function createComponentShowMessage(
+  target: string,
+): ComponentShowMessage {
+  return pingable<ComponentShowMessage>({
+    type: ClientToBffType.ComponentShow,
+    target,
+    handlers: [],
+  });
 }

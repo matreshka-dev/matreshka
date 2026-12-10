@@ -1,16 +1,14 @@
-import { BrowserAddEventToCalendarMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-add-event-to-calendar-message";
-import { BrowserDownloadCsvContentMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-download-csv-content-message";
-import { BrowserDownloadFileMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-download-file-message";
-import { BrowserGetGeolocationMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-get-geolocation-message";
-import { BrowserOpenFileMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-open-file-message";
-import { BrowserRequestPushNotificationsMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-request-push-notifications-message";
-import { BrowserShareMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-share-message";
-import { PlatformWebAuthnCreateCredentialMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-webauthn-create-credential-message";
-import { PlatformWebAuthnGetCredentialMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-webauthn-get-credential-message";
-import { BrowserGetGeolocationSuccessMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/browser/browser-get-geolocation-success-message";
-import { BrowserRequestPushNotificationsActionGrantedMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/browser/browser-request-push-notifications-action-granted-message";
-import { PlatformWebAuthnCreateCredentialSuccessMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-webauthn-create-credential-success-message";
-import { PlatformWebAuthnGetCredentialSuccessMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-webauthn-get-credential-success-message";
+import { createBrowserAddEventToCalendarMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-add-event-to-calendar-message";
+import { createBrowserDownloadCsvContentMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-download-csv-content-message";
+import { createBrowserDownloadFileMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-download-file-message";
+import { createBrowserGetGeolocationMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-get-geolocation-message";
+import { createBrowserOpenFileMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-open-file-message";
+import { createBrowserRequestPushNotificationsMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-request-push-notifications-message";
+import { createBrowserShareMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-share-message";
+import { createPlatformWebAuthnCreateCredentialMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-webauthn-create-credential-message";
+import { createPlatformWebAuthnGetCredentialMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-webauthn-get-credential-message";
+import { ClientToBffType } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type";
+import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import type {
   AuthenticationResponseJSON,
   PublicKeyCredentialCreationOptionsJSON,
@@ -39,9 +37,11 @@ export class BrowserPlatform extends WebPlatform {
    */
   getGeolocation(): Observable<{ latitude: number; longitude: number }> {
     return targetedClientPlatformAction(this.client, {
-      outgoingMessage: (scope) => new BrowserGetGeolocationMessage(scope),
+      outgoingMessage: (scope) => createBrowserGetGeolocationMessage(scope),
       parseSuccess: (unsafeMessage) => {
-        if (unsafeMessage instanceof BrowserGetGeolocationSuccessMessage) {
+        if (
+          isType(ClientToBffType.BrowserGetGeolocationSuccess)(unsafeMessage)
+        ) {
           return z
             .strictObject({
               latitude: z.number(),
@@ -66,7 +66,7 @@ export class BrowserPlatform extends WebPlatform {
   }): Observable<void> {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
-        new BrowserAddEventToCalendarMessage(scope, data),
+        createBrowserAddEventToCalendarMessage(scope, data),
     });
   }
 
@@ -79,7 +79,7 @@ export class BrowserPlatform extends WebPlatform {
   downloadCsvContent(filename: string, content: string[][]): Observable<void> {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
-        new BrowserDownloadCsvContentMessage(scope, {
+        createBrowserDownloadCsvContentMessage(scope, {
           filename: filename.endsWith(".csv") ? filename : filename + ".csv",
           content,
         }),
@@ -97,7 +97,7 @@ export class BrowserPlatform extends WebPlatform {
     // Принудительная загрузка файлов, которые браузер может открыть, а не скачать (изображения и pdf), будет только для того же домена, иначе будет срабатывать открытие, либо будет игнорировать приоритетный filename
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
-        new BrowserDownloadFileMessage(scope, { url, filename }),
+        createBrowserDownloadFileMessage(scope, { url, filename }),
     });
   }
 
@@ -108,7 +108,7 @@ export class BrowserPlatform extends WebPlatform {
    */
   openFile(url: string): Observable<void> {
     return targetedClientPlatformAction(this.client, {
-      outgoingMessage: (scope) => new BrowserOpenFileMessage(scope, { url }),
+      outgoingMessage: (scope) => createBrowserOpenFileMessage(scope, { url }),
     });
   }
 
@@ -123,7 +123,7 @@ export class BrowserPlatform extends WebPlatform {
     text?: string;
   }): Observable<void> {
     return targetedClientPlatformAction(this.client, {
-      outgoingMessage: (scope) => new BrowserShareMessage(scope, data),
+      outgoingMessage: (scope) => createBrowserShareMessage(scope, data),
     });
   }
 
@@ -139,11 +139,12 @@ export class BrowserPlatform extends WebPlatform {
   }> {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
-        new BrowserRequestPushNotificationsMessage(scope, { publicKey }),
+        createBrowserRequestPushNotificationsMessage(scope, { publicKey }),
       parseSuccess: (unsafeMessage) => {
         if (
-          unsafeMessage instanceof
-          BrowserRequestPushNotificationsActionGrantedMessage
+          isType(ClientToBffType.BrowserRequestPushNotificationsActionGranted)(
+            unsafeMessage,
+          )
         ) {
           return pushSubscriptionGrantedMessageSchema.parse(
             unsafeMessage.payload,
@@ -164,11 +165,12 @@ export class BrowserPlatform extends WebPlatform {
   ): Observable<RegistrationResponseJSON> {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
-        new PlatformWebAuthnCreateCredentialMessage(scope, { optionsJSON }),
+        createPlatformWebAuthnCreateCredentialMessage(scope, { optionsJSON }),
       parseSuccess: (unsafeMessage) => {
         if (
-          unsafeMessage instanceof
-          PlatformWebAuthnCreateCredentialSuccessMessage
+          isType(ClientToBffType.PlatformWebAuthnCreateCredentialSuccess)(
+            unsafeMessage,
+          )
         ) {
           const payload = webAuthnRegistrationResponseSchema.parse(
             unsafeMessage.payload,
@@ -187,10 +189,12 @@ export class BrowserPlatform extends WebPlatform {
   ): Observable<AuthenticationResponseJSON> {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
-        new PlatformWebAuthnGetCredentialMessage(scope, { optionsJSON }),
+        createPlatformWebAuthnGetCredentialMessage(scope, { optionsJSON }),
       parseSuccess: (unsafeMessage) => {
         if (
-          unsafeMessage instanceof PlatformWebAuthnGetCredentialSuccessMessage
+          isType(ClientToBffType.PlatformWebAuthnGetCredentialSuccess)(
+            unsafeMessage,
+          )
         ) {
           const payload = webAuthnAuthenticationResponseSchema.parse(
             unsafeMessage.payload,

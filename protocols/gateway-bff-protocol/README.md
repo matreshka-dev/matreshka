@@ -1,20 +1,26 @@
 # @matreshka/gateway-bff-protocol
 
-Wire types and message classes for **gateway ↔ BFF** transport in Matreshka (session open/close, client relay, errors).
+Wire types and message types for **gateway ↔ BFF** transport in Matreshka (session open/close, client relay, errors).
 
 Independent semver from `@matreshka/client-bff-protocol`. Breaking changes here affect BFF when used behind `@matreshka/gateway`, not the UI wire between client and BFF.
 
-## Duplicated wire base
+## Messages are plain objects
 
-`messages/message.ts` and `messages/message-registry.ts` are duplicated from `client-bff-protocol`. If the JSON envelope shape (`type`, `payload`, etc.) changes, bump **major in both packages** in the same release and keep the files in sync.
+Messages are TypeScript types (discriminated unions on the `GatewayToBffType` / `BffToGatewayType` enums) and are their own JSON wire format: no classes, registries or parsers. Helpers: `isType`, `isTargeted`, `isReliable`.
 
 ## Usage (BFF)
 
 ```typescript
-import { registerGatewayMessages } from "@matreshka/gateway-bff-protocol/messages/register-gateway-messages";
-import { parseGatewayToBffMessage } from "@matreshka/gateway-bff-protocol/messages/gateway-to-bff";
+import {
+  GatewayToBffType,
+  isType,
+  type GatewayToBffMessage,
+} from "@matreshka/gateway-bff-protocol";
 
-registerGatewayMessages();
+const message = JSON.parse(raw) as GatewayToBffMessage;
+if (isType(GatewayToBffType.SessionClose)(message)) {
+  message.payload.sessionId;
+}
 ```
 
 ## Development

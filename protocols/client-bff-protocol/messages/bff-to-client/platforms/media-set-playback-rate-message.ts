@@ -1,16 +1,22 @@
-import { PingableTargetedBffToClientMessage } from "../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { mediaSetPlaybackRateMessageSchema } from "./media-set-playback-rate-message.schema";
 
-export type MediaSetPlaybackRatePayload = {
-  mediaId: string;
-  playbackRate: number;
-};
+export type MediaSetPlaybackRateMessage = z.infer<
+  typeof mediaSetPlaybackRateMessageSchema
+>;
 
-export class MediaSetPlaybackRateMessage extends PingableTargetedBffToClientMessage<MediaSetPlaybackRatePayload> {
-  static readonly type = "media-set-playback-rate";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: MediaSetPlaybackRatePayload,
-  ) {
-    super(target, payload);
-  }
+export type MediaSetPlaybackRatePayload =
+  MediaSetPlaybackRateMessage["payload"];
+
+export function createMediaSetPlaybackRateMessage(
+  target: string,
+  payload: MediaSetPlaybackRatePayload,
+): MediaSetPlaybackRateMessage {
+  return pingable<MediaSetPlaybackRateMessage>({
+    type: BffToClientType.MediaSetPlaybackRate,
+    target,
+    payload,
+  });
 }

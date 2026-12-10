@@ -1,15 +1,21 @@
-import { PingableTargetedBffToClientMessage } from "../../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { mobileDisconnectMessageSchema } from "./mobile-disconnect-message.schema";
 
-export type MobileDisconnectPayload = {
-  deviceId: string;
-};
+export type MobileDisconnectMessage = z.infer<
+  typeof mobileDisconnectMessageSchema
+>;
 
-export class MobileDisconnectMessage extends PingableTargetedBffToClientMessage<MobileDisconnectPayload> {
-  static readonly type = "disconnect";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: MobileDisconnectPayload,
-  ) {
-    super(target, payload);
-  }
+export type MobileDisconnectPayload = MobileDisconnectMessage["payload"];
+
+export function createMobileDisconnectMessage(
+  target: string,
+  payload: MobileDisconnectPayload,
+): MobileDisconnectMessage {
+  return pingable<MobileDisconnectMessage>({
+    type: BffToClientType.MobileDisconnect,
+    target,
+    payload,
+  });
 }

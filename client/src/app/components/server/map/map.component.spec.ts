@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/server-component-class';
 import type { NestedItemsSyncPayload } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/nested-items/nested-items-sync-message';
-import { NestedItemsSyncMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/nested-items/nested-items-sync-message';
+import { type NestedItemsSyncMessage, createNestedItemsSyncMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/nested-items/nested-items-sync-message';
 import type {
   MapConfig,
   SerializedMapMarker,
@@ -128,7 +128,7 @@ describe('MapComponent nested items', () => {
     };
 
     postman.incomingMessage$.next(
-      new NestedItemsSyncMessage(configId, syncPayload),
+      createNestedItemsSyncMessage(configId, syncPayload),
     );
 
     expect(nestedItems()).toHaveLength(1);
@@ -152,7 +152,7 @@ describe('MapComponent nested items', () => {
     };
 
     postman.incomingMessage$.next(
-      new NestedItemsSyncMessage(configId, {
+      createNestedItemsSyncMessage(configId, {
         slot: 'markers',
         order: ['m1', 'm2'],
         upserts: [

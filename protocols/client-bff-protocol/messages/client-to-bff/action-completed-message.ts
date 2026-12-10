@@ -1,9 +1,20 @@
-import { PingableTargetedClientToBffMessage } from "./pingable-client-to-bff-message";
+import type { z } from "zod";
+import { pingable } from "../message";
+import type { actionCompletedMessageSchema } from "./action-completed-message.schema";
+import { ClientToBffType } from "./client-to-bff-type";
 
-/** Подтверждение выполнения targeted action на клиенте (platform или component), без payload. */
-export class ActionCompletedMessage extends PingableTargetedClientToBffMessage<undefined> {
-  static readonly type = "action-completed";
-  constructor(public override readonly target: string) {
-    super(target);
-  }
+/**
+ * Подтверждение выполнения targeted action на клиенте (platform или component), без payload.
+ */
+export type ActionCompletedMessage = z.infer<
+  typeof actionCompletedMessageSchema
+>;
+
+export function createActionCompletedMessage(
+  target: string,
+): ActionCompletedMessage {
+  return pingable<ActionCompletedMessage>({
+    type: ClientToBffType.ActionCompleted,
+    target,
+  });
 }

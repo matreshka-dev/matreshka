@@ -1,19 +1,22 @@
-import { PingableTargetedBffToClientMessage } from "../../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { browserAddEventToCalendarMessageSchema } from "./browser-add-event-to-calendar-message.schema";
 
-export type BrowserAddEventToCalendarPayload = {
-  start: string | number; // Date string or EpochTimeStamp
-  end?: string | number; // Date string or EpochTimeStamp
-  summary: string;
-  location?: string;
-  description?: string;
-};
+export type BrowserAddEventToCalendarMessage = z.infer<
+  typeof browserAddEventToCalendarMessageSchema
+>;
 
-export class BrowserAddEventToCalendarMessage extends PingableTargetedBffToClientMessage<BrowserAddEventToCalendarPayload> {
-  static readonly type = "browser-add-event-to-calendar";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: BrowserAddEventToCalendarPayload,
-  ) {
-    super(target, payload);
-  }
+export type BrowserAddEventToCalendarPayload =
+  BrowserAddEventToCalendarMessage["payload"];
+
+export function createBrowserAddEventToCalendarMessage(
+  target: string,
+  payload: BrowserAddEventToCalendarPayload,
+): BrowserAddEventToCalendarMessage {
+  return pingable<BrowserAddEventToCalendarMessage>({
+    type: BffToClientType.BrowserAddEventToCalendar,
+    target,
+    payload,
+  });
 }

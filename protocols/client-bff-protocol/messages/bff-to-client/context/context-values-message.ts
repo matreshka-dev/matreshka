@@ -1,5 +1,10 @@
+import type { z } from "zod";
 import type { Json, JsonObject, JsonPrimitive } from "../../../types/json";
-import { ReliableTargetedBffToClientMessage } from "../reliable-bff-to-client-message";
+import { reliable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { contextValuesMessageSchema } from "./context-values-message.schema";
+
+export type ContextValuesMessage = z.infer<typeof contextValuesMessageSchema>;
 
 export type { JsonObject, JsonPrimitive, Json as JsonValue };
 
@@ -42,12 +47,13 @@ export type ContextDiffBranch = {
   [key: string]: ContextDiffNode | Json | undefined;
 };
 
-export class ContextValuesMessage extends ReliableTargetedBffToClientMessage<ContextDiffBranch> {
-  static readonly type = "context-values";
-  constructor(
-    target: string,
-    public override readonly payload: ContextDiffBranch,
-  ) {
-    super(target, payload);
-  }
+export function createContextValuesMessage(
+  target: string,
+  payload: ContextValuesMessage["payload"],
+): ContextValuesMessage {
+  return reliable<ContextValuesMessage>({
+    type: BffToClientType.ContextValues,
+    target,
+    payload,
+  });
 }

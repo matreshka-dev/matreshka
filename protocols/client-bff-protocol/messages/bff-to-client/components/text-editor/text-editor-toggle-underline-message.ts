@@ -1,9 +1,19 @@
-import type { ComponentCommandActionPayload } from "../../component-command-message";
-import { PingableComponentCommandMessage } from "../../pingable-component-command-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { textEditorToggleUnderlineMessageSchema } from "./text-editor-toggle-underline-message.schema";
 
-export class TextEditorToggleUnderlineMessage extends PingableComponentCommandMessage {
-  static readonly type = "text-editor-toggle-underline";
-  constructor(target: string, payload: ComponentCommandActionPayload) {
-    super(target, payload);
-  }
+export type TextEditorToggleUnderlineMessage = z.infer<
+  typeof textEditorToggleUnderlineMessageSchema
+>;
+
+export function createTextEditorToggleUnderlineMessage(
+  target: string,
+  payload: TextEditorToggleUnderlineMessage["payload"],
+): TextEditorToggleUnderlineMessage {
+  return pingable<TextEditorToggleUnderlineMessage>({
+    type: BffToClientType.TextEditorToggleUnderline,
+    target,
+    payload,
+  });
 }

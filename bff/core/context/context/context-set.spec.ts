@@ -1,4 +1,4 @@
-import { ContextValuesMessage as ClientToBffContextValuesMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/context/index";
+import { createContextValuesMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/context/index";
 import { BehaviorSubject, Subject } from "rxjs";
 import { describe, expect, it, vi } from "vitest";
 import { z, ZodError } from "zod";
@@ -307,9 +307,7 @@ describe("Context.set", () => {
     await ctx.init();
 
     source.incomingMessage$.next(
-      new ClientToBffContextValuesMessage(ctx.id, [
-        { key: "loading", value: true },
-      ]),
+      createContextValuesMessage(ctx.id, [{ key: "loading", value: true }]),
     );
     await flushClientMessageHandling();
 
@@ -330,9 +328,7 @@ describe("Context.set", () => {
     await ctx.init();
 
     source.incomingMessage$.next(
-      new ClientToBffContextValuesMessage(ctx.id, [
-        { key: "loading", value: true },
-      ]),
+      createContextValuesMessage(ctx.id, [{ key: "loading", value: true }]),
     );
     await flushClientMessageHandling();
 
@@ -357,7 +353,7 @@ describe("Context.set", () => {
     await ctx.init();
 
     source.incomingMessage$.next(
-      new ClientToBffContextValuesMessage(ctx.id, [
+      createContextValuesMessage(ctx.id, [
         { key: "name", value: "Анна" },
         { key: "role", value: "admin" },
       ]),
@@ -387,9 +383,7 @@ describe("Context.set", () => {
     await ctx.init();
 
     source.incomingMessage$.next(
-      new ClientToBffContextValuesMessage(ctx.id, [
-        { key: "name", value: "  Анна  " },
-      ]),
+      createContextValuesMessage(ctx.id, [{ key: "name", value: "  Анна  " }]),
     );
     await flushClientMessageHandling();
 
@@ -428,9 +422,7 @@ describe("Context.set", () => {
     await ctx.init();
 
     source.incomingMessage$.next(
-      new ClientToBffContextValuesMessage(ctx.id, [
-        { key: "name", value: undefined },
-      ]),
+      createContextValuesMessage(ctx.id, [{ key: "name", value: undefined }]),
     );
     await flushClientMessageHandling();
 
@@ -449,9 +441,7 @@ describe("Context.set", () => {
     await ctx.init();
 
     source.incomingMessage$.next(
-      new ClientToBffContextValuesMessage(ctx.id, [
-        { key: "__proto__.x", value: "y" },
-      ]),
+      createContextValuesMessage(ctx.id, [{ key: "__proto__.x", value: "y" }]),
     );
     await flushClientMessageHandling();
 
@@ -475,7 +465,7 @@ describe("Context.set", () => {
     await ctx.init();
 
     source.incomingMessage$.next(
-      new ClientToBffContextValuesMessage(ctx.id, [
+      createContextValuesMessage(ctx.id, [
         { key: "user", value: { name: "John" } },
         { key: "user.name", value: "Mike" },
       ]),
@@ -510,9 +500,7 @@ describe("Context.set", () => {
     await ctx.init();
 
     source.incomingMessage$.next(
-      new ClientToBffContextValuesMessage(ctx.id, [
-        { key: "profile.age", value: "25" },
-      ]),
+      createContextValuesMessage(ctx.id, [{ key: "profile.age", value: "25" }]),
     );
     await flushClientMessageHandling();
 
@@ -544,7 +532,7 @@ describe("Context.set", () => {
     await ctx.init();
 
     source.incomingMessage$.next(
-      new ClientToBffContextValuesMessage(ctx.id, [
+      createContextValuesMessage(ctx.id, [
         { key: "meters.0.zones.0.value", value: "2" },
       ]),
     );
@@ -565,9 +553,7 @@ describe("Context.set", () => {
     await ctx.init();
 
     source.incomingMessage$.next(
-      new ClientToBffContextValuesMessage(ctx.id, [
-        { key: "name", value: 123 },
-      ]),
+      createContextValuesMessage(ctx.id, [{ key: "name", value: 123 }]),
     );
     await flushClientMessageHandling();
 

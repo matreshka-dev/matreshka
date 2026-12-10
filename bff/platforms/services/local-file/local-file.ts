@@ -1,9 +1,9 @@
 import { MediaKind } from "@matreshka/client-bff-protocol/enums/media-kind";
-import { LocalFileDestroyMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-destroy-message";
-import { LocalFileUploadAbortMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-upload-abort-message";
-import { LocalFileUploadMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-upload-message";
-import { LocalFileUploadProgressMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/local-file-upload-progress-message";
-import { LocalFileUploadSuccessMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/local-file-upload-success-message";
+import { createLocalFileDestroyMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-destroy-message";
+import { createLocalFileUploadAbortMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-upload-abort-message";
+import { createLocalFileUploadMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-upload-message";
+import { ClientToBffType } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type";
+import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import { Observable, of, tap } from "rxjs";
 import { z } from "zod";
 import type { Client } from "../../../core/session/client";
@@ -63,7 +63,7 @@ export class LocalFile {
     this.assertAlive();
     return targetedClientPlatformStream(this.client, {
       outgoingMessage: (scope) =>
-        new LocalFileUploadMessage(scope, {
+        createLocalFileUploadMessage(scope, {
           fileId: this.id,
           url: options.url,
           fieldName: options.fieldName,
@@ -71,7 +71,7 @@ export class LocalFile {
           fields: options.fields,
         }),
       parseItem: (unsafeMessage) => {
-        if (unsafeMessage instanceof LocalFileUploadProgressMessage) {
+        if (isType(ClientToBffType.LocalFileUploadProgress)(unsafeMessage)) {
           const progress = z
             .number()
             .min(0)
@@ -79,12 +79,12 @@ export class LocalFile {
             .parse(unsafeMessage.payload.progress);
           return new LocalFileUploadProgress(progress);
         }
-        if (unsafeMessage instanceof LocalFileUploadSuccessMessage) {
+        if (isType(ClientToBffType.LocalFileUploadSuccess)(unsafeMessage)) {
           return new LocalFileUploadResponse(unsafeMessage.payload.response);
         }
       },
       onTeardown: (scope, client) => {
-        client.outcomingMessage$.next(new LocalFileUploadAbortMessage(scope));
+        client.outcomingMessage$.next(createLocalFileUploadAbortMessage(scope));
       },
     });
   }
@@ -96,7 +96,7 @@ export class LocalFile {
     }
     return targetedClientPlatformAction<void>(this.client, {
       outgoingMessage: (scope) =>
-        new LocalFileDestroyMessage(scope, { fileId: this.id }),
+        createLocalFileDestroyMessage(scope, { fileId: this.id }),
     }).pipe(tap(() => this.markDestroyed()));
   }
 

@@ -1,14 +1,5 @@
-import { GatewayToBffMessage } from "./gateway-to-bff-message";
+import type { z } from "zod";
+import type { errorMessageSchema } from "./error-message.schema";
 
-export type ErrorPayload = {
-  message: string;
-};
-
-/** Gateway → BFF: ошибка (в т.ч. при отклонении проверки). */
-export class ErrorMessage extends GatewayToBffMessage<ErrorPayload> {
-  static readonly type = "error";
-
-  constructor(public override readonly payload: ErrorPayload) {
-    super(payload);
-  }
-}
+export type ErrorMessage = z.infer<typeof errorMessageSchema>;
+export type ErrorPayload = ErrorMessage["payload"];

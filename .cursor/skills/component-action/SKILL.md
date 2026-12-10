@@ -24,7 +24,7 @@ description: >-
 3. **Wire (client→BFF)** — terminal с **`target === actionScope`**:
    - успех без payload — `ActionCompletedMessage` (`action-completed`);
    - ошибка — `ErrorMessage` с `payload.message`.
-4. **Protocol** — payload extends `ComponentCommandActionPayload` (compile-time); register в `@matreshka/client-bff-protocol`; на клиенте/BFF после parse — `instanceof PingableComponentCommandMessage`.
+4. **Protocol** — payload extends `ComponentCommandActionPayload` (compile-time); схема + `createXxxMessage` в `@matreshka/client-bff-protocol`; на клиенте/BFF — `isType(BffToClientType.X)` / `isPingableComponentCommandMessage`.
 
 ### BFF: dispatch из класса Component
 
@@ -33,7 +33,7 @@ setCenter(center: MapSetCenterPayload, instances?: ComponentInstance[]) {
   return this.dispatchComponentCommand(
     instances,
     (target, actionScope) =>
-      new MapSetCenterMessage(target, { ...center, actionScope }),
+      createMapSetCenterMessage(target, { ...center, actionScope }),
   );
 }
 ```
@@ -48,7 +48,7 @@ setCenter(center: MapSetCenterPayload, instances?: ComponentInstance[]) {
 
 ```ts
 this.componentCommandMessages$.subscribe((message) => {
-  if (message instanceof MapSetCenterMessage) {
+  if (isType(BffToClientType.MapSetCenter)(message)) {
     this.runComponentCommand(message, () => {
       /* выполнить команду */
     });
@@ -67,7 +67,7 @@ this.componentCommandMessages$.subscribe((message) => {
 
 ## Чеклист новой команды
 
-- [ ] `protocols/client-bff-protocol/messages/bff-to-client/components/...`: класс extends `PingableComponentCommandMessage`, конструктор `(target, payload)` с `ComponentCommandActionPayload`; register.
+- [ ] `protocols/client-bff-protocol/messages/bff-to-client/components/...`: schema + `createXxxMessage` через `pingable()`, payload с `ComponentCommandActionPayload`; enum + union.
 - [ ] `bff/components/*.ts`: публичный метод → `return this.dispatchComponentCommand(...)`, не `broadcast` / `outcomingMessage$.next` без Observable.
 - [ ] `client/.../server/**/*.component.ts`: ветка в `componentCommandMessages$` + `runComponentCommand`.
 - [ ] `docs/reference/components-list.md` (+ `component-actions.md` при новой семантике завершения).

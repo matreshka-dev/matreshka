@@ -4,7 +4,7 @@ import {
   signal,
   ViewEncapsulation,
 } from '@angular/core';
-import { ComponentClickMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-click-message';
+import { type ComponentClickMessage, createComponentClickMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-click-message';
 import type { ImageOutputConfig } from '@matreshka/client-bff-protocol/types/image-output-config';
 import { normalizeRadiusPx } from '../../../../utils/normalize-radius-px';
 import { rem } from '../../../../utils/rem';
@@ -54,7 +54,7 @@ export class ImageOutputComponent extends ServerOutputComponent<
     this.interact(
       'click',
       this.componentInteractionMessage(
-        (target) => new ComponentClickMessage(target),
+        (target) => createComponentClickMessage(target),
       ),
     );
   }

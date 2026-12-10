@@ -1,26 +1,26 @@
-import { ComponentInteractionMessage } from "../component-interaction-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { ClientToBffType } from "../../client-to-bff-type";
+import type {
+  filePickerFilePayloadSchema,
+  filePickerSelectMessageSchema,
+} from "./file-picker-select-message.schema";
 
-/** Метаданные выбранного файла на wire (как у File API; blob живёт на клиенте). */
-export type FilePickerFilePayload = {
-  id: string;
-  type: string;
-  size: number;
-  name: string;
-  lastModified: number;
-  url: string;
-};
+export type FilePickerFilePayload = z.infer<typeof filePickerFilePayloadSchema>;
 
-export type FilePickerSelectPayload = {
-  files: FilePickerFilePayload[];
-};
+export type FilePickerSelectMessage = z.infer<
+  typeof filePickerSelectMessageSchema
+>;
+export type FilePickerSelectPayload = FilePickerSelectMessage["payload"];
 
-export class FilePickerSelectMessage extends ComponentInteractionMessage<FilePickerSelectPayload> {
-  static readonly type = "file-picker-select";
-  readonly eventType = "select";
-  constructor(
-    target: string,
-    public override readonly payload: FilePickerSelectPayload,
-  ) {
-    super(target, payload);
-  }
+export function createFilePickerSelectMessage(
+  target: string,
+  payload: FilePickerSelectPayload,
+): FilePickerSelectMessage {
+  return pingable<FilePickerSelectMessage>({
+    type: ClientToBffType.FilePickerSelect,
+    target,
+    payload,
+    handlers: [],
+  });
 }

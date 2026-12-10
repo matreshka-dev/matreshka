@@ -1,15 +1,22 @@
-import { PingableTargetedBffToClientMessage } from "../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { platformMediaStreamStopMessageSchema } from "./platform-media-stream-stop-message.schema";
 
-export type PlatformMediaStreamStopPayload = {
-  streamId: string;
-};
+export type PlatformMediaStreamStopMessage = z.infer<
+  typeof platformMediaStreamStopMessageSchema
+>;
 
-export class PlatformMediaStreamStopMessage extends PingableTargetedBffToClientMessage<PlatformMediaStreamStopPayload> {
-  static readonly type = "platform-media-stream-stop";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: PlatformMediaStreamStopPayload,
-  ) {
-    super(target, payload);
-  }
+export type PlatformMediaStreamStopPayload =
+  PlatformMediaStreamStopMessage["payload"];
+
+export function createPlatformMediaStreamStopMessage(
+  target: string,
+  payload: PlatformMediaStreamStopPayload,
+): PlatformMediaStreamStopMessage {
+  return pingable<PlatformMediaStreamStopMessage>({
+    type: BffToClientType.PlatformMediaStreamStop,
+    target,
+    payload,
+  });
 }

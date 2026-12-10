@@ -1,12 +1,12 @@
-import { ActionCompletedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/action-completed-message';
-import { ErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
+import { type ActionCompletedMessage, createActionCompletedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/action-completed-message';
+import { type ErrorMessage, createErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
 import { PostmanService } from '../services/postman.service';
 
 export function completeTargetedAction(
   postman: PostmanService,
   target: string,
 ): void {
-  postman.outcomingMessage$.next(new ActionCompletedMessage(target));
+  postman.outcomingMessage$.next(createActionCompletedMessage(target));
 }
 
 export function failTargetedAction(
@@ -15,7 +15,7 @@ export function failTargetedAction(
   error: unknown,
 ): void {
   postman.outcomingMessage$.next(
-    new ErrorMessage(target, {
+    createErrorMessage(target, {
       message: error instanceof Error ? error.message : String(error),
     }),
   );

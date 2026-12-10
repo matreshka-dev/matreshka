@@ -1,9 +1,17 @@
-import type { ComponentCommandActionPayload } from "../../component-command-message";
-import { PingableComponentCommandMessage } from "../../pingable-component-command-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { textEditorRedoMessageSchema } from "./text-editor-redo-message.schema";
 
-export class TextEditorRedoMessage extends PingableComponentCommandMessage {
-  static readonly type = "text-editor-redo";
-  constructor(target: string, payload: ComponentCommandActionPayload) {
-    super(target, payload);
-  }
+export type TextEditorRedoMessage = z.infer<typeof textEditorRedoMessageSchema>;
+
+export function createTextEditorRedoMessage(
+  target: string,
+  payload: TextEditorRedoMessage["payload"],
+): TextEditorRedoMessage {
+  return pingable<TextEditorRedoMessage>({
+    type: BffToClientType.TextEditorRedo,
+    target,
+    payload,
+  });
 }

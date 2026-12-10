@@ -1,15 +1,23 @@
-import { ComponentInteractionMessage } from "../component-interaction-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { ClientToBffType } from "../../client-to-bff-type";
+import type { boardZoomChangeMessageSchema } from "./board-zoom-change-message.schema";
 
 /**
  * Событие от клиента к BFF: изменился zoom доски.
  */
-export class BoardZoomChangeMessage extends ComponentInteractionMessage<number> {
-  static readonly type = "board-zoom-change";
-  readonly eventType = "zoom-change";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: number,
-  ) {
-    super(target, payload);
-  }
+export type BoardZoomChangeMessage = z.infer<
+  typeof boardZoomChangeMessageSchema
+>;
+
+export function createBoardZoomChangeMessage(
+  target: string,
+  payload: number,
+): BoardZoomChangeMessage {
+  return pingable<BoardZoomChangeMessage>({
+    type: ClientToBffType.BoardZoomChange,
+    target,
+    payload,
+    handlers: [],
+  });
 }

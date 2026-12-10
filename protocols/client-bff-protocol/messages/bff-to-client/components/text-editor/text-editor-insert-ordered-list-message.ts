@@ -1,9 +1,19 @@
-import type { ComponentCommandActionPayload } from "../../component-command-message";
-import { PingableComponentCommandMessage } from "../../pingable-component-command-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { textEditorInsertOrderedListMessageSchema } from "./text-editor-insert-ordered-list-message.schema";
 
-export class TextEditorInsertOrderedListMessage extends PingableComponentCommandMessage {
-  static readonly type = "text-editor-insert-ordered-list";
-  constructor(target: string, payload: ComponentCommandActionPayload) {
-    super(target, payload);
-  }
+export type TextEditorInsertOrderedListMessage = z.infer<
+  typeof textEditorInsertOrderedListMessageSchema
+>;
+
+export function createTextEditorInsertOrderedListMessage(
+  target: string,
+  payload: TextEditorInsertOrderedListMessage["payload"],
+): TextEditorInsertOrderedListMessage {
+  return pingable<TextEditorInsertOrderedListMessage>({
+    type: BffToClientType.TextEditorInsertOrderedList,
+    target,
+    payload,
+  });
 }

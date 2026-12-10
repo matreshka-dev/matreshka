@@ -1,18 +1,18 @@
 import { ServerComponentClass } from "@matreshka/client-bff-protocol/enums/server-component-class";
-import { TextEditorFormatBlockMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-format-block-message";
-import { TextEditorInsertHtmlMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-insert-html-message";
-import { TextEditorInsertOrderedListMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-insert-ordered-list-message";
-import { TextEditorInsertUnorderedListMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-insert-unordered-list-message";
-import { TextEditorJustifyCenterMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-justify-center-message";
-import { TextEditorJustifyFullMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-justify-full-message";
-import { TextEditorJustifyLeftMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-justify-left-message";
-import { TextEditorJustifyRightMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-justify-right-message";
-import { TextEditorRedoMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-redo-message";
-import { TextEditorSuperscriptMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-superscript-message";
-import { TextEditorToggleBoldMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-toggle-bold-message";
-import { TextEditorToggleItalicMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-toggle-italic-message";
-import { TextEditorToggleUnderlineMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-toggle-underline-message";
-import { TextEditorUndoMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-undo-message";
+import { type TextEditorFormatBlockMessage, createTextEditorFormatBlockMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-format-block-message';
+import { type TextEditorInsertHtmlMessage, createTextEditorInsertHtmlMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-insert-html-message';
+import { type TextEditorInsertOrderedListMessage, createTextEditorInsertOrderedListMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-insert-ordered-list-message';
+import { type TextEditorInsertUnorderedListMessage, createTextEditorInsertUnorderedListMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-insert-unordered-list-message';
+import { type TextEditorJustifyCenterMessage, createTextEditorJustifyCenterMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-justify-center-message';
+import { type TextEditorJustifyFullMessage, createTextEditorJustifyFullMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-justify-full-message';
+import { type TextEditorJustifyLeftMessage, createTextEditorJustifyLeftMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-justify-left-message';
+import { type TextEditorJustifyRightMessage, createTextEditorJustifyRightMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-justify-right-message';
+import { type TextEditorRedoMessage, createTextEditorRedoMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-redo-message';
+import { type TextEditorSuperscriptMessage, createTextEditorSuperscriptMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-superscript-message';
+import { type TextEditorToggleBoldMessage, createTextEditorToggleBoldMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-toggle-bold-message';
+import { type TextEditorToggleItalicMessage, createTextEditorToggleItalicMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-toggle-italic-message';
+import { type TextEditorToggleUnderlineMessage, createTextEditorToggleUnderlineMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-toggle-underline-message';
+import { type TextEditorUndoMessage, createTextEditorUndoMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-undo-message';
 import { Componentable, ComponentInstance, ContextRef } from "../../../core";
 import type { ActionConfig } from "../../../core/actions/action";
 import {
@@ -145,7 +145,7 @@ export class TextEditor<
     return this.dispatchComponentCommand(
       instances,
       (target, actionScope) =>
-        new TextEditorInsertHtmlMessage(target, { ...payload, actionScope }),
+        createTextEditorInsertHtmlMessage(target, { ...payload, actionScope }),
     );
   }
 
@@ -156,7 +156,7 @@ export class TextEditor<
     return this.dispatchComponentCommand(
       instances,
       (target, actionScope) =>
-        new TextEditorToggleItalicMessage(target, { actionScope }),
+        createTextEditorToggleItalicMessage(target, { actionScope }),
     );
   }
 
@@ -167,7 +167,7 @@ export class TextEditor<
     return this.dispatchComponentCommand(
       instances,
       (target, actionScope) =>
-        new TextEditorToggleBoldMessage(target, { actionScope }),
+        createTextEditorToggleBoldMessage(target, { actionScope }),
     );
   }
 
@@ -178,7 +178,7 @@ export class TextEditor<
     return this.dispatchComponentCommand(
       instances,
       (target, actionScope) =>
-        new TextEditorToggleUnderlineMessage(target, { actionScope }),
+        createTextEditorToggleUnderlineMessage(target, { actionScope }),
     );
   }
 
@@ -189,7 +189,7 @@ export class TextEditor<
     return this.dispatchComponentCommand(
       instances,
       (target, actionScope) =>
-        new TextEditorUndoMessage(target, { actionScope }),
+        createTextEditorUndoMessage(target, { actionScope }),
     );
   }
 
@@ -200,7 +200,7 @@ export class TextEditor<
     return this.dispatchComponentCommand(
       instances,
       (target, actionScope) =>
-        new TextEditorRedoMessage(target, { actionScope }),
+        createTextEditorRedoMessage(target, { actionScope }),
     );
   }
 
@@ -211,7 +211,7 @@ export class TextEditor<
     return this.dispatchComponentCommand(
       instances,
       (target, actionScope) =>
-        new TextEditorSuperscriptMessage(target, { actionScope }),
+        createTextEditorSuperscriptMessage(target, { actionScope }),
     );
   }
 
@@ -222,7 +222,7 @@ export class TextEditor<
     return this.dispatchComponentCommand(
       instances,
       (target, actionScope) =>
-        new TextEditorInsertOrderedListMessage(target, { actionScope }),
+        createTextEditorInsertOrderedListMessage(target, { actionScope }),
     );
   }
 
@@ -233,7 +233,7 @@ export class TextEditor<
     return this.dispatchComponentCommand(
       instances,
       (target, actionScope) =>
-        new TextEditorInsertUnorderedListMessage(target, { actionScope }),
+        createTextEditorInsertUnorderedListMessage(target, { actionScope }),
     );
   }
 
@@ -244,7 +244,7 @@ export class TextEditor<
     return this.dispatchComponentCommand(
       instances,
       (target, actionScope) =>
-        new TextEditorJustifyLeftMessage(target, { actionScope }),
+        createTextEditorJustifyLeftMessage(target, { actionScope }),
     );
   }
 
@@ -255,7 +255,7 @@ export class TextEditor<
     return this.dispatchComponentCommand(
       instances,
       (target, actionScope) =>
-        new TextEditorJustifyCenterMessage(target, { actionScope }),
+        createTextEditorJustifyCenterMessage(target, { actionScope }),
     );
   }
 
@@ -266,7 +266,7 @@ export class TextEditor<
     return this.dispatchComponentCommand(
       instances,
       (target, actionScope) =>
-        new TextEditorJustifyRightMessage(target, { actionScope }),
+        createTextEditorJustifyRightMessage(target, { actionScope }),
     );
   }
 
@@ -277,7 +277,7 @@ export class TextEditor<
     return this.dispatchComponentCommand(
       instances,
       (target, actionScope) =>
-        new TextEditorJustifyFullMessage(target, { actionScope }),
+        createTextEditorJustifyFullMessage(target, { actionScope }),
     );
   }
 
@@ -291,7 +291,7 @@ export class TextEditor<
     return this.dispatchComponentCommand(
       instances,
       (target, actionScope) =>
-        new TextEditorFormatBlockMessage(target, { ...payload, actionScope }),
+        createTextEditorFormatBlockMessage(target, { ...payload, actionScope }),
     );
   }
 }

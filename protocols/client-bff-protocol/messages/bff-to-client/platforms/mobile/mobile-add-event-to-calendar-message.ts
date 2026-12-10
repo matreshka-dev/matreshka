@@ -1,19 +1,22 @@
-import { PingableTargetedBffToClientMessage } from "../../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../../message";
+import { BffToClientType } from "../../bff-to-client-type";
+import type { mobileAddEventToCalendarMessageSchema } from "./mobile-add-event-to-calendar-message.schema";
 
-export type MobileAddEventToCalendarPayload = {
-  start: string | number;
-  end?: string | number;
-  summary: string;
-  location?: string;
-  description?: string;
-};
+export type MobileAddEventToCalendarMessage = z.infer<
+  typeof mobileAddEventToCalendarMessageSchema
+>;
 
-export class MobileAddEventToCalendarMessage extends PingableTargetedBffToClientMessage<MobileAddEventToCalendarPayload> {
-  static readonly type = "mobile-add-event-to-calendar";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: MobileAddEventToCalendarPayload,
-  ) {
-    super(target, payload);
-  }
+export type MobileAddEventToCalendarPayload =
+  MobileAddEventToCalendarMessage["payload"];
+
+export function createMobileAddEventToCalendarMessage(
+  target: string,
+  payload: MobileAddEventToCalendarPayload,
+): MobileAddEventToCalendarMessage {
+  return pingable<MobileAddEventToCalendarMessage>({
+    type: BffToClientType.MobileAddEventToCalendar,
+    target,
+    payload,
+  });
 }

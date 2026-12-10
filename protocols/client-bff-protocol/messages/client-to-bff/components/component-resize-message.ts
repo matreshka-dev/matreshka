@@ -1,22 +1,25 @@
-import { ComponentInteractionMessage } from "./component-interaction-message";
-import type { ComponentScrollPayload } from "./component-scroll-message";
-
-/**
- * Снимок главной оси после изменения размера контейнера.
- * Поля те же, что у {@link ComponentScrollPayload}: `ResizeObserver` не сообщает
- * `scrollHeight`, клиент перечитывает геометрию сам.
- */
-export type ComponentResizePayload = ComponentScrollPayload;
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { ClientToBffType } from "../client-to-bff-type";
+import type { componentResizeMessageSchema } from "./component-resize-message.schema";
 
 /**
  * Событие от клиента к BFF: изменился размер прокручиваемого контейнера или корня страницы.
- * Не путать со `scroll`: рост DOM без изменения border box сюда не попадает.
+ * Поля те же, что у `ComponentScrollPayload`.
  */
-export class ComponentResizeMessage extends ComponentInteractionMessage<ComponentResizePayload> {
-  static readonly type = "component-resize";
-  readonly eventType = "resize";
+export type ComponentResizeMessage = z.infer<
+  typeof componentResizeMessageSchema
+>;
+export type ComponentResizePayload = ComponentResizeMessage["payload"];
 
-  constructor(target: string, payload: ComponentResizePayload) {
-    super(target, payload);
-  }
+export function createComponentResizeMessage(
+  target: string,
+  payload: ComponentResizePayload,
+): ComponentResizeMessage {
+  return pingable<ComponentResizeMessage>({
+    type: ClientToBffType.ComponentResize,
+    target,
+    payload,
+    handlers: [],
+  });
 }

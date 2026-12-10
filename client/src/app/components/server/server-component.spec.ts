@@ -7,9 +7,9 @@ import { ConditionType } from '@matreshka/client-bff-protocol/enums/condition-ty
 import { DimensionalUnit } from '@matreshka/client-bff-protocol/enums/dimensional-unit';
 import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/server-component-class';
 import { TextDecoration } from '@matreshka/client-bff-protocol/enums/text-decoration';
-import { ContextInitMessage as BffToClientContextInitMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/context-init-message';
-import { ComponentClickMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-click-message';
-import { ComponentLeaveMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-leave-message';
+import { type ContextInitMessage as BffToClientContextInitMessage, createContextInitMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/context-init-message';
+import { type ComponentClickMessage, createComponentClickMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-click-message';
+import { type ComponentLeaveMessage, createComponentLeaveMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-leave-message';
 import { OverlayAnchor } from '@matreshka/client-bff-protocol/types/overlay';
 import type { ServerComponentInteraction } from '@matreshka/client-bff-protocol/types/server-component-interaction';
 import { PLATFORM } from '../../platforms/base/platform';
@@ -19,6 +19,7 @@ import { ContextHubService } from '../../services/context-hub.service';
 import { PostmanService } from '../../services/postman.service';
 import { TestPostmanService } from '../../services/tests/test-postman.service';
 import { ServerComponent } from './server-component';
+import { withHandlers } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-interaction-message';
 import {
   ComponentDependencies,
   ServerComponentConfig,
@@ -342,11 +343,11 @@ describe('ServerComponent (abstract базовый компонент)', () => {
       };
 
       component.interact('click', (handlers) =>
-        new ComponentClickMessage(component.id()).setHandlers(handlers),
+        createComponentClickMessage(component.id()).setHandlers(handlers),
       );
 
       expect(sentMessages).toHaveLength(1);
-      expect((sentMessages[0] as ComponentClickMessage).getHandlers()).toEqual([
+      expect((sentMessages[0] as ComponentClickMessage).handlers).toEqual([
         0, 1,
       ]);
     });
@@ -396,11 +397,11 @@ describe('ServerComponent (abstract базовый компонент)', () => {
       config.interactions = {};
 
       component.interact('leave', (handlers) =>
-        new ComponentLeaveMessage(component.id()).setHandlers(handlers),
+        createComponentLeaveMessage(component.id()).setHandlers(handlers),
       );
 
       expect(sentMessages).toHaveLength(1);
-      expect((sentMessages[0] as ComponentLeaveMessage).getHandlers()).toEqual(
+      expect((sentMessages[0] as ComponentLeaveMessage).handlers).toEqual(
         [],
       );
     });
@@ -438,7 +439,7 @@ describe('ServerComponent (abstract базовый компонент)', () => {
       const contextId = 'toggle-ctx';
       const init$ = contextHub.init$(contextId);
       postman.incomingMessage$.next(
-        new BffToClientContextInitMessage(contextId, { status: 'on' }),
+        createContextInitMessage(contextId, { status: 'on' }),
       );
       await firstValueFrom(init$);
 
@@ -494,7 +495,7 @@ describe('ServerComponent (abstract базовый компонент)', () => {
       const contextId = 'cart-ctx';
       const init$ = contextHub.init$(contextId);
       postman.incomingMessage$.next(
-        new BffToClientContextInitMessage(contextId, { quantity: 2 }),
+        createContextInitMessage(contextId, { quantity: 2 }),
       );
       await firstValueFrom(init$);
 
@@ -522,7 +523,7 @@ describe('ServerComponent (abstract базовый компонент)', () => {
       const contextId = 'cart-dec-ctx';
       const init$ = contextHub.init$(contextId);
       postman.incomingMessage$.next(
-        new BffToClientContextInitMessage(contextId, { quantity: 2 }),
+        createContextInitMessage(contextId, { quantity: 2 }),
       );
       await firstValueFrom(init$);
 
@@ -546,10 +547,10 @@ describe('ServerComponent (abstract базовый компонент)', () => {
       const targetInit$ = contextHub.init$(contextId);
       const sourceInit$ = contextHub.init$(sourceId);
       postman.incomingMessage$.next(
-        new BffToClientContextInitMessage(contextId, { quantity: 2 }),
+        createContextInitMessage(contextId, { quantity: 2 }),
       );
       postman.incomingMessage$.next(
-        new BffToClientContextInitMessage(sourceId, { step: 4 }),
+        createContextInitMessage(sourceId, { step: 4 }),
       );
       await Promise.all([
         firstValueFrom(targetInit$),
@@ -577,7 +578,7 @@ describe('ServerComponent (abstract базовый компонент)', () => {
       const contextId = 'cart-empty-ctx';
       const init$ = contextHub.init$(contextId);
       postman.incomingMessage$.next(
-        new BffToClientContextInitMessage(contextId, { quantity: undefined }),
+        createContextInitMessage(contextId, { quantity: undefined }),
       );
       await firstValueFrom(init$);
 

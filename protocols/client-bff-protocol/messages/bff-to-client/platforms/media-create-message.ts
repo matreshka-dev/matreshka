@@ -1,35 +1,22 @@
-import { MediaCrossOrigin } from "../../../enums/media-cross-origin";
-import { MediaKind } from "../../../enums/media-kind";
-import { MediaPreload } from "../../../enums/media-preload";
-import type { ServerComponentInteraction } from "../../../types/server-component-interaction";
-import { PingableTargetedBffToClientMessage } from "../pingable-bff-to-client-message";
+import type { z } from "zod";
+import { pingable } from "../../message";
+import { BffToClientType } from "../bff-to-client-type";
+import type { mediaCreateMessageSchema } from "./media-create-message.schema";
+
+export type MediaCreateMessage = z.infer<typeof mediaCreateMessageSchema>;
+
+export type MediaCreatePayload = MediaCreateMessage["payload"];
 
 /** Начальные свойства `HTMLMediaElement`, без обработчиков. */
-export type MediaElementConfig = {
-  src?: string;
-  volume?: number;
-  muted?: boolean;
-  loop?: boolean;
-  playbackRate?: number;
-  preload?: MediaPreload;
-  crossOrigin?: MediaCrossOrigin;
-  autoplay?: boolean;
-};
+export type MediaElementConfig = MediaCreatePayload["config"];
 
-export type MediaCreatePayload = {
-  mediaId: string;
-  kind: MediaKind;
-  config: MediaElementConfig;
-  /** Сериализованные действия по имени DOM-события (`timeupdate`, `ended`, …). */
-  interactions: Record<string, ServerComponentInteraction[]>;
-};
-
-export class MediaCreateMessage extends PingableTargetedBffToClientMessage<MediaCreatePayload> {
-  static readonly type = "media-create";
-  constructor(
-    public override readonly target: string,
-    public override readonly payload: MediaCreatePayload,
-  ) {
-    super(target, payload);
-  }
+export function createMediaCreateMessage(
+  target: string,
+  payload: MediaCreatePayload,
+): MediaCreateMessage {
+  return pingable<MediaCreateMessage>({
+    type: BffToClientType.MediaCreate,
+    target,
+    payload,
+  });
 }

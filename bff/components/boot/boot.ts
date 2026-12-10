@@ -1,4 +1,4 @@
-import { AppPageMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/index";
+import { type AppPageMessage, createAppPageMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/app/index';
 import { ClientState } from "@matreshka/client-bff-protocol/types/client-state";
 import { pairwise } from "rxjs";
 import { Client, Matreshka, runWithClient } from "../../core";
@@ -19,7 +19,7 @@ export const bootServerComponents = (matreshka: Matreshka) => {
             .getInstances({ client })
             .find((instance) => instance.id === serializedPage.id)!;
           client.switchPage(pageInstance);
-          client.outcomingMessage$.next(new AppPageMessage(serializedPage));
+          client.outcomingMessage$.next(createAppPageMessage(serializedPage));
         });
       }
     } catch (e) {
