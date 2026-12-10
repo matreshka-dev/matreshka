@@ -18,7 +18,6 @@ import type {
   MediaStreamConstraints,
 } from "@matreshka/client-bff-protocol/types/media-stream-constraints";
 import { type Observable, type Subscription, filter, map } from "rxjs";
-import { z } from "zod";
 import { Dialog, Popover } from "../../../components";
 import type { Overlay } from "../../../components/overlay";
 import {
@@ -55,7 +54,6 @@ import { clientReloadPlatformAction } from "../../utils/client-reload-platform-a
 import { targetedClientPlatformAction } from "../../utils/targeted-client-platform-action";
 import {
   type EnumeratedDeviceInstance,
-  enumeratedDeviceSchema,
   toDeviceInstance,
 } from "./platform-devices";
 
@@ -311,12 +309,9 @@ export abstract class Platform {
         if (
           isType(ClientToBffType.PlatformEnumerateDevicesSuccess)(unsafeMessage)
         ) {
-          const payload = z
-            .strictObject({
-              devices: z.array(enumeratedDeviceSchema),
-            })
-            .parse(unsafeMessage.payload);
-          return payload.devices.map((d) => toDeviceInstance(d));
+          return unsafeMessage.payload.devices.map((device) =>
+            toDeviceInstance(device),
+          );
         }
       },
     });

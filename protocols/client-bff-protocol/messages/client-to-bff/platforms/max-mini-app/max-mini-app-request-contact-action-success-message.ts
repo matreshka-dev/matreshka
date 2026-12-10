@@ -9,7 +9,7 @@ export type MaxMiniAppRequestContactActionSuccessMessage = z.infer<
 
 export function createMaxMiniAppRequestContactActionSuccessMessage(
   target: string,
-  payload: unknown,
+  payload: MaxMiniAppRequestContactActionSuccessMessage["payload"],
 ): MaxMiniAppRequestContactActionSuccessMessage {
   return pingable<MaxMiniAppRequestContactActionSuccessMessage>({
     type: ClientToBffType.MaxMiniAppRequestContactActionSuccess,

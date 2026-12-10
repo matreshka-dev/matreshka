@@ -4,7 +4,7 @@ import { ClientToBffType } from "../../client-to-bff-type";
 
 export const maxMiniAppRequestContactActionSuccessMessageSchema = z.object({
   type: z.literal(ClientToBffType.MaxMiniAppRequestContactActionSuccess),
-  payload: z.unknown(),
+  payload: z.strictObject({ phone: z.string() }),
   ...targetedShape,
   ...reliableShape,
 });

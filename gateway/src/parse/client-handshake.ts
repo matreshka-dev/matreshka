@@ -1,7 +1,7 @@
-import { handshakeMessageSchema } from "@matreshka/client-bff-protocol/messages/client-to-bff/app/handshake-message.schema";
 import { ClientToBffType } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type";
 import type { IncomingMessageData } from "@matreshka/client-bff-protocol/messages/message";
 import { isType } from "@matreshka/client-bff-protocol/messages/message";
+import { clientToBffSchemas } from "@matreshka/client-bff-protocol/schemas";
 
 /** Результат парсинга client → BFF handshake для маршрутизации. */
 export type ParsedClientHandshake = {
@@ -19,7 +19,7 @@ export function parseClientHandshake(
 ): ParsedClientHandshake | undefined {
   try {
     const data = JSON.parse(raw) as IncomingMessageData;
-    const message = handshakeMessageSchema.parse(data);
+    const message = clientToBffSchemas[ClientToBffType.Handshake].parse(data);
 
     if (!isType(ClientToBffType.Handshake)(message)) {
       return undefined;

@@ -3,16 +3,13 @@ import { createTelegramMiniAppGetGeolocationMessage } from "@matreshka/client-bf
 import { createTelegramMiniAppRequestContactMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/telegram-mini-app/telegram-mini-app-request-contact-message";
 import { createTelegramMiniAppShareMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/telegram-mini-app/telegram-mini-app-share-message";
 import { ClientToBffType } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type";
+import type { TelegramMiniAppGetGeolocationSuccessMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/telegram-mini-app/telegram-mini-app-get-geolocation-success-message";
+import type { TelegramMiniAppRequestContactActionSuccessMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/telegram-mini-app/telegram-mini-app-request-contact-action-success-message";
 import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import crypto from "crypto";
 import type { Observable } from "rxjs";
-import { z } from "zod";
 import { targetedClientPlatformAction } from "../../utils/targeted-client-platform-action";
 import { WebPlatform } from "../web";
-import {
-  requestContactSuccessMessageSchema,
-  telegramGeolocationSuccessSchema,
-} from "./telegram-mini-app-platform.helpers";
 import type { TelegramWebAppInitData } from "./telegram-mini-app-platform.types";
 
 /**
@@ -84,7 +81,7 @@ export class TelegramMiniAppPlatform extends WebPlatform {
   }
 
   getGeolocation(): Observable<
-    z.infer<typeof telegramGeolocationSuccessSchema>
+    TelegramMiniAppGetGeolocationSuccessMessage["payload"]
   > {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
@@ -95,14 +92,14 @@ export class TelegramMiniAppPlatform extends WebPlatform {
             unsafeMessage,
           )
         ) {
-          return telegramGeolocationSuccessSchema.parse(unsafeMessage.payload);
+          return unsafeMessage.payload;
         }
       },
     });
   }
 
   requestContact(): Observable<
-    z.infer<typeof requestContactSuccessMessageSchema>
+    TelegramMiniAppRequestContactActionSuccessMessage["payload"]
   > {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
@@ -113,9 +110,7 @@ export class TelegramMiniAppPlatform extends WebPlatform {
             unsafeMessage,
           )
         ) {
-          return requestContactSuccessMessageSchema.parse(
-            unsafeMessage.payload,
-          );
+          return unsafeMessage.payload;
         }
       },
       parseFailure: (unsafeMessage) => {

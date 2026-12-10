@@ -1,12 +1,11 @@
 import { createMaxMiniAppRequestContactMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/max-mini-app/max-mini-app-request-contact-message";
 import { ClientToBffType } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type";
+import type { MaxMiniAppRequestContactActionSuccessMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/max-mini-app/max-mini-app-request-contact-action-success-message";
 import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import crypto from "crypto";
 import type { Observable } from "rxjs";
-import { z } from "zod";
 import { targetedClientPlatformAction } from "../../utils/targeted-client-platform-action";
 import { WebPlatform } from "../web";
-import { requestContactSuccessMessageSchema } from "./max-mini-app-platform.helpers";
 import type { MaxWebAppInitData } from "./max-mini-app-platform.types";
 
 /**
@@ -14,7 +13,7 @@ import type { MaxWebAppInitData } from "./max-mini-app-platform.types";
  */
 export class MaxMiniAppPlatform extends WebPlatform {
   requestContact(): Observable<
-    z.infer<typeof requestContactSuccessMessageSchema>
+    MaxMiniAppRequestContactActionSuccessMessage["payload"]
   > {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) => createMaxMiniAppRequestContactMessage(scope),
@@ -24,9 +23,7 @@ export class MaxMiniAppPlatform extends WebPlatform {
             unsafeMessage,
           )
         ) {
-          return requestContactSuccessMessageSchema.parse(
-            unsafeMessage.payload,
-          );
+          return unsafeMessage.payload;
         }
       },
     });

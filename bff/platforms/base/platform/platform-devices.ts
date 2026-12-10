@@ -1,14 +1,4 @@
 import type { PlatformEnumeratedDevice } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-enumerate-devices-success-message";
-import { z } from "zod";
-
-export const enumeratedDeviceSchema = z.strictObject({
-  kind: z.enum(["audioinput", "audiooutput", "videoinput"]),
-  deviceId: z.string(),
-  groupId: z.string(),
-  label: z.string().optional(),
-  capabilities: z.record(z.string(), z.unknown()).optional(),
-  settings: z.record(z.string(), z.unknown()).optional(),
-});
 
 /**
  * Инстансы устройств после валидации. Это удобнее сырых объектов:

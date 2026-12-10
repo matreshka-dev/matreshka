@@ -16,14 +16,8 @@ import type {
   RegistrationResponseJSON,
 } from "@simplewebauthn/types";
 import type { Observable } from "rxjs";
-import { z } from "zod";
 import { targetedClientPlatformAction } from "../../utils/targeted-client-platform-action";
 import { WebPlatform } from "../web";
-import {
-  pushSubscriptionGrantedMessageSchema,
-  webAuthnAuthenticationResponseSchema,
-  webAuthnRegistrationResponseSchema,
-} from "./browser-platform.helpers";
 
 /**
  * Платформа для браузерной версии клиента.
@@ -42,12 +36,7 @@ export class BrowserPlatform extends WebPlatform {
         if (
           isType(ClientToBffType.BrowserGetGeolocationSuccess)(unsafeMessage)
         ) {
-          return z
-            .strictObject({
-              latitude: z.number(),
-              longitude: z.number(),
-            })
-            .parse(unsafeMessage.payload);
+          return unsafeMessage.payload;
         }
       },
     });
@@ -146,9 +135,7 @@ export class BrowserPlatform extends WebPlatform {
             unsafeMessage,
           )
         ) {
-          return pushSubscriptionGrantedMessageSchema.parse(
-            unsafeMessage.payload,
-          ).subscription;
+          return unsafeMessage.payload.subscription;
         }
       },
     });
@@ -172,10 +159,7 @@ export class BrowserPlatform extends WebPlatform {
             unsafeMessage,
           )
         ) {
-          const payload = webAuthnRegistrationResponseSchema.parse(
-            unsafeMessage.payload,
-          );
-          return payload.credentialJSON as unknown as RegistrationResponseJSON;
+          return unsafeMessage.payload.credentialJSON;
         }
       },
     });
@@ -196,10 +180,7 @@ export class BrowserPlatform extends WebPlatform {
             unsafeMessage,
           )
         ) {
-          const payload = webAuthnAuthenticationResponseSchema.parse(
-            unsafeMessage.payload,
-          );
-          return payload.credentialJSON as unknown as AuthenticationResponseJSON;
+          return unsafeMessage.payload.credentialJSON;
         }
       },
     });

@@ -15,7 +15,6 @@ import type {
   MediaStreamConstraints,
 } from "@matreshka/client-bff-protocol/types/media-stream-constraints";
 import { Observable, of, tap } from "rxjs";
-import { z } from "zod";
 import type { Client } from "../../../core/session/client";
 import { targetedClientPlatformAction } from "../../utils/targeted-client-platform-action";
 
@@ -26,17 +25,6 @@ export type MediaStreamTrackInfo = {
   label?: string;
   settings?: Record<string, unknown>;
 };
-
-const trackInfoSchema = z.strictObject({
-  kind: z.enum(MediaKind),
-  label: z.string().optional(),
-  settings: z.record(z.string(), z.unknown()).optional(),
-});
-
-const mediaStreamSuccessSchema = z.strictObject({
-  streamId: z.string(),
-  tracks: z.array(trackInfoSchema),
-});
 
 /**
  * Ссылка на `MediaStream` на клиенте. Сам поток не сериализуется.
@@ -96,7 +84,7 @@ export class MediaStreamRef {
         ) {
           return;
         }
-        const payload = mediaStreamSuccessSchema.parse(unsafeMessage.payload);
+        const payload = unsafeMessage.payload;
         if (payload.streamId !== this.id) {
           throw new Error(
             `Unexpected streamId ${payload.streamId}, expected ${this.id}`,

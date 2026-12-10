@@ -5,7 +5,6 @@ import { createLocalFileUploadMessage } from "@matreshka/client-bff-protocol/mes
 import { ClientToBffType } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type";
 import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import { Observable, of, tap } from "rxjs";
-import { z } from "zod";
 import type { Client } from "../../../core/session/client";
 import { targetedClientPlatformAction } from "../../utils/targeted-client-platform-action";
 import { targetedClientPlatformStream } from "../../utils/targeted-client-platform-stream";
@@ -72,12 +71,7 @@ export class LocalFile {
         }),
       parseItem: (unsafeMessage) => {
         if (isType(ClientToBffType.LocalFileUploadProgress)(unsafeMessage)) {
-          const progress = z
-            .number()
-            .min(0)
-            .max(100)
-            .parse(unsafeMessage.payload.progress);
-          return new LocalFileUploadProgress(progress);
+          return new LocalFileUploadProgress(unsafeMessage.payload.progress);
         }
         if (isType(ClientToBffType.LocalFileUploadSuccess)(unsafeMessage)) {
           return new LocalFileUploadResponse(unsafeMessage.payload.response);

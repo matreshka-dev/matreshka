@@ -5,13 +5,8 @@ import {
   isType,
 } from "@matreshka/client-bff-protocol/messages/message";
 import { filter, take } from "rxjs";
-import { z } from "zod";
 import { Client } from "../session/client";
 import { incomingMessageObserver } from "./incoming-message-observer";
-
-const errorMessagePayloadSchema = z.strictObject({
-  message: z.string(),
-});
 
 export type TargetedClientActionTerminal<T> = {
   next: (value: T) => void;
@@ -64,10 +59,9 @@ export function startTargetedClientAction<T>(
     .subscribe(
       incomingMessageObserver(client, (unsafeMessage) => {
         if (isType(ClientToBffType.Error)(unsafeMessage)) {
-          const messagePayload = errorMessagePayloadSchema.parse(
-            unsafeMessage.payload,
+          finish(() =>
+            terminal.error(new Error(unsafeMessage.payload.message)),
           );
-          finish(() => terminal.error(new Error(messagePayload.message)));
           return;
         }
         if (isType(ClientToBffType.ActionCompleted)(unsafeMessage)) {

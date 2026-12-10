@@ -1,11 +1,14 @@
 import type { AuthenticationResponseJSON } from "@simplewebauthn/types";
 import { z } from "zod";
-import { reliableShape, targetedShape, typed } from "../../message.schema";
+import { reliableShape, targetedShape } from "../../message.schema";
 import { ClientToBffType } from "../client-to-bff-type";
+import { webAuthnCredentialJsonSchema } from "./platform-webauthn-create-credential-success-message.schema";
 
 export const platformWebAuthnGetCredentialSuccessMessageSchema = z.object({
   type: z.literal(ClientToBffType.PlatformWebAuthnGetCredentialSuccess),
-  payload: z.object({ credentialJSON: typed<AuthenticationResponseJSON>() }),
+  payload: z.strictObject({
+    credentialJSON: webAuthnCredentialJsonSchema<AuthenticationResponseJSON>(),
+  }),
   ...targetedShape,
   ...reliableShape,
 });

@@ -27,18 +27,12 @@ import {
   takeUntil,
   tap,
 } from "rxjs";
-import { z } from "zod";
 import { Client } from "../../../core";
 import { incomingMessageObserver } from "../../../core/utils/incoming-message-observer";
 import { Platform } from "../../base/platform";
-import { mobileBleServicesSchema } from "../../utils/mobile-ble-services";
 import { targetedClientPlatformAction } from "../../utils/targeted-client-platform-action";
 import { targetedClientPlatformStream } from "../../utils/targeted-client-platform-stream";
-import {
-  type BleScanResult,
-  bleScanResultSchema,
-  pushTokenGrantedMessageSchema,
-} from "./mobile-platform.schemas";
+import { type BleScanResult } from "./mobile-platform.schemas";
 
 /**
  * Абстрактная платформа, реализующая функции взаимодействия с нативной мобильной средой.
@@ -104,12 +98,7 @@ export abstract class MobilePlatform extends Platform {
         if (
           isType(ClientToBffType.MobileGetGeolocationSuccess)(unsafeMessage)
         ) {
-          return z
-            .strictObject({
-              latitude: z.number(),
-              longitude: z.number(),
-            })
-            .parse(unsafeMessage.payload);
+          return unsafeMessage.payload;
         }
       },
     });
@@ -126,10 +115,7 @@ export abstract class MobilePlatform extends Platform {
             unsafeMessage,
           )
         ) {
-          const messagePayload = pushTokenGrantedMessageSchema.parse(
-            unsafeMessage.payload,
-          );
-          return messagePayload.token;
+          return unsafeMessage.payload.token;
         }
       },
     });
@@ -154,7 +140,7 @@ export abstract class MobilePlatform extends Platform {
         }),
       parseItem: (unsafeMessage) => {
         if (isType(ClientToBffType.MobileBleReceive)(unsafeMessage)) {
-          return bleScanResultSchema.parse(unsafeMessage.payload);
+          return unsafeMessage.payload;
         }
       },
       onTeardown: (scope, client) => {
@@ -249,12 +235,7 @@ class BLEDevice {
         }),
       parseSuccess: (unsafeMessage) => {
         if (isType(ClientToBffType.MobileBleValue)(unsafeMessage)) {
-          const payload = z
-            .strictObject({
-              value: z.number(),
-            })
-            .parse(unsafeMessage.payload);
-          return payload.value;
+          return unsafeMessage.payload.value;
         }
       },
     });
@@ -266,10 +247,7 @@ class BLEDevice {
         createMobileGetBleServicesMessage(scope, { deviceId: this.id }),
       parseSuccess: (unsafeMessage) => {
         if (isType(ClientToBffType.MobileBleServices)(unsafeMessage)) {
-          const payload = z
-            .strictObject({ services: mobileBleServicesSchema })
-            .parse(unsafeMessage.payload);
-          return payload.services;
+          return unsafeMessage.payload.services;
         }
       },
     });
@@ -281,10 +259,7 @@ class BLEDevice {
         createMobileDiscoverBleServicesMessage(scope, { deviceId: this.id }),
       parseSuccess: (unsafeMessage) => {
         if (isType(ClientToBffType.MobileBleServices)(unsafeMessage)) {
-          const payload = z
-            .strictObject({ services: mobileBleServicesSchema })
-            .parse(unsafeMessage.payload);
-          return payload.services;
+          return unsafeMessage.payload.services;
         }
       },
     });

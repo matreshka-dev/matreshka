@@ -1,7 +1,6 @@
 import { ServerComponentClass } from "@matreshka/client-bff-protocol/enums/server-component-class";
 import type { FilePickerFilePayload } from "@matreshka/client-bff-protocol/messages/client-to-bff/components/file-picker/file-picker-select-message";
 import type { FilePickerConfig } from "@matreshka/client-bff-protocol/types/file-picker-config";
-import { z } from "zod";
 import {
   calculateComponents,
   serializeComponentList,
@@ -10,7 +9,6 @@ import {
 import { currentClient } from "../../core/session/client-context";
 import { LocalFile } from "../../platforms/services/local-file";
 import { Component } from "../base/component";
-import { filePayloadSchema } from "./file-picker.helpers";
 import type {
   DefaultInitConfigType,
   FilePickerInitConfig,
@@ -52,14 +50,8 @@ export class FilePicker<
     this.onInteraction<{ files: FilePickerFilePayload[] }>(
       "select",
       ({ payload }) => {
-        const schema = z.strictObject({
-          files: z.array(filePayloadSchema).min(1),
-        });
-        const safePayload = schema.parse(payload);
         const client = currentClient();
-        const files = safePayload.files.map(
-          (file) => new LocalFile(client, file),
-        );
+        const files = payload.files.map((file) => new LocalFile(client, file));
         this.config.onSelect?.(files);
       },
     );

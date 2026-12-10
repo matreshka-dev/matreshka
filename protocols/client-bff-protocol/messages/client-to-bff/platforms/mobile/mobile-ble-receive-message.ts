@@ -9,7 +9,7 @@ export type MobileBleReceiveMessage = z.infer<
 
 export function createMobileBleReceiveMessage(
   target: string,
-  payload: unknown,
+  payload: MobileBleReceiveMessage["payload"],
 ): MobileBleReceiveMessage {
   return pingable<MobileBleReceiveMessage>({
     type: ClientToBffType.MobileBleReceive,

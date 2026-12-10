@@ -7,7 +7,9 @@ export const mobileRequestPushNotificationsActionGrantedMessageSchema =
     type: z.literal(
       ClientToBffType.MobileRequestPushNotificationsActionGranted,
     ),
-    payload: z.object({ token: z.unknown() }),
+    payload: z.strictObject({
+      token: z.strictObject({ value: z.string() }),
+    }),
     ...targetedShape,
     ...reliableShape,
   });

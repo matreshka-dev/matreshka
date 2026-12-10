@@ -9,7 +9,7 @@ export type TelegramMiniAppRequestContactActionSuccessMessage = z.infer<
 
 export function createTelegramMiniAppRequestContactActionSuccessMessage(
   target: string,
-  payload: unknown,
+  payload: TelegramMiniAppRequestContactActionSuccessMessage["payload"],
 ): TelegramMiniAppRequestContactActionSuccessMessage {
   return pingable<TelegramMiniAppRequestContactActionSuccessMessage>({
     type: ClientToBffType.TelegramMiniAppRequestContactActionSuccess,

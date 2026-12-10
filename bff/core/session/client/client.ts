@@ -2,7 +2,6 @@ import { BrowserEngine } from "@matreshka/client-bff-protocol/enums/browser-engi
 import { BrowserName } from "@matreshka/client-bff-protocol/enums/browser-name";
 import { DeviceType } from "@matreshka/client-bff-protocol/enums/device-type";
 import { OsName } from "@matreshka/client-bff-protocol/enums/os-name";
-import { PlatformId } from "@matreshka/client-bff-protocol/enums/platform-id";
 import {
   type AnyBffToClientMessage,
   type BffToClientMessage,
@@ -16,7 +15,7 @@ import {
 import { ClientToBffType } from "@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type";
 import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import { ReliableDelivery } from "@matreshka/client-bff-protocol/messages/reliable-delivery";
-import { clientToBffMessageSchema } from "@matreshka/client-bff-protocol/schemas";
+import { parseClientToBffMessage } from "@matreshka/client-bff-protocol/schemas";
 import { ClientState } from "@matreshka/client-bff-protocol/types/client-state";
 import {
   getDeviceTypeFromUserAgent,
@@ -29,7 +28,6 @@ import {
   Subject,
   Subscription,
 } from "rxjs";
-import { z } from "zod";
 import { Page } from "../../../components";
 import { Component } from "../../../components/base/component";
 import { App } from "../../../components/entries/app";
@@ -60,27 +58,6 @@ const resolveDeviceTypeFromUserAgent = getDeviceTypeFromUserAgent;
  * @property platform.id Идентификатор платформы.
  * @property platform.payload Дополнительные данные о платформе.
  */
-export const ClientHandshakePayloadSchema = z.strictObject({
-  applicationId: z.string(),
-  protocolVersion: z.string(),
-});
-
-export const ClientStateSchema = z.strictObject({
-  route: z.strictObject({
-    visitedAt: z.number(),
-    path: z.string(),
-    query: z.record(z.string(), z.string()),
-  }),
-  storage: z.record(z.string(), z.string()),
-  language: z.string(),
-  userAgent: z.string(),
-  prefersColorScheme: z.literal(["light", "dark", "system"]),
-  platform: z.strictObject({
-    id: z.enum(PlatformId),
-    payload: z.unknown(),
-  }),
-});
-
 export class Client {
   incomingMessage$ = new Subject<AnyClientToBffMessage>();
   outcomingMessage$ = new Subject<AnyBffToClientMessage>();
@@ -138,8 +115,7 @@ export class Client {
       )
       .subscribe(
         incomingMessageObserver(this, (unsafeMessage) => {
-          const messagePayload = ClientStateSchema.parse(unsafeMessage.payload);
-          this.state$.next(messagePayload);
+          this.state$.next(unsafeMessage.payload);
         }),
       );
     this.incomingMessage$
@@ -150,10 +126,7 @@ export class Client {
       )
       .subscribe(
         incomingMessageObserver(this, (unsafeMessage) => {
-          const messagePayload = ClientHandshakePayloadSchema.parse(
-            unsafeMessage.payload,
-          );
-          this.applicationId$.next(messagePayload.applicationId);
+          this.applicationId$.next(unsafeMessage.payload.applicationId);
         }),
       );
   }
@@ -240,19 +213,9 @@ export class Client {
    */
   newMessage(messageString: string) {
     try {
-      const abstractMessageSchema = z.object({
-        type: z.string(),
-        payload: z.unknown().optional(),
-        target: z.string().optional(),
-        id: z.string().optional(),
-        attempt: z.number().int().positive().optional(),
-        handlers: z.array(z.number().int().nonnegative()).optional(),
-      });
-      const message = abstractMessageSchema.parse(JSON.parse(messageString));
+      const message = parseClientToBffMessage(JSON.parse(messageString));
       runWithClient(this, () => {
-        const nextMessage = this.reliableDelivery.handleIncoming(
-          clientToBffMessageSchema.parse(message),
-        );
+        const nextMessage = this.reliableDelivery.handleIncoming(message);
         if (nextMessage) {
           this.incomingMessage$.next(nextMessage);
         }

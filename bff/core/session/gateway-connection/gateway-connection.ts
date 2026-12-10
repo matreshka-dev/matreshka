@@ -4,7 +4,7 @@ import {
   type BffMessage,
   type SessionOpenMessage,
 } from "@matreshka/gateway-bff-protocol";
-import { gatewayToBffMessageSchema } from "@matreshka/gateway-bff-protocol/schemas";
+import { parseGatewayToBffMessage } from "@matreshka/gateway-bff-protocol/schemas";
 import { Subject, type Subscription } from "rxjs";
 import WebSocket from "ws";
 import type { ClientSettingsResolver, Matreshka } from "../../app/matreshka";
@@ -78,7 +78,7 @@ export class GatewayConnection {
   }
 
   private handleGatewayMessage(raw: string): void {
-    const message = gatewayToBffMessageSchema.parse(JSON.parse(raw));
+    const message = parseGatewayToBffMessage(JSON.parse(raw));
 
     switch (message.type) {
       case GatewayToBffType.Connected:

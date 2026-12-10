@@ -3,6 +3,7 @@ import { actionCompletedMessageSchema } from "./action-completed-message.schema"
 import { appClientStateMessageSchema } from "./app/app-client-state-message.schema";
 import { handshakeMessageSchema } from "./app/handshake-message.schema";
 import type { ClientToBffMessage } from "./client-to-bff-message";
+import { ClientToBffType } from "./client-to-bff-type";
 import { boardCenterChangeMessageSchema } from "./components/board/board-center-change-message.schema";
 import { boardZoomChangeMessageSchema } from "./components/board/board-zoom-change-message.schema";
 import { cameraDeviceChangeMessageSchema } from "./components/camera/camera-device-change-message.schema";
@@ -72,72 +73,106 @@ import { telegramMiniAppRequestContactActionCancelMessageSchema } from "./platfo
 import { telegramMiniAppRequestContactActionSuccessMessageSchema } from "./platforms/telegram-mini-app/telegram-mini-app-request-contact-action-success-message.schema";
 import { webMcpToolCallMessageSchema } from "./webmcp/web-mcp-tool-call-message.schema";
 
-export const clientToBffMessageSchema = z.discriminatedUnion("type", [
-  actionCompletedMessageSchema,
-  appClientStateMessageSchema,
-  handshakeMessageSchema,
-  clientToBffMessageReceivedMessageSchema,
-  errorMessageSchema,
-  boardCenterChangeMessageSchema,
-  boardZoomChangeMessageSchema,
-  cameraDeviceChangeMessageSchema,
-  cameraQrCodeMessageSchema,
-  componentClickMessageSchema,
-  componentEnterMessageSchema,
-  componentHideMessageSchema,
-  componentLeaveMessageSchema,
-  componentMouseEnterMessageSchema,
-  componentMouseLeaveMessageSchema,
-  componentShowMessageSchema,
-  componentKeyDownMessageSchema,
-  componentScrollMessageSchema,
-  componentResizeMessageSchema,
-  filePickerSelectMessageSchema,
-  formSubmitMessageSchema,
-  mapCenterChangeMessageSchema,
-  mapZoomChangeMessageSchema,
-  textEditorSelectionChangeMessageSchema,
-  contextInitMessageSchema,
-  contextValuesMessageSchema,
-  browserGetGeolocationSuccessMessageSchema,
-  browserRequestPushNotificationsActionGrantedMessageSchema,
-  localFileUploadProgressMessageSchema,
-  localFileUploadSuccessMessageSchema,
-  maxMiniAppRequestContactActionSuccessMessageSchema,
-  mediaPlayEventMessageSchema,
-  mediaPauseEventMessageSchema,
-  mediaPlayingEventMessageSchema,
-  mediaWaitingEventMessageSchema,
-  mediaEndedEventMessageSchema,
-  mediaLoadedMetadataEventMessageSchema,
-  mediaSeekingEventMessageSchema,
-  mediaSeekedEventMessageSchema,
-  mediaTimeUpdateEventMessageSchema,
-  mediaVolumeChangeEventMessageSchema,
-  mediaRateChangeEventMessageSchema,
-  mediaErrorEventMessageSchema,
-  mediaEnterPictureInPictureEventMessageSchema,
-  mediaLeavePictureInPictureEventMessageSchema,
-  recordingStartEventMessageSchema,
-  recordingPauseEventMessageSchema,
-  recordingResumeEventMessageSchema,
-  recordingStopEventMessageSchema,
-  recordingTimeUpdateEventMessageSchema,
-  recordingErrorEventMessageSchema,
-  mobileBleConnectMessageSchema,
-  mobileBleDisconnectMessageSchema,
-  mobileBleReceiveMessageSchema,
-  mobileBleServicesMessageSchema,
-  mobileBleValueMessageSchema,
-  mobileGetGeolocationSuccessMessageSchema,
-  mobileRequestPushNotificationsActionGrantedMessageSchema,
-  platformEnumerateDevicesSuccessMessageSchema,
-  platformMediaStreamSuccessMessageSchema,
-  platformWebAuthnCreateCredentialSuccessMessageSchema,
-  platformWebAuthnGetCredentialSuccessMessageSchema,
-  recordingStopSuccessMessageSchema,
-  telegramMiniAppGetGeolocationSuccessMessageSchema,
-  telegramMiniAppRequestContactActionCancelMessageSchema,
-  telegramMiniAppRequestContactActionSuccessMessageSchema,
-  webMcpToolCallMessageSchema,
-]) satisfies z.ZodType<ClientToBffMessage>;
+/** Схема каждого сообщения client → BFF. Пропущенный член enum не компилируется. */
+export const clientToBffSchemas = {
+  [ClientToBffType.ActionCompleted]: actionCompletedMessageSchema,
+  [ClientToBffType.AppClientState]: appClientStateMessageSchema,
+  [ClientToBffType.Handshake]: handshakeMessageSchema,
+  [ClientToBffType.ClientToBffMessageReceived]:
+    clientToBffMessageReceivedMessageSchema,
+  [ClientToBffType.Error]: errorMessageSchema,
+  [ClientToBffType.BoardCenterChange]: boardCenterChangeMessageSchema,
+  [ClientToBffType.BoardZoomChange]: boardZoomChangeMessageSchema,
+  [ClientToBffType.CameraDeviceChange]: cameraDeviceChangeMessageSchema,
+  [ClientToBffType.CameraQrCode]: cameraQrCodeMessageSchema,
+  [ClientToBffType.ComponentClick]: componentClickMessageSchema,
+  [ClientToBffType.ComponentEnter]: componentEnterMessageSchema,
+  [ClientToBffType.ComponentHide]: componentHideMessageSchema,
+  [ClientToBffType.ComponentLeave]: componentLeaveMessageSchema,
+  [ClientToBffType.ComponentMouseEnter]: componentMouseEnterMessageSchema,
+  [ClientToBffType.ComponentMouseLeave]: componentMouseLeaveMessageSchema,
+  [ClientToBffType.ComponentShow]: componentShowMessageSchema,
+  [ClientToBffType.ComponentKeyDown]: componentKeyDownMessageSchema,
+  [ClientToBffType.ComponentScroll]: componentScrollMessageSchema,
+  [ClientToBffType.ComponentResize]: componentResizeMessageSchema,
+  [ClientToBffType.FilePickerSelect]: filePickerSelectMessageSchema,
+  [ClientToBffType.FormSubmit]: formSubmitMessageSchema,
+  [ClientToBffType.MapCenterChange]: mapCenterChangeMessageSchema,
+  [ClientToBffType.MapZoomChange]: mapZoomChangeMessageSchema,
+  [ClientToBffType.TextEditorSelectionChange]:
+    textEditorSelectionChangeMessageSchema,
+  [ClientToBffType.ContextInit]: contextInitMessageSchema,
+  [ClientToBffType.ContextValues]: contextValuesMessageSchema,
+  [ClientToBffType.BrowserGetGeolocationSuccess]:
+    browserGetGeolocationSuccessMessageSchema,
+  [ClientToBffType.BrowserRequestPushNotificationsActionGranted]:
+    browserRequestPushNotificationsActionGrantedMessageSchema,
+  [ClientToBffType.LocalFileUploadProgress]:
+    localFileUploadProgressMessageSchema,
+  [ClientToBffType.LocalFileUploadSuccess]: localFileUploadSuccessMessageSchema,
+  [ClientToBffType.MaxMiniAppRequestContactActionSuccess]:
+    maxMiniAppRequestContactActionSuccessMessageSchema,
+  [ClientToBffType.MediaPlayEvent]: mediaPlayEventMessageSchema,
+  [ClientToBffType.MediaPauseEvent]: mediaPauseEventMessageSchema,
+  [ClientToBffType.MediaPlayingEvent]: mediaPlayingEventMessageSchema,
+  [ClientToBffType.MediaWaitingEvent]: mediaWaitingEventMessageSchema,
+  [ClientToBffType.MediaEndedEvent]: mediaEndedEventMessageSchema,
+  [ClientToBffType.MediaLoadedMetadataEvent]:
+    mediaLoadedMetadataEventMessageSchema,
+  [ClientToBffType.MediaSeekingEvent]: mediaSeekingEventMessageSchema,
+  [ClientToBffType.MediaSeekedEvent]: mediaSeekedEventMessageSchema,
+  [ClientToBffType.MediaTimeUpdateEvent]: mediaTimeUpdateEventMessageSchema,
+  [ClientToBffType.MediaVolumeChangeEvent]: mediaVolumeChangeEventMessageSchema,
+  [ClientToBffType.MediaRateChangeEvent]: mediaRateChangeEventMessageSchema,
+  [ClientToBffType.MediaErrorEvent]: mediaErrorEventMessageSchema,
+  [ClientToBffType.MediaEnterPictureInPictureEvent]:
+    mediaEnterPictureInPictureEventMessageSchema,
+  [ClientToBffType.MediaLeavePictureInPictureEvent]:
+    mediaLeavePictureInPictureEventMessageSchema,
+  [ClientToBffType.RecordingStartEvent]: recordingStartEventMessageSchema,
+  [ClientToBffType.RecordingPauseEvent]: recordingPauseEventMessageSchema,
+  [ClientToBffType.RecordingResumeEvent]: recordingResumeEventMessageSchema,
+  [ClientToBffType.RecordingStopEvent]: recordingStopEventMessageSchema,
+  [ClientToBffType.RecordingTimeUpdateEvent]:
+    recordingTimeUpdateEventMessageSchema,
+  [ClientToBffType.RecordingErrorEvent]: recordingErrorEventMessageSchema,
+  [ClientToBffType.MobileBleConnect]: mobileBleConnectMessageSchema,
+  [ClientToBffType.MobileBleDisconnect]: mobileBleDisconnectMessageSchema,
+  [ClientToBffType.MobileBleReceive]: mobileBleReceiveMessageSchema,
+  [ClientToBffType.MobileBleServices]: mobileBleServicesMessageSchema,
+  [ClientToBffType.MobileBleValue]: mobileBleValueMessageSchema,
+  [ClientToBffType.MobileGetGeolocationSuccess]:
+    mobileGetGeolocationSuccessMessageSchema,
+  [ClientToBffType.MobileRequestPushNotificationsActionGranted]:
+    mobileRequestPushNotificationsActionGrantedMessageSchema,
+  [ClientToBffType.PlatformEnumerateDevicesSuccess]:
+    platformEnumerateDevicesSuccessMessageSchema,
+  [ClientToBffType.PlatformMediaStreamSuccess]:
+    platformMediaStreamSuccessMessageSchema,
+  [ClientToBffType.PlatformWebAuthnCreateCredentialSuccess]:
+    platformWebAuthnCreateCredentialSuccessMessageSchema,
+  [ClientToBffType.PlatformWebAuthnGetCredentialSuccess]:
+    platformWebAuthnGetCredentialSuccessMessageSchema,
+  [ClientToBffType.RecordingStopSuccess]: recordingStopSuccessMessageSchema,
+  [ClientToBffType.TelegramMiniAppGetGeolocationSuccess]:
+    telegramMiniAppGetGeolocationSuccessMessageSchema,
+  [ClientToBffType.TelegramMiniAppRequestContactActionCancel]:
+    telegramMiniAppRequestContactActionCancelMessageSchema,
+  [ClientToBffType.TelegramMiniAppRequestContactActionSuccess]:
+    telegramMiniAppRequestContactActionSuccessMessageSchema,
+  [ClientToBffType.WebMcpToolCall]: webMcpToolCallMessageSchema,
+} satisfies Record<ClientToBffType, z.ZodType>;
+
+export const clientToBffMessageSchema = {
+  parse: parseClientToBffMessage,
+};
+
+/** Проверяет входящий кадр client → BFF схемой, выбранной по `type`. */
+export function parseClientToBffMessage(data: unknown): ClientToBffMessage {
+  const { type } = z.object({ type: z.string() }).parse(data);
+  const schema = clientToBffSchemas[type as ClientToBffType];
+  if (!schema) {
+    throw new Error(`Unknown message type ${type}`);
+  }
+  return schema.parse(data);
+}

@@ -6,13 +6,8 @@ import {
   isType,
 } from "@matreshka/client-bff-protocol/messages/message";
 import { filter, Observable, Subject } from "rxjs";
-import { z } from "zod";
 import { Client } from "../../core";
 import { incomingMessageObserver } from "../../core/utils/incoming-message-observer";
-
-const errorMessagePayloadSchema = z.strictObject({
-  message: z.string(),
-});
 
 export type TargetedClientPlatformStreamConfig<T> = {
   outgoingMessage: (scope: string) => AnyBffToClientMessage;
@@ -75,10 +70,7 @@ export function targetedClientPlatformStream<T>(
           return;
         }
         if (isType(ClientToBffType.Error)(unsafeMessage)) {
-          const messagePayload = errorMessagePayloadSchema.parse(
-            unsafeMessage.payload,
-          );
-          finishWithError(new Error(messagePayload.message));
+          finishWithError(new Error(unsafeMessage.payload.message));
           return;
         }
         const failure = config.parseFailure?.(unsafeMessage);
