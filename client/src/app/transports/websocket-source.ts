@@ -1,7 +1,5 @@
-import { inject } from '@angular/core';
 import { BffToClientMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message';
 import { Subscription, timer } from 'rxjs';
-import { WEB_SOCKET } from '../tokens/web-socket';
 import { Source } from './source';
 
 /**
@@ -17,7 +15,7 @@ export class WebsocketSource extends Source {
   private reconnectInterval?: Subscription;
   /** true только если close инициировал сам клиент через {@link disconnect} */
   private closedByClient = false;
-  webSocketClass = inject(WEB_SOCKET);
+  private readonly webSocketClass = WebSocket;
 
   constructor(private params: { url: string }) {
     super();

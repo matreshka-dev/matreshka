@@ -1,4 +1,3 @@
-import { isPlatformServer } from '@angular/common';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -6,7 +5,6 @@ import {
   ElementRef,
   inject,
   OnDestroy,
-  PLATFORM_ID,
   ViewEncapsulation,
 } from '@angular/core';
 import { ChartType } from '@matreshka/client-bff-protocol/enums/chart-type';
@@ -77,17 +75,14 @@ export class ChartComponent
   chart?: Chart;
   tagId = 'chart-' + randomString();
   el = inject(ElementRef);
-  platformId = inject(PLATFORM_ID);
   window = inject(WINDOW);
   override ngOnInit() {
     super.ngOnInit();
-    if (!isPlatformServer(this.platformId)) {
-      void loadChartJs().then(({ Chart }) => {
-        Chart.defaults.borderColor = this.window
-          .getComputedStyle(this.el.nativeElement)
-          .getPropertyValue('--line-color');
-      });
-    }
+    void loadChartJs().then(({ Chart }) => {
+      Chart.defaults.borderColor = this.window
+        .getComputedStyle(this.el.nativeElement)
+        .getPropertyValue('--line-color');
+    });
     // this.componentHub.stateChange$
     //   .pipe(
     //     filter((message) => message.target === this.config.id),
@@ -151,9 +146,6 @@ export class ChartComponent
   }
 
   override async ngAfterViewInit() {
-    if (isPlatformServer(this.platformId)) {
-      return;
-    }
     const { Chart } = await loadChartJs();
     this.chart = new Chart(this.tagId, {
       type: this.config.properties.type,

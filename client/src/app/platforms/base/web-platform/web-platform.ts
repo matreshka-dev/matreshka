@@ -1,6 +1,6 @@
-import { ClientPlatform } from '../client-platform';
+import { Platform } from '../platform';
 
-export abstract class WebPlatform extends ClientPlatform {
+export abstract class WebPlatform extends Platform {
   private privacyMode = false;
   constructor() {
     super();

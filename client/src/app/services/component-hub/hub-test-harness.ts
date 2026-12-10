@@ -8,9 +8,7 @@ import { SERVER_COMPONENTS } from '../../components/server/server-components-inj
 import { ComponentHubService } from '../component-hub.service';
 import { ContextHubService } from '../context-hub.service';
 import { PostmanService } from '../postman.service';
-import { SsrService } from '../ssr.service';
 import { TestPostmanService } from '../tests/test-postman.service';
-import { TestSsrService } from '../tests/test-ssr.service';
 
 export function hubConfigEntry(service: ComponentHubService, configId: string) {
   return (
@@ -69,10 +67,6 @@ export function useComponentHubTestEnv(): ComponentHubTestEnv {
         {
           provide: PostmanService,
           useClass: TestPostmanService,
-        },
-        {
-          provide: SsrService,
-          useClass: TestSsrService,
         },
         {
           provide: SERVER_COMPONENTS,

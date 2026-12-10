@@ -17,7 +17,8 @@ app-overlays {
   }
 }
 /* Глобальный .overlay задаёт position: absolute — full-screen слой как у страницы */
-.page-overlay, .app-overlay {
+.page-overlay,
+.app-overlay {
   position: fixed;
 }
 .app-overlay {

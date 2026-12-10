@@ -1,4 +1,4 @@
-import { DOCUMENT, isPlatformServer } from '@angular/common';
+import { DOCUMENT } from '@angular/common';
 import {
   ApplicationRef,
   ComponentRef,
@@ -6,7 +6,6 @@ import {
   EnvironmentInjector,
   inject,
   Injectable,
-  PLATFORM_ID,
 } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { DialogShowMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/dialog/dialog-show-message';
@@ -34,7 +33,6 @@ export class PopupService {
   readonly popoverSourceInstances = new Map<string, ServerComponent<any>>();
   /** Явный CSS anchor-name / position-anchor (в payload был `anchor`). */
   readonly popoverExplicitPositionAnchor = new Set<string>();
-  private platformId = inject(PLATFORM_ID);
   private componentHub = inject(ComponentHubService);
   private postman = inject(PostmanService);
   private appRef = inject(ApplicationRef);
@@ -141,10 +139,6 @@ export class PopupService {
       .ready$(config)
       .pipe(take(1))
       .subscribe(() => {
-        if (isPlatformServer(this.platformId)) {
-          this.completePlatformAction(platformActionTarget);
-          return;
-        }
         const ref = createComponent(this.wrapperComponent, {
           environmentInjector: this.envInjector,
         });
@@ -193,15 +187,6 @@ export class PopupService {
         .ready$(config)
         .pipe(take(1))
         .subscribe(() => {
-          if (isPlatformServer(this.platformId)) {
-            this.popoverAnchorInstances.delete(config.id);
-            this.popoverSourceInstances.delete(config.id);
-            this.popoverExplicitPositionAnchor.delete(config.id);
-            if (platformActionTarget) {
-              this.completePlatformAction(platformActionTarget);
-            }
-            return;
-          }
           const ref = createComponent(this.wrapperComponent, {
             environmentInjector: this.envInjector,
           });

@@ -37,12 +37,6 @@
             "scripts": []
           },
           "configurations": {
-            "ssr": {
-              "server": "src/main.server.ts",
-              "ssr": {
-                "entry": "src/server.ts"
-              }
-            },
             "production": {
               "budgets": [
                 {

@@ -138,22 +138,20 @@
 
 Сериализуемые свойства:
 
-| Свойство     | Тип               | Назначение                           |
-| ------------ | ----------------- | ------------------------------------ |
-| `title`      | `string`          | Заголовок страницы.                  |
-| `content`    | `Componentable[]` | Готовое дерево компонентов страницы. |
-| `overlays`   | `Overlay[]`       | Оверлеи поверх страницы.             |
-| `statusCode` | `StatusCode`      | HTTP-статус страницы.                |
+| Свойство   | Тип               | Назначение                           |
+| ---------- | ----------------- | ------------------------------------ |
+| `title`    | `string`          | Заголовок страницы.                  |
+| `content`  | `Componentable[]` | Готовое дерево компонентов страницы. |
+| `overlays` | `Overlay[]`       | Оверлеи поверх страницы.             |
 
 Переопределяемые методы:
 
-| Метод          | Возвращает                                     | Назначение                                             |
-| -------------- | ---------------------------------------------- | ------------------------------------------------------ |
-| `title()`      | `string`                                       | Формирует заголовок страницы.                          |
-| `content()`    | `MixedWithCallbacksArray<StandaloneComponent>` | Возвращает содержимое страницы.                        |
-| `overlays()`   | `Overlay[]`                                    | Возвращает page-level overlays.                        |
-| `statusCode()` | `StatusCode`                                   | Возвращает статус страницы.                            |
-| `boot()`       | `Promise<unknown>`                             | Выполняет подготовку перед отправкой страницы клиенту. |
+| Метод        | Возвращает                                     | Назначение                                             |
+| ------------ | ---------------------------------------------- | ------------------------------------------------------ |
+| `title()`    | `string`                                       | Формирует заголовок страницы.                          |
+| `content()`  | `MixedWithCallbacksArray<StandaloneComponent>` | Возвращает содержимое страницы.                        |
+| `overlays()` | `Overlay[]`                                    | Возвращает page-level overlays.                        |
+| `boot()`     | `Promise<unknown>`                             | Выполняет подготовку перед отправкой страницы клиенту. |
 
 Lifecycle-события:
 
@@ -175,26 +173,6 @@ export class HomePage extends Page {
 
   protected content() {
     return [text("Привет")];
-  }
-}
-```
-
-Пример `statusCode()`:
-
-```ts
-import StatusCode from "@matreshka/bff/core/types/status-code";
-
-class NotFoundPage extends Page {
-  protected title() {
-    return "Не найдено";
-  }
-
-  statusCode() {
-    return StatusCode.NotFound;
-  }
-
-  protected content() {
-    return [text("Страница не найдена")];
   }
 }
 ```

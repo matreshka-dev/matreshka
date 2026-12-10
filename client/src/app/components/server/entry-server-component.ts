@@ -1,10 +1,4 @@
-import { isPlatformBrowser } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  PLATFORM_ID,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import type { EntryServerComponentConfig } from '@matreshka/client-bff-protocol/types/entry-server-component-config';
 import { distinctUntilChanged, merge } from 'rxjs';
 import { ColorSchemeStatusService } from '../../services/color-scheme-status.service';
@@ -19,16 +13,12 @@ import { registerWebMcpTools } from './webmcp/register-entry-tools';
 export abstract class EntryServerComponent<
   T extends EntryServerComponentConfig,
 > extends ServerComponent<T> {
-  protected readonly platformId = inject(PLATFORM_ID);
   private readonly networkStatus = inject(NetworkStatusService);
   private readonly colorSchemeStatus = inject(ColorSchemeStatusService);
   private unregisterWebMcpTools: () => void = () => undefined;
 
   override ngOnInit() {
     super.ngOnInit();
-    if (!isPlatformBrowser(this.platformId)) {
-      return;
-    }
     this.unregisterWebMcpTools = registerWebMcpTools(
       this.document,
       this._configSignal()?.tools,

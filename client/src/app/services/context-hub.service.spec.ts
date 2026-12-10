@@ -4,9 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { ComponentContextDependencyHolds } from './component-hub/component-context-dependency-holds';
 import { ContextHubService } from './context-hub.service';
 import { PostmanService } from './postman.service';
-import { SsrService } from './ssr.service';
 import { TestPostmanService } from './tests/test-postman.service';
-import { TestSsrService } from './tests/test-ssr.service';
 
 import {
   ContextInitMessage as BffContextInitMessage,
@@ -23,7 +21,6 @@ describe('Контекст', () => {
   let service: ContextHubService;
   let contextConsumers: ComponentContextDependencyHolds;
   let postman: TestPostmanService;
-  let ssr: TestSsrService;
 
   function retainContext(contextId: string) {
     contextConsumers.addConsumer(contextId);
@@ -40,14 +37,12 @@ describe('Контекст', () => {
           provide: PostmanService,
           useClass: TestPostmanService,
         },
-        { provide: SsrService, useClass: TestSsrService },
       ],
     });
 
     service = TestBed.inject(ContextHubService);
     contextConsumers = TestBed.inject(ComponentContextDependencyHolds);
     postman = TestBed.inject(PostmanService) as unknown as TestPostmanService;
-    ssr = TestBed.inject(SsrService) as unknown as TestSsrService;
   });
 
   it('инициализация контекста', () => {
@@ -454,22 +449,6 @@ describe('Контекст', () => {
     firstSubscription.unsubscribe();
     lateSubscription.unsubscribe();
     sentSub.unsubscribe();
-  });
-
-  it('очистка SSR-задачи после инициализации', () => {
-    const contextId = 'ctx-ssr-cleanup';
-
-    service.init$(contextId);
-
-    expect(ssr.addTask).toHaveBeenCalledTimes(1);
-
-    postman.incomingMessage$.next(
-      new BffContextInitMessage(contextId, { foo: 'bar' }),
-    );
-
-    const cleanupHandler: unknown = ssr.addTask.mock.results[0].value;
-    expect(ssr.cleanupTask).toHaveBeenCalledTimes(1);
-    expect(ssr.cleanupTask).toHaveBeenCalledWith(cleanupHandler);
   });
 
   it('отправка только изменённых значений', () => {

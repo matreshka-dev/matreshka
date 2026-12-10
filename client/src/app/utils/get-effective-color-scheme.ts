@@ -8,8 +8,7 @@ export function getEffectiveColorScheme(
   documentRef: Document,
   matchMedia?: (query: string) => MediaQueryList,
 ): EffectiveColorScheme {
-  const forced =
-    documentRef.documentElement.getAttribute('data-color-scheme');
+  const forced = documentRef.documentElement.getAttribute('data-color-scheme');
   if (forced === 'dark') {
     return 'dark';
   }
@@ -18,7 +17,8 @@ export function getEffectiveColorScheme(
   }
 
   const media =
-    matchMedia ?? documentRef.defaultView?.matchMedia?.bind(documentRef.defaultView);
+    matchMedia ??
+    documentRef.defaultView?.matchMedia?.bind(documentRef.defaultView);
   if (media?.('(prefers-color-scheme: dark)').matches) {
     return 'dark';
   }

@@ -14,11 +14,6 @@ import {
 } from '@angular/router';
 
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import {
-  provideClientHydration,
-  withEventReplay,
-  withNoIncrementalHydration,
-} from '@angular/platform-browser';
 import { provideServiceWorker } from '@angular/service-worker';
 import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/server-component-class';
 import { combineLatestWith } from 'rxjs';
@@ -300,7 +295,6 @@ export const appConfig: ApplicationConfig = {
       enabled: !isNativeMobileApp() && !isDevMode(),
       registrationStrategy: 'registerImmediately',
     }),
-    provideClientHydration(withEventReplay(), withNoIncrementalHydration()),
   ],
 };
 

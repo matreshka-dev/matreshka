@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PLATFORM } from '../platforms/base/platform';
-import { WEB_SOCKET } from '../tokens/web-socket';
 import { PostmanService } from './postman.service';
 
 class FakeWebSocket {
@@ -51,7 +50,6 @@ describe('PostmanService connected$', () => {
     TestBed.configureTestingModule({
       providers: [
         PostmanService,
-        { provide: WEB_SOCKET, useValue: FakeWebSocket },
         {
           provide: PLATFORM,
           useValue: {
@@ -60,9 +58,11 @@ describe('PostmanService connected$', () => {
         },
       ],
     });
+    vi.stubGlobal('WebSocket', FakeWebSocket);
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     TestBed.resetTestingModule();
   });
 

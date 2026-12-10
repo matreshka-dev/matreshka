@@ -17,9 +17,7 @@ import { TestPlatform } from '../../platforms/tests/test-platform';
 import { ComponentHubService } from '../../services/component-hub.service';
 import { ContextHubService } from '../../services/context-hub.service';
 import { PostmanService } from '../../services/postman.service';
-import { SsrService } from '../../services/ssr.service';
 import { TestPostmanService } from '../../services/tests/test-postman.service';
-import { TestSsrService } from '../../services/tests/test-ssr.service';
 import { ServerComponent } from './server-component';
 import {
   ComponentDependencies,
@@ -64,10 +62,6 @@ describe('ServerComponent (abstract базовый компонент)', () => {
         {
           provide: PostmanService,
           useClass: TestPostmanService,
-        },
-        {
-          provide: SsrService,
-          useClass: TestSsrService,
         },
         {
           provide: SERVER_COMPONENTS,

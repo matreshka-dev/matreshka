@@ -1,5 +1,4 @@
 import { Componentable, ComponentTreeNode } from "../../../core";
-import StatusCode from "../../../core/types/status-code";
 import {
   EntryComponentInitConfig,
   EntryComponentProperties,
@@ -11,12 +10,10 @@ import type { Page } from "./page";
  *
  * @property content Массив компонент, составляющих содержимое страницы.
  * @property title Заголовок страницы, отображаемый в интерфейсе пользователя.
- * @property statusCode HTTP-статус код страницы.
  */
 export type PageProperties = {
   content: ComponentTreeNode[];
   title: string;
-  statusCode: StatusCode;
 } & EntryComponentProperties;
 
 /**

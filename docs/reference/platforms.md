@@ -35,16 +35,14 @@ const platform = clientPlatform(client);
 
 ```text
 Platform
-├─ ClientPlatform
-│  ├─ WebPlatform
-│  │  ├─ BrowserPlatform
-│  │  │  └─ PwaPlatform
-│  │  ├─ TelegramMiniAppPlatform
-│  │  └─ MaxMiniAppPlatform
-│  └─ MobilePlatform
-│     ├─ AndroidPlatform
-│     └─ IosPlatform
-└─ ServerPlatform
+├─ WebPlatform
+│  ├─ BrowserPlatform
+│  │  └─ PwaPlatform
+│  ├─ TelegramMiniAppPlatform
+│  └─ MaxMiniAppPlatform
+└─ MobilePlatform
+   ├─ AndroidPlatform
+   └─ IosPlatform
 ```
 
 Из этой структуры следует важная идея:
@@ -1020,59 +1018,55 @@ platform.connectToBLEDevice(deviceId).subscribe({
 
 ## Аудио и видео
 
-`createAudio` и `createVideo` есть у `ClientPlatform`. `currentClientPlatform()` возвращает `Platform`, поэтому перед вызовом нужен `instanceof ClientPlatform`. Оба метода возвращают `Observable` с объектом плеера.
+`createAudio` и `createVideo` есть у `Platform`. Оба метода возвращают `Observable` с объектом плеера.
 
 У `Audio` и `Video` общие методы: `play`, `pause`, `load`, `seek`, `setSrc`, `setVolume`, `setMuted`, `setPlaybackRate`, `setLoop`, `setPreload`, `destroy`. Каждый возвращает `Observable<void>`. У `Video` дополнительно `requestPictureInPicture` и `exitPictureInPicture`. Если браузер не дал начать воспроизведение, observable завершается ошибкой.
 
 В конфиге можно задать `src`, `volume`, `muted`, `loop`, `playbackRate`, `autoplay`, а также `preload` (`MediaPreload`) и `crossOrigin` (`MediaCrossOrigin`). События задаются как у компонентов: одно действие или массив локальных и серверных.
 
 ```ts
-import { ClientPlatform, MediaPreload } from "@matreshka/bff/platforms";
+import { MediaPreload } from "@matreshka/bff/platforms";
 
-if (platform instanceof ClientPlatform) {
-  platform
-    .createAudio({
-      src: "https://example.com/track.mp3",
-      preload: MediaPreload.Metadata,
-      onPlay: this.context.local.set({ playing: true }),
-      onEnded: () => this.playlist.next(),
-    })
-    .subscribe((audio) => {
-      audio.play();
-    });
-}
+platform
+  .createAudio({
+    src: "https://example.com/track.mp3",
+    preload: MediaPreload.Metadata,
+    onPlay: this.context.local.set({ playing: true }),
+    onEnded: () => this.playlist.next(),
+  })
+  .subscribe((audio) => {
+    audio.play();
+  });
 ```
 
 `destroy()` останавливает воспроизведение. Локальная команда контекста в обработчике привязывает клиента к этому контексту, как у компонента.
 
 ## Захват и запись медиа
 
-`getUserMedia`, `getDisplayMedia` и `createRecording` есть у `ClientPlatform` (нужен `instanceof ClientPlatform`).
+`getUserMedia`, `getDisplayMedia` и `createRecording` есть у `Platform`.
 
 ### `getUserMedia` / `getDisplayMedia`
 
 Запрашивают `MediaStream` на клиенте (`navigator.mediaDevices.getUserMedia` / `getDisplayMedia`). Constraints / options — structural-типы по Web API (`audio` / `video`, `deviceId`, `facingMode` и т.д.). Observable эмитит `MediaStreamRef`: поток живёт на клиенте, у ref есть `id`, `tracks` (метаданные) и `stop()`.
 
 ```ts
-import { AudioInputDevice, ClientPlatform } from "@matreshka/bff/platforms";
+import { AudioInputDevice } from "@matreshka/bff/platforms";
 import { firstValueFrom } from "rxjs";
 
-if (platform instanceof ClientPlatform) {
-  // Дефолтный микрофон
-  const mic = await firstValueFrom(platform.getUserMedia({ audio: true }));
+// Дефолтный микрофон
+const mic = await firstValueFrom(platform.getUserMedia({ audio: true }));
 
-  // Выбор конкретного устройства после enumerateDevices
-  const devices = await firstValueFrom(platform.enumerateDevices());
-  const chosen = devices.find((d) => d instanceof AudioInputDevice)!;
-  const selectedMic = await firstValueFrom(
-    platform.getUserMedia({
-      audio: { deviceId: { exact: chosen.deviceId } },
-    }),
-  );
+// Выбор конкретного устройства после enumerateDevices
+const devices = await firstValueFrom(platform.enumerateDevices());
+const chosen = devices.find((d) => d instanceof AudioInputDevice)!;
+const selectedMic = await firstValueFrom(
+  platform.getUserMedia({
+    audio: { deviceId: { exact: chosen.deviceId } },
+  }),
+);
 
-  selectedMic.stop();
-  mic.stop();
-}
+selectedMic.stop();
+mic.stop();
 ```
 
 Экран + микрофон:
@@ -1155,14 +1149,6 @@ platform.connectToBLEDevice(deviceId).subscribe((device) => {
 - различие между ними важно для `instanceof`;
 - конкретное поведение может отличаться на клиенте;
 - но набор серверных вызовов у них одинаковый.
-
-## `ServerPlatform`
-
-`ServerPlatform` наследуется напрямую от `Platform`.
-
-Это специальный вариант для серверного исполнения. У него остаются только базовые платформенные возможности.
-
-Использовать его отдельно обычно не нужно — он выбирается matreshka автоматически, если `platform.id === Server`.
 
 ## Практический подход
 

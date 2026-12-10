@@ -12,8 +12,11 @@ import {
 } from "@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-show-native-picker-message";
 import { PlatformEnumerateDevicesSuccessMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-enumerate-devices-success-message";
 import { WebMcpToolCallMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/webmcp/web-mcp-tool-call-message";
-import type { Observable, Subscription } from "rxjs";
-import { filter } from "rxjs";
+import type {
+  DisplayMediaStreamOptions,
+  MediaStreamConstraints,
+} from "@matreshka/client-bff-protocol/types/media-stream-constraints";
+import { filter, map, type Observable, type Subscription } from "rxjs";
 import { z } from "zod";
 import { Dialog, Popover } from "../../../components";
 import type { Overlay } from "../../../components/overlay";
@@ -31,10 +34,17 @@ import {
 } from "../../../core";
 import { incomingMessageObserver } from "../../../core/utils/incoming-message-observer";
 import {
+  Audio,
+  MediaConfig,
+  MediaStreamRef,
+  Video,
+} from "../../services/media";
+import {
   isPopoverShowPlacement,
   type PopoverShowComponent,
   type PopoverShowPlacement,
 } from "../../services/popover-show";
+import { Recording, type RecordingConfig } from "../../services/recording";
 import { clientBackPlatformAction } from "../../utils/client-back-platform-action";
 import {
   clientNavigatePlatformAction,
@@ -308,6 +318,53 @@ export abstract class Platform {
         }
       },
     });
+  }
+
+  /**
+   * Создаёт `HTMLAudioElement` на клиенте вне DOM.
+   * Hot: элемент создаётся при вызове. Observable эмитит объект после ack.
+   */
+  createAudio(config: MediaConfig = {}): Observable<Audio> {
+    const audio = new Audio(this.client, config);
+    return audio.open().pipe(map(() => audio));
+  }
+
+  /**
+   * Создаёт `HTMLVideoElement` на клиенте вне DOM.
+   * `Video.id` — ключ реестра, который позже сможет забрать видеокомпонент.
+   */
+  createVideo(config: MediaConfig = {}): Observable<Video> {
+    const video = new Video(this.client, config);
+    return video.open().pipe(map(() => video));
+  }
+
+  /**
+   * Запрашивает `MediaStream` через `navigator.mediaDevices.getUserMedia`.
+   * Поток живёт на клиенте; BFF получает {@link MediaStreamRef}.
+   */
+  getUserMedia(
+    constraints?: MediaStreamConstraints,
+  ): Observable<MediaStreamRef> {
+    const stream = new MediaStreamRef(this.client);
+    return stream.openUserMedia(constraints);
+  }
+
+  /**
+   * Запрашивает захват экрана через `navigator.mediaDevices.getDisplayMedia`.
+   */
+  getDisplayMedia(
+    options?: DisplayMediaStreamOptions,
+  ): Observable<MediaStreamRef> {
+    const stream = new MediaStreamRef(this.client);
+    return stream.openDisplayMedia(options);
+  }
+
+  /**
+   * Создаёт сессию `MediaRecorder` на клиенте поверх одного или нескольких потоков.
+   */
+  createRecording(config: RecordingConfig): Observable<Recording> {
+    const recording = new Recording(this.client, config);
+    return recording.open().pipe(map(() => recording));
   }
 }
 

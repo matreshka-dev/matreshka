@@ -17,9 +17,7 @@ import { ComponentHubService } from '../../../services/component-hub.service';
 import { ContextHubService } from '../../../services/context-hub.service';
 import { EnvironmentService } from '../../../services/environment.service';
 import { PostmanService } from '../../../services/postman.service';
-import { SsrService } from '../../../services/ssr.service';
 import { TestPostmanService } from '../../../services/tests/test-postman.service';
-import { TestSsrService } from '../../../services/tests/test-ssr.service';
 import { ServerComponent } from '../server-component';
 import {
   ComponentDependencies,
@@ -55,10 +53,6 @@ describe('ForEachComponent', () => {
         {
           provide: PostmanService,
           useClass: TestPostmanService,
-        },
-        {
-          provide: SsrService,
-          useClass: TestSsrService,
         },
         {
           provide: SERVER_COMPONENTS,
@@ -109,14 +103,8 @@ describe('ForEachComponent', () => {
     componentHub.deleteConfig(config);
   });
 
-  describe('SSR‑задача', () => {
-    it('должен создавать SSR‑задачу при создании и очищать её при получении ForEachSyncComponentsMessage', () => {
-      const ssr = TestBed.inject(SsrService) as unknown as TestSsrService;
-
-      // При создании компонента должна быть зарегистрирована задача
-      expect(ssr.addTask).toHaveBeenCalledTimes(1);
-      const initTask = ssr.addTask.mock.results[0].value;
-
+  describe('синхронизация компонентов', () => {
+    it('применяет ForEachSyncComponentsMessage', () => {
       const syncConfigsSpy = vi.spyOn(component, 'syncComponentConfigs');
       const setElementsSpy = vi.spyOn(component, 'setElementsComponents');
 
@@ -141,16 +129,9 @@ describe('ForEachComponent', () => {
       expect(syncConfigsSpy).toHaveBeenCalledWith([row]);
       expect(setElementsSpy).toHaveBeenCalledTimes(1);
       expect(setElementsSpy).toHaveBeenCalledWith([row]);
-
-      expect(ssr.cleanupTask).toHaveBeenCalledTimes(1);
-      expect(ssr.cleanupTask).toHaveBeenCalledWith(initTask);
     });
 
     it('должен игнорировать сообщения с другим scope', () => {
-      const ssr = TestBed.inject(SsrService) as unknown as TestSsrService;
-
-      expect(ssr.addTask).toHaveBeenCalledTimes(1);
-
       const syncConfigsSpy = vi.spyOn(component, 'syncComponentConfigs');
       const setElementsSpy = vi.spyOn(component, 'setElementsComponents');
 
@@ -178,7 +159,6 @@ describe('ForEachComponent', () => {
 
       expect(syncConfigsSpy).not.toHaveBeenCalled();
       expect(setElementsSpy).not.toHaveBeenCalled();
-      expect(ssr.cleanupTask).not.toHaveBeenCalled();
     });
   });
 

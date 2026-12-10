@@ -11,9 +11,7 @@ import { TestPlatform } from '../../../platforms/tests/test-platform';
 import { ComponentHubService } from '../../../services/component-hub.service';
 import { ContextHubService } from '../../../services/context-hub.service';
 import { PostmanService } from '../../../services/postman.service';
-import { SsrService } from '../../../services/ssr.service';
 import { TestPostmanService } from '../../../services/tests/test-postman.service';
-import { TestSsrService } from '../../../services/tests/test-ssr.service';
 import { SERVER_COMPONENTS } from '../server-components-injection-token';
 import { PageDependencies } from './page-config';
 import { PageComponent } from './page.component';
@@ -48,10 +46,6 @@ describe('PageComponent', () => {
           useClass: TestPostmanService,
         },
         {
-          provide: SsrService,
-          useClass: TestSsrService,
-        },
-        {
           provide: SERVER_COMPONENTS,
           useValue: {
             [ServerComponentClass.Page]: {
@@ -78,7 +72,6 @@ describe('PageComponent', () => {
         title: 'Hello @{ctx-user.name}',
         content: [],
         overlays: [],
-        statusCode: 200,
       },
     };
 

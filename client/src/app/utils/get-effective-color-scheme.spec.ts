@@ -27,8 +27,11 @@ describe('getEffectiveColorScheme', () => {
     } as unknown as Document;
 
     expect(getEffectiveColorScheme(documentRef, matchMedia)).toBe('dark');
-    expect(getEffectiveColorScheme(documentRef, () => ({ matches: false }) as MediaQueryList)).toBe(
-      'light',
-    );
+    expect(
+      getEffectiveColorScheme(
+        documentRef,
+        () => ({ matches: false }) as MediaQueryList,
+      ),
+    ).toBe('light');
   });
 });

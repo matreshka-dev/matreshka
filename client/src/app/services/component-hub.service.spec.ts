@@ -16,9 +16,7 @@ import { ComponentHubService } from './component-hub.service';
 import { hubConfigEntry } from './component-hub/hub-test-harness';
 import { ContextHubService } from './context-hub.service';
 import { PostmanService } from './postman.service';
-import { SsrService } from './ssr.service';
 import { TestPostmanService } from './tests/test-postman.service';
-import { TestSsrService } from './tests/test-ssr.service';
 
 describe('ComponentHubService', () => {
   let service: ComponentHubService;
@@ -80,10 +78,6 @@ describe('ComponentHubService', () => {
         {
           provide: PostmanService,
           useClass: TestPostmanService,
-        },
-        {
-          provide: SsrService,
-          useClass: TestSsrService,
         },
         {
           provide: SERVER_COMPONENTS,

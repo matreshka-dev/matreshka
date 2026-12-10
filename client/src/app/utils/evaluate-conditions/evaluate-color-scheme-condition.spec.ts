@@ -1,8 +1,8 @@
 import { ConditionGroupOperator } from '@matreshka/client-bff-protocol/enums/condition-group-operator';
 import { ConditionType } from '@matreshka/client-bff-protocol/enums/condition-type';
 import { describe, expect, it } from 'vitest';
-import { evaluateConditions } from './evaluate-conditions';
 import { conditionsDependOnColorScheme } from './evaluate-color-scheme-condition';
+import { evaluateConditions } from './evaluate-conditions';
 
 describe('color scheme conditions via evaluateConditions', () => {
   it('ColorSchemeLight true при getColorScheme === light', () => {
@@ -69,9 +69,7 @@ describe('conditionsDependOnColorScheme', () => {
       ]),
     ).toBe(true);
     expect(
-      conditionsDependOnColorScheme([
-        { type: ConditionType.ServerConnected },
-      ]),
+      conditionsDependOnColorScheme([{ type: ConditionType.ServerConnected }]),
     ).toBe(false);
   });
 });

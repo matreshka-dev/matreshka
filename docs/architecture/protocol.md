@@ -204,7 +204,6 @@ BFF отвечает своим `handshake`:
     "class": "page",
     "properties": {
       "title": "Главная",
-      "statusCode": 200,
       "content": [
         {
           "id": "text-id",

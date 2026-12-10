@@ -5,6 +5,7 @@ import { distinctUntilChanged, merge, Observable, skip } from 'rxjs';
 import { ServerComponent } from '../components/server/server-component';
 import { ServerComponentConfig } from '../components/server/server-component-config';
 import { SERVER_COMPONENTS } from '../components/server/server-components-injection-token';
+import { ColorSchemeStatusService } from './color-scheme-status.service';
 import { animateSubtree } from './component-hub/component-animate-subtree';
 import {
   calculateConfigContextDependencies,
@@ -18,7 +19,6 @@ import { ComponentContextDependencyHolds } from './component-hub/component-conte
 import { ComponentContextReaction } from './component-hub/component-context-reaction';
 import { ComponentEntryLifecycle } from './component-hub/component-entry-lifecycle';
 import { ComponentReadyLoader } from './component-hub/component-ready.loader';
-import { ColorSchemeStatusService } from './color-scheme-status.service';
 import { ContextHubService } from './context-hub.service';
 import { NetworkStatusService } from './network-status.service';
 import { PostmanService } from './postman.service';

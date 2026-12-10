@@ -7,7 +7,6 @@ import {
   MixedWithCallbacksArray,
   Pageable,
 } from "../../../core";
-import StatusCode from "../../../core/types/status-code";
 import { ServerComponentAction } from "../../base/component";
 import { EntryComponent } from "../../base/entry-component";
 import type { Overlay } from "../../overlay";
@@ -41,14 +40,6 @@ export abstract class Page<
       scroll: this.onScroll(),
       resize: this.onResize(),
     };
-  }
-
-  /**
-   * Возвращает HTTP-статус страницы.
-   * @returns Статус страницы (по умолчанию 200 OK).
-   */
-  statusCode(): StatusCode {
-    return StatusCode.OK;
   }
 
   /**
@@ -116,7 +107,6 @@ export abstract class Page<
   protected initProperties(initValues: InitConfigType): PropertiesType {
     return {
       ...super.initProperties(initValues),
-      statusCode: this.statusCode(),
       title: this.title(),
       content: this.content(),
       overlays: this.overlays(),

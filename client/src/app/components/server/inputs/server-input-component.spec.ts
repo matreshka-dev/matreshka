@@ -14,9 +14,7 @@ import { ComponentHubService } from '../../../services/component-hub.service';
 import { ContextHubService } from '../../../services/context-hub.service';
 import { EnvironmentService } from '../../../services/environment.service';
 import { PostmanService } from '../../../services/postman.service';
-import { SsrService } from '../../../services/ssr.service';
 import { TestPostmanService } from '../../../services/tests/test-postman.service';
-import { TestSsrService } from '../../../services/tests/test-ssr.service';
 import { SERVER_COMPONENTS } from '../server-components-injection-token';
 import { InputDependencies } from './input-config';
 import { ServerInputComponent } from './server-input-component';
@@ -60,10 +58,6 @@ describe('ServerInputComponent', () => {
           useClass: TestPostmanService,
         },
         ContextHubService,
-        {
-          provide: SsrService,
-          useClass: TestSsrService,
-        },
         {
           provide: SERVER_COMPONENTS,
           useValue: {

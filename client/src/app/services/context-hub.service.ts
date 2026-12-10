@@ -23,8 +23,6 @@ import {
 import { ContextChangeEvent } from '../types/context-change-event';
 import { ComponentContextDependencyHolds } from './component-hub/component-context-dependency-holds';
 import { PostmanService } from './postman.service';
-import { SsrService } from './ssr.service';
-
 export class ContextNotLoadedError extends Error {
   constructor(
     readonly contextId: string,
@@ -157,7 +155,6 @@ export class ContextHubService {
   private readonly changeSubject = new Subject<ContextChangeEvent>();
   readonly change$ = this.changeSubject.asObservable();
   private contextInitMap = new Map<string, ReplaySubject<true>>();
-  ssr = inject(SsrService);
 
   constructor() {
     this.contextConsumers.bindEvictHandler((contextId) =>
@@ -265,11 +262,7 @@ export class ContextHubService {
     const subject =
       this.contextInitMap.get(contextId) || new ReplaySubject<true>(1);
     if (!this.contextInitMap.has(contextId)) {
-      const initContextTask = this.ssr.addTask();
       this.contextInitMap.set(contextId, subject);
-      subject.subscribe(() => {
-        this.ssr.cleanupTask(initContextTask);
-      });
       this.postman.outcomingMessage$.next(
         new ClientToBffContextInitMessage(contextId, {}),
       );

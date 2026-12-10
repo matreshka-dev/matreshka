@@ -1,4 +1,3 @@
-import { isPlatformBrowser } from '@angular/common';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -96,10 +95,6 @@ export class DialogComponent
   }
 
   override ngAfterViewInit() {
-    if (!isPlatformBrowser(this.platformId)) {
-      super.ngAfterViewInit();
-      return;
-    }
     const el = this.nativeDialogRef().nativeElement;
 
     // Escape: без preventDefault браузер закрывает <dialog> сразу и backdrop исчезает
@@ -120,9 +115,6 @@ export class DialogComponent
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => {
-        if (!isPlatformBrowser(this.platformId)) {
-          return;
-        }
         this.componentHub.destroyEntry(this.id());
         Promise.all([
           this.triggerLifecycle('leave'),
@@ -198,9 +190,6 @@ export class DialogComponent
   }
 
   private openNativeDialog(): void {
-    if (!isPlatformBrowser(this.platformId)) {
-      return;
-    }
     const el = this.nativeDialogRef().nativeElement;
     const modal = this.config.properties?.modal !== false;
     if (modal) {

@@ -1,7 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { BffToClientMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message';
-import { EVENT_SOURCE } from '../tokens/event-source';
 import { Source } from './source';
 
 /**
@@ -16,7 +15,7 @@ import { Source } from './source';
 export class ServerSentEventsSource extends Source {
   private eventSource?: EventSource;
   private http = inject(HttpClient);
-  eventSourceClass = inject(EVENT_SOURCE);
+  private readonly eventSourceClass = EventSource;
 
   constructor(private params: { url: string }) {
     super();

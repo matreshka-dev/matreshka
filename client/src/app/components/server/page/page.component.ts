@@ -1,4 +1,3 @@
-import { isPlatformServer } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,8 +11,6 @@ import { Title } from '@angular/platform-browser';
 import type { PageConfig } from '@matreshka/client-bff-protocol/types/page-config';
 import { findContextKeys } from '@matreshka/shared/utils/find-context-keys';
 import { filter, takeUntil } from 'rxjs';
-import { SsrService } from '../../../services/ssr.service';
-import { RESPONSE } from '../../../tokens/response';
 import {
   contextChangeAffectsRef,
   type ContextChangePayload,
@@ -36,9 +33,6 @@ export class PageComponent
   implements OnInit
 {
   title = inject(Title);
-  response = inject(RESPONSE, { optional: true });
-  ssr = inject(SsrService);
-  loadingTask = this.ssr.addTask();
 
   constructor() {
     super();
@@ -50,29 +44,21 @@ export class PageComponent
 
   override ngOnInit() {
     super.ngOnInit();
-    if (!isPlatformServer(this.platformId)) {
-      const readPageScrollPayload = () =>
-        readWindowVerticalScrollPayload(window, this.document.documentElement);
-      this.subscribeThrottledScrollReporting(() => {
-        if (!this.hasServerInteraction('scroll')) {
-          return null;
-        }
-        return readPageScrollPayload();
-      }, window);
-      this.subscribeThrottledResizeReporting(() => {
-        if (!this.hasServerInteraction('resize')) {
-          return null;
-        }
-        return readPageScrollPayload();
-      }, this.document.documentElement);
-    }
+    const readPageScrollPayload = () =>
+      readWindowVerticalScrollPayload(window, this.document.documentElement);
+    this.subscribeThrottledScrollReporting(() => {
+      if (!this.hasServerInteraction('scroll')) {
+        return null;
+      }
+      return readPageScrollPayload();
+    }, window);
+    this.subscribeThrottledResizeReporting(() => {
+      if (!this.hasServerInteraction('resize')) {
+        return null;
+      }
+      return readPageScrollPayload();
+    }, this.document.documentElement);
 
-    if (
-      isPlatformServer(this.platformId) &&
-      this.config.properties.statusCode
-    ) {
-      this.response?.status(this.config.properties.statusCode);
-    }
     const entryId = this.componentHub.getEntryId(this.id());
     if (entryId) {
       this.contextHub.change$
@@ -112,6 +98,5 @@ export class PageComponent
   override ngAfterViewInit() {
     super.ngAfterViewInit();
     window.scrollTo({ top: 0, behavior: 'smooth' }); // Работает, но не всегда
-    this.ssr.cleanupTask(this.loadingTask); // Нужно создать и завершить задачу чтобы отключить соединение к сокету если других задач не будет
   }
 }

@@ -11,9 +11,7 @@
     [class.component-overlay-anchor-end]="flags.end"
     [class.component-overlay-anchor-center]="flags.center"
     [style.z-index]="overlayStackZIndex(overlay(), platform())"
-    [style.view-transition-name]="
-      platform() ? 'overlay-' + overlay().id : null
-    "
+    [style.view-transition-name]="platform() ? 'overlay-' + overlay().id : null"
     [style.view-transition-class]="platform() ? 'vt-app-overlay' : null"
   >
     <ng-container

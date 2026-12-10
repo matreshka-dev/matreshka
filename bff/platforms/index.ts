@@ -1,6 +1,4 @@
-export * from "./base/client-platform";
 export * from "./base/platform";
-export * from "./base/server-platform";
 export * from "./services/local-file";
 export * from "./services/media";
 export * from "./services/popover-show";

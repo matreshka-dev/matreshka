@@ -1,10 +1,7 @@
-import { isPlatformServer } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  inject,
-  PLATFORM_ID,
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
@@ -34,7 +31,6 @@ export class CameraComponent extends ServerComponent<CameraConfig> {
   private lastQrCodeSentAt = 0;
   private qrScanRafId?: number;
   private qrScanLastFrameAt = 0;
-  platformId = inject(PLATFORM_ID);
   videoEl = viewChild<ElementRef<HTMLVideoElement>>('video');
 
   override ngOnInit() {
@@ -65,16 +61,12 @@ export class CameraComponent extends ServerComponent<CameraConfig> {
 
   override ngAfterViewInit(): void {
     super.ngAfterViewInit();
-    if (!isPlatformServer(this.platformId)) {
-      this.startCamera();
-    }
+    this.startCamera();
   }
 
   override ngOnDestroy(): void {
-    if (!isPlatformServer(this.platformId)) {
-      this.stopQrScanLoop();
-      this.stopCamera();
-    }
+    this.stopQrScanLoop();
+    this.stopCamera();
     super.ngOnDestroy();
   }
 
@@ -133,7 +125,6 @@ export class CameraComponent extends ServerComponent<CameraConfig> {
   }
 
   private async switchToCamera(deviceId: string): Promise<void> {
-    if (isPlatformServer(this.platformId)) return;
     try {
       await this.setStream({
         video: { deviceId: { exact: deviceId } },

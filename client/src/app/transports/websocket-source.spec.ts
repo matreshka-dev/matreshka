@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { WEB_SOCKET } from '../tokens/web-socket';
+import { PLATFORM } from '../platforms/base/platform';
 import { WebsocketSource } from './websocket-source';
 
 class FakeWebSocket {
@@ -66,23 +66,27 @@ describe('WebsocketSource', () => {
     TestBed.configureTestingModule({
       providers: [
         {
-          provide: WEB_SOCKET,
-          useValue: FakeWebSocket,
+          provide: PLATFORM,
+          useValue: {
+            applicationId: async () => 'test-app',
+          },
         },
       ],
     });
+    vi.stubGlobal('WebSocket', FakeWebSocket);
     source = TestBed.runInInjectionContext(
       () => new WebsocketSource({ url: 'ws://test' }),
     );
   });
 
   afterEach(() => {
-    source.disconnect();
+    source?.disconnect();
     Object.defineProperty(document, 'visibilityState', {
       configurable: true,
       get: () => 'visible',
     });
     vi.useRealTimers();
+    vi.unstubAllGlobals();
     TestBed.resetTestingModule();
   });
 

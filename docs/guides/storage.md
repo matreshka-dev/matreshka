@@ -32,8 +32,7 @@ Storage хранится на стороне клиента, а BFF получа
 
 - web-клиент хранит значения в `localStorage`;
 - mobile-клиент хранит значения через platform preferences;
-- Telegram Mini App использует `DeviceStorage`, если он доступен, иначе fallback в `localStorage`;
-- server platform не поддерживает persistent storage и отдает пустой объект.
+- Telegram Mini App использует `DeviceStorage`, если он доступен, иначе fallback в `localStorage`.
 
 Для BFF это остается одним и тем же интерфейсом: `client.state$.getValue().storage`.
 

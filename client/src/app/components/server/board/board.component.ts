@@ -1,10 +1,7 @@
-import { isPlatformServer } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  inject,
-  PLATFORM_ID,
   viewChild,
   viewChildren,
   ViewEncapsulation,
@@ -52,7 +49,6 @@ export class BoardComponent extends NestedItemsHostComponent<
   BoardConfig,
   SerializedBoardItem
 > {
-  private readonly platformId = inject(PLATFORM_ID);
   viewport = viewChild<ElementRef<HTMLElement>>('viewport');
   plane = viewChild<ElementRef<HTMLElement>>('plane');
   itemEls = viewChildren<ElementRef<HTMLElement>>('boardItem');
@@ -154,9 +150,6 @@ export class BoardComponent extends NestedItemsHostComponent<
   /** Инициализирует panzoom после появления viewport/plane в DOM. */
   override ngAfterViewInit(): void {
     super.ngAfterViewInit();
-    if (isPlatformServer(this.platformId)) {
-      return;
-    }
     void this.initPanzoom();
   }
 
@@ -210,9 +203,6 @@ export class BoardComponent extends NestedItemsHostComponent<
    * resize viewport → `applyView`, resize item/plane → `updatePlaneSize`.
    */
   private refreshItemResizeObserver(): void {
-    if (isPlatformServer(this.platformId)) {
-      return;
-    }
     this.resizeObserver?.disconnect();
     const viewport = this.viewport()?.nativeElement;
     const plane = this.plane()?.nativeElement;

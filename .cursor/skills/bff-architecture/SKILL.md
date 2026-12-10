@@ -32,7 +32,7 @@ description: >-
 
 `platforms/`
 
-- `base/` — `platform`, `client-platform`, `server-platform`.
+- `base/` — `platform`.
 - `targets/` — конкретные платформы (`browser`, `web`, `pwa`, `mobile`, `ios`, `android`, `telegram-mini-app`, `max-mini-app`).
 - `services/` — платформенные сервисы (`media`, `recording`, `local-file`, `popover-show`).
 - `utils/` — общие helpers платформенных действий.

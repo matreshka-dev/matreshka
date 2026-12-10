@@ -43,7 +43,6 @@ describe('RouterComponent', () => {
         title: id,
         content: [],
         overlays: [],
-        statusCode: 200,
       },
     };
   }

@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   forwardRef,
-  inject,
   OnInit,
   signal,
   ViewEncapsulation,
@@ -15,7 +14,6 @@ import type {
 } from '@matreshka/client-bff-protocol/types/for-each-config';
 import { parseContextPath } from '@matreshka/shared/utils/parse-context-path';
 import { filter, map, takeUntil } from 'rxjs';
-import { SsrService } from '../../../services/ssr.service';
 import { ContextChangeEvent } from '../../../types/context-change-event';
 import { ServerComponent } from '../server-component';
 import { ServerComponentConfig } from '../server-component-config';
@@ -41,8 +39,6 @@ export class ForEachComponent
   extends ServerComponent<ForEachConfig>
   implements OnInit
 {
-  ssr = inject(SsrService);
-  componentsInitTask = this.ssr.addTask();
   elementsComponents = signal<ServerComponentConfig[][]>([]);
   /** Ключ track → конфиги строки. Сервер присылает ключ, клиент его не вычисляет. */
   private readonly itemsByKey = new Map<string, ServerComponentConfig[]>();
@@ -68,8 +64,6 @@ export class ForEachComponent
     this.refreshListStructureChecksum();
     if (this.config.properties.components) {
       this.applySyncPayload(this.config.properties.components);
-      // Очищаем задачу инициализации компонентов при получении их от сервера
-      this.ssr.cleanupTask(this.componentsInitTask);
     }
     this.componentCommandMessages$
       .pipe(
@@ -81,10 +75,6 @@ export class ForEachComponent
       )
       .subscribe((payload) => {
         this.applySyncPayload(payload);
-        if (!this.config.properties.components) {
-          // Если компоненты не были переданы в конфигурацию, то очищаем задачу инициализации компонентов при получении их от сервера
-          this.ssr.cleanupTask(this.componentsInitTask);
-        }
       });
   }
 

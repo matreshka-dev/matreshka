@@ -8,7 +8,6 @@ import type {
 export interface PageConfigProperties extends EntryServerComponentProperties {
   title: string;
   content: ServerComponentConfig[];
-  statusCode: number;
 }
 
 export type PageConfig = Omit<

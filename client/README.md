@@ -58,9 +58,6 @@ ng build --configuration=android,production
 ng build --configuration=ios,production
 # и т.д.
 
-# Production-сборка с SSR (browser + server-side rendering)
-ng build --configuration=browser,production,ssr
-
 # Development-сборка (для отладки)
 ng build --configuration=android,development
 ```

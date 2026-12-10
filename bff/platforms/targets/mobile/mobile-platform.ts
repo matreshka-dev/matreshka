@@ -32,7 +32,7 @@ import {
 import { z } from "zod";
 import { Client } from "../../../core";
 import { incomingMessageObserver } from "../../../core/utils/incoming-message-observer";
-import { ClientPlatform } from "../../base/client-platform";
+import { Platform } from "../../base/platform";
 import { mobileBleServicesSchema } from "../../utils/mobile-ble-services";
 import { targetedClientPlatformAction } from "../../utils/targeted-client-platform-action";
 import { targetedClientPlatformStream } from "../../utils/targeted-client-platform-stream";
@@ -45,7 +45,7 @@ import {
 /**
  * Абстрактная платформа, реализующая функции взаимодействия с нативной мобильной средой.
  */
-export abstract class MobilePlatform extends ClientPlatform {
+export abstract class MobilePlatform extends Platform {
   /**
    * Добавляет событие в системный календарь устройства.
    */

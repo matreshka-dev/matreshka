@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { ApplicationRef, ComponentRef, PLATFORM_ID } from '@angular/core';
+import { ApplicationRef, ComponentRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
@@ -53,10 +53,6 @@ describe('PopupService', () => {
         {
           provide: ApplicationRef,
           useValue: appRef,
-        },
-        {
-          provide: PLATFORM_ID,
-          useValue: 'browser',
         },
         {
           provide: DOCUMENT,

@@ -1,7 +1,6 @@
 import { PlatformId } from "@matreshka/client-bff-protocol/enums/platform-id";
 import { Client, currentClient } from "../../core";
 import { Platform } from "../base/platform";
-import { ServerPlatform } from "../base/server-platform";
 import { AndroidPlatform } from "../targets/android";
 import { BrowserPlatform } from "../targets/browser";
 import { IosPlatform } from "../targets/ios";
@@ -26,7 +25,6 @@ export function clientPlatform(client: Client): Platform {
       [PlatformId.WebTelegramMiniApp]: TelegramMiniAppPlatform,
       [PlatformId.WebMaxMiniApp]: MaxMiniAppPlatform,
       [PlatformId.WebBrowser]: BrowserPlatform, // Fallback, всегда должна быть последней из настоящих
-      [PlatformId.Server]: ServerPlatform,
     };
 
     const platformId = client.state$.getValue().platform.id;

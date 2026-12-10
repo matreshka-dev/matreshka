@@ -117,11 +117,11 @@ describe('sortOverlaysForDom', () => {
       OverlayAnchor.Start,
       OverlayAnchor.End,
     ]);
-    expect(sortOverlaysForDom([footer, header], 'before').map((o) => o.component.id)).toEqual([
-      'header',
-    ]);
-    expect(sortOverlaysForDom([footer, header], 'after').map((o) => o.component.id)).toEqual([
-      'footer',
-    ]);
+    expect(
+      sortOverlaysForDom([footer, header], 'before').map((o) => o.component.id),
+    ).toEqual(['header']);
+    expect(
+      sortOverlaysForDom([footer, header], 'after').map((o) => o.component.id),
+    ).toEqual(['footer']);
   });
 });

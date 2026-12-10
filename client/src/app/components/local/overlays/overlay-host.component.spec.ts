@@ -13,7 +13,10 @@ import { PopupService } from '../../../services/popup.service';
 import { PostmanService } from '../../../services/postman.service';
 import { SERVER_COMPONENTS_LIST_COMPONENT } from '../../../tokens/server-components-list-component';
 import * as colorRegister from '../../../utils/register-colors';
-import type { Overlay, ServerComponentConfig } from '../../server/server-component-config';
+import type {
+  Overlay,
+  ServerComponentConfig,
+} from '../../server/server-component-config';
 import { OverlayHostComponent } from './overlay-host.component';
 
 describe('OverlayHostComponent', () => {

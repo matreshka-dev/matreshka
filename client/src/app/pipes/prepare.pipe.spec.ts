@@ -7,9 +7,7 @@ import {
   ContextNotLoadedError,
 } from '../services/context-hub.service';
 import { PostmanService } from '../services/postman.service';
-import { SsrService } from '../services/ssr.service';
 import { TestPostmanService } from '../services/tests/test-postman.service';
-import { TestSsrService } from '../services/tests/test-ssr.service';
 import { PreparePipe } from './prepare.pipe';
 
 describe('PreparePipe', () => {
@@ -26,10 +24,6 @@ describe('PreparePipe', () => {
         {
           provide: PLATFORM,
           useClass: TestPlatform,
-        },
-        {
-          provide: SsrService,
-          useClass: TestSsrService,
         },
         ContextHubService,
       ],

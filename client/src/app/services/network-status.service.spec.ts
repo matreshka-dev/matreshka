@@ -64,13 +64,4 @@ describe('NetworkStatusService', () => {
     }
     expect(service.online()).toBe(true);
   });
-
-  it('без WINDOW считает online=true', () => {
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      providers: [NetworkStatusService, { provide: WINDOW, useValue: null }],
-    });
-    const service = TestBed.inject(NetworkStatusService);
-    expect(service.online()).toBe(true);
-  });
 });

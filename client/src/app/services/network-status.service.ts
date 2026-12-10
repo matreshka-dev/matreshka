@@ -10,28 +10,19 @@ import { WINDOW } from '../tokens/window';
   providedIn: 'root',
 })
 export class NetworkStatusService {
-  private readonly window = inject(WINDOW, { optional: true });
+  private readonly window = inject(WINDOW);
 
-  readonly online$ = new BehaviorSubject<boolean>(this.readOnline());
+  readonly online$ = new BehaviorSubject<boolean>(this.window.navigator.onLine);
 
   private readonly onOnline = () => this.online$.next(true);
   private readonly onOffline = () => this.online$.next(false);
 
   constructor() {
-    this.window?.addEventListener('online', this.onOnline);
-    this.window?.addEventListener('offline', this.onOffline);
+    this.window.addEventListener('online', this.onOnline);
+    this.window.addEventListener('offline', this.onOffline);
   }
 
   online(): boolean {
     return this.online$.value;
-  }
-
-  private readOnline(): boolean {
-    const onLine = this.window?.navigator?.onLine;
-    if (typeof onLine !== 'boolean') {
-      // SSR / нет window — не считаем offline, чтобы не ломать гидрацию.
-      return true;
-    }
-    return onLine;
   }
 }

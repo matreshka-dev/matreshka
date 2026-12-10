@@ -1,4 +1,3 @@
-import { isPlatformBrowser } from '@angular/common';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -70,10 +69,6 @@ export class PopoverComponent
   }
 
   override ngAfterViewInit() {
-    if (!isPlatformBrowser(this.platformId)) {
-      super.ngAfterViewInit();
-      return;
-    }
     this.isViewInitialized = true;
     const el = this.popoverRef().nativeElement;
     this.applyPopoverWidth();
@@ -121,9 +116,6 @@ export class PopoverComponent
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => {
-        if (!isPlatformBrowser(this.platformId)) {
-          return;
-        }
         this.closeEntryAfterPopoverDismissed();
       });
 

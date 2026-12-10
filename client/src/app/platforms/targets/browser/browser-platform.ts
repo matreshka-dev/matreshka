@@ -1,4 +1,4 @@
-import { inject, PLATFORM_ID } from '@angular/core';
+import { inject } from '@angular/core';
 import { SwPush } from '@angular/service-worker';
 import { PlatformId } from '@matreshka/client-bff-protocol/enums/platform-id';
 import {
@@ -49,7 +49,6 @@ import {
 export class BrowserPlatform extends WebPlatform {
   swPush = inject(SwPush);
   storage = new BrowserStorage();
-  platformId = inject(PLATFORM_ID);
   navigator = inject(NAVIGATOR);
   id(): PlatformId {
     // https://stackoverflow.com/questions/41742390/javascript-to-check-if-pwa-or-mobile-web

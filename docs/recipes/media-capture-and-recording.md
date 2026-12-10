@@ -3,14 +3,11 @@
 Как на BFF записывать голос, камеру и экран, выбирать устройство в UI и
 проигрывать результат через `createAudio` / `createVideo`.
 
-API живёт на `ClientPlatform`: `getUserMedia`, `getDisplayMedia`,
+API живёт на `Platform`: `getUserMedia`, `getDisplayMedia`,
 `createRecording`. Краткий контракт — в
 [platforms.md](../reference/platforms.md#захват-и-запись-медиа). Семантика
 platform-action — в
 [platform-actions.md](../architecture/platform-actions.md).
-
-`currentClientPlatform()` возвращает базовый `Platform`, поэтому перед вызовом
-нужна проверка `instanceof ClientPlatform`.
 
 ---
 
@@ -47,7 +44,6 @@ getUserMedia / getDisplayMedia  →  MediaStreamRef (поток на клиен�
 import { button, createContext, Page, text } from "@matreshka/bff";
 import { when } from "@matreshka/bff/core/conditions";
 import {
-  ClientPlatform,
   currentClientPlatform,
   LocalFile,
   type MediaStreamRef,
@@ -124,12 +120,8 @@ export class VoiceChatPage extends Page {
     ];
   }
 
-  private platform(): ClientPlatform {
-    const platform = currentClientPlatform();
-    if (!(platform instanceof ClientPlatform)) {
-      throw new Error("Запись доступна только на клиентской платформе");
-    }
-    return platform;
+  private platform() {
+    return currentClientPlatform();
   }
 
   private async startRecording() {
@@ -232,14 +224,10 @@ export class VoiceChatPage extends Page {
 `label`.
 
 ```ts
-import {
-  AudioInputDevice,
-  ClientPlatform,
-  currentClientPlatform,
-} from "@matreshka/bff/platforms";
+import { AudioInputDevice, type Platform } from "@matreshka/bff/platforms";
 import { firstValueFrom } from "rxjs";
 
-async function listMicrophones(platform: ClientPlatform) {
+async function listMicrophones(platform: Platform) {
   // 1. Permission + labels
   const warm = await firstValueFrom(platform.getUserMedia({ audio: true }));
   await firstValueFrom(warm.stop());
@@ -251,10 +239,7 @@ async function listMicrophones(platform: ClientPlatform) {
   );
 }
 
-async function recordFromDevice(
-  platform: ClientPlatform,
-  mic: AudioInputDevice,
-) {
+async function recordFromDevice(platform: Platform, mic: AudioInputDevice) {
   const stream = await firstValueFrom(
     platform.getUserMedia({
       audio: { deviceId: { exact: mic.deviceId } },

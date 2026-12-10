@@ -46,7 +46,7 @@ import { CalendarEventPayload } from '../../../types/calendar-event-payload';
 import { convertToCsv } from '../../../utils/convert-to-csv';
 import { generateCalendarEvent } from '../../../utils/generate-calendar-event';
 import { getEffectiveColorScheme } from '../../../utils/get-effective-color-scheme';
-import { ClientPlatform } from '../client-platform';
+import { Platform } from '../platform';
 
 class MobileStorage {
   private _values: Record<string, string> = {};
@@ -81,7 +81,7 @@ class MobileStorage {
   }
 }
 
-export abstract class MobilePlatform extends ClientPlatform {
+export abstract class MobilePlatform extends Platform {
   override async applicationId(): Promise<string> {
     const info = await App.getInfo();
     return info.id;
