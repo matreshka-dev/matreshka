@@ -61,7 +61,7 @@ describe('FilePickerComponent', () => {
 
     componentHub = TestBed.inject(ComponentHubService);
     platform = TestBed.inject(PLATFORM);
-    registerSpy = vi.spyOn(platform.localFileHost, 'register');
+    registerSpy = vi.spyOn(platform.localFileService, 'register');
 
     config = {
       id: configId,

@@ -35,19 +35,19 @@ import type { Condition } from '@matreshka/client-bff-protocol/types/condition';
 import type { ServerComponentInteraction } from '@matreshka/client-bff-protocol/types/server-component-interaction';
 import { parseContextPath } from '@matreshka/shared/utils/parse-context-path';
 import { firstValueFrom, take } from 'rxjs';
-import { executeLocalInteraction } from '../../../components/server/utils/execute-local-interaction';
+import { executeLocalInteraction } from '../components/server/utils/execute-local-interaction';
 import {
   runComponentAnimations,
   type ComponentAnimationPayload,
-} from '../../../components/server/utils/run-component-animations';
-import { ComponentHubService } from '../../../services/component-hub.service';
-import { ContextHubService } from '../../../services/context-hub.service';
-import { PopupService } from '../../../services/popup.service';
-import { PostmanService } from '../../../services/postman.service';
+} from '../components/server/utils/run-component-animations';
 import {
   completeTargetedAction,
   failTargetedAction,
-} from '../../../utils/targeted-action';
+} from '../utils/targeted-action';
+import { ComponentHubService } from './component-hub.service';
+import { ContextHubService } from './context-hub.service';
+import { PopupService } from './popup.service';
+import { PostmanService } from './postman.service';
 
 const TIMEUPDATE_INTERVAL_MS = 250;
 
@@ -64,7 +64,7 @@ type MediaSession = {
  * Реестр `HTMLMediaElement`, которые не вставлены в документ.
  * Видеокомпонент позже сможет забрать элемент по `mediaId`.
  */
-export class ClientMediaHost {
+export class MediaService {
   private readonly sessions = new Map<string, MediaSession>();
 
   constructor(

@@ -6,9 +6,9 @@ import { ErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-
 import { PlatformMediaStreamSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-media-stream-success-message';
 import { Subject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ClientMediaStreamHost } from './media-stream-host';
+import { MediaStreamService } from './media-stream.service';
 
-describe('ClientMediaStreamHost', () => {
+describe('MediaStreamService', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
@@ -34,7 +34,7 @@ describe('ClientMediaStreamHost', () => {
     const outcomingMessage$ = new Subject();
     const next = vi.fn();
     outcomingMessage$.subscribe(next);
-    const host = new ClientMediaStreamHost({
+    const host = new MediaStreamService({
       outcomingMessage$,
     } as never);
 
@@ -85,7 +85,7 @@ describe('ClientMediaStreamHost', () => {
     const outcomingMessage$ = new Subject();
     const next = vi.fn();
     outcomingMessage$.subscribe(next);
-    const host = new ClientMediaStreamHost({
+    const host = new MediaStreamService({
       outcomingMessage$,
     } as never);
 
@@ -123,7 +123,7 @@ describe('ClientMediaStreamHost', () => {
     const outcomingMessage$ = new Subject();
     const next = vi.fn();
     outcomingMessage$.subscribe(next);
-    const host = new ClientMediaStreamHost({
+    const host = new MediaStreamService({
       outcomingMessage$,
     } as never);
 

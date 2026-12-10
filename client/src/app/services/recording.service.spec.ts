@@ -6,11 +6,11 @@ import { ActionCompletedMessage } from '@matreshka/client-bff-protocol/messages/
 import { RecordingStopSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/recording-stop-success-message';
 import { Subject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { ClientLocalFileHost } from '../local-file';
-import type { ClientMediaStreamHost } from '../media';
-import { ClientRecordingHost } from './recording-host';
+import type { LocalFileService } from './local-file.service';
+import type { MediaStreamService } from './media-stream.service';
+import { RecordingService } from './recording.service';
 
-describe('ClientRecordingHost', () => {
+describe('RecordingService', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
@@ -26,11 +26,11 @@ describe('ClientRecordingHost', () => {
       getVideoTracks: () => [],
       getAudioTracks: () => [track],
     };
-    const streamHost = {
+    const streamService = {
       getStream: vi.fn((id: string) =>
         id === 'media-stream-1' ? mediaStream : undefined,
       ),
-    } as unknown as ClientMediaStreamHost;
+    } as unknown as MediaStreamService;
 
     const listeners = new Map<string, EventListener>();
     const recorder = {
@@ -92,14 +92,14 @@ describe('ClientRecordingHost', () => {
     outcomingMessage$.subscribe(next);
 
     const register = vi.fn();
-    const localFileHost = {
+    const localFileService = {
       register,
-    } as unknown as ClientLocalFileHost;
+    } as unknown as LocalFileService;
 
-    const host = new ClientRecordingHost(
+    const host = new RecordingService(
       { outcomingMessage$ } as never,
-      streamHost,
-      localFileHost,
+      streamService,
+      localFileService,
       { init$: () => new Subject() } as never,
       {
         getInstancesByComponentId: () => [],

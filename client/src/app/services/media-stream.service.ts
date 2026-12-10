@@ -7,16 +7,16 @@ import {
   PlatformMediaStreamSuccessMessage,
   type PlatformMediaStreamTrackInfo,
 } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-media-stream-success-message';
-import { PostmanService } from '../../../services/postman.service';
 import {
   completeTargetedAction,
   failTargetedAction,
-} from '../../../utils/targeted-action';
+} from '../utils/targeted-action';
+import { PostmanService } from './postman.service';
 
 /**
  * Реестр живых `MediaStream` на клиенте (getUserMedia / getDisplayMedia).
  */
-export class ClientMediaStreamHost {
+export class MediaStreamService {
   private readonly streams = new Map<string, MediaStream>();
 
   constructor(private readonly postman: PostmanService) {}

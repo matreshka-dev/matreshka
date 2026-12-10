@@ -19,21 +19,21 @@ import type { Condition } from '@matreshka/client-bff-protocol/types/condition';
 import type { ServerComponentInteraction } from '@matreshka/client-bff-protocol/types/server-component-interaction';
 import { parseContextPath } from '@matreshka/shared/utils/parse-context-path';
 import { firstValueFrom, take } from 'rxjs';
-import { executeLocalInteraction } from '../../../components/server/utils/execute-local-interaction';
+import { executeLocalInteraction } from '../components/server/utils/execute-local-interaction';
 import {
   runComponentAnimations,
   type ComponentAnimationPayload,
-} from '../../../components/server/utils/run-component-animations';
-import { ComponentHubService } from '../../../services/component-hub.service';
-import { ContextHubService } from '../../../services/context-hub.service';
-import { PopupService } from '../../../services/popup.service';
-import { PostmanService } from '../../../services/postman.service';
+} from '../components/server/utils/run-component-animations';
 import {
   completeTargetedAction,
   failTargetedAction,
-} from '../../../utils/targeted-action';
-import type { ClientLocalFileHost } from '../local-file';
-import type { ClientMediaStreamHost } from '../media';
+} from '../utils/targeted-action';
+import { ComponentHubService } from './component-hub.service';
+import { ContextHubService } from './context-hub.service';
+import type { LocalFileService } from './local-file.service';
+import type { MediaStreamService } from './media-stream.service';
+import { PopupService } from './popup.service';
+import { PostmanService } from './postman.service';
 
 const TIMEUPDATE_INTERVAL_MS = 250;
 
@@ -54,13 +54,13 @@ type RecordingSession = {
 /**
  * Реестр сессий `MediaRecorder` на клиенте.
  */
-export class ClientRecordingHost {
+export class RecordingService {
   private readonly sessions = new Map<string, RecordingSession>();
 
   constructor(
     private readonly postman: PostmanService,
-    private readonly streamHost: ClientMediaStreamHost,
-    private readonly localFileHost: ClientLocalFileHost,
+    private readonly streamService: MediaStreamService,
+    private readonly localFileService: LocalFileService,
     private readonly contextHub: ContextHubService,
     private readonly componentHub: ComponentHubService,
     private readonly popupService: PopupService,
@@ -127,7 +127,7 @@ export class ClientRecordingHost {
         throw new Error('Recording requires at least one streamId');
       }
       for (const streamId of streamIds) {
-        if (!this.streamHost.getStream(streamId)) {
+        if (!this.streamService.getStream(streamId)) {
           throw new Error(`MediaStream ${streamId} not found`);
         }
       }
@@ -158,7 +158,7 @@ export class ClientRecordingHost {
       }
       this.teardownRecorder(session);
       const tracks = session.streamIds.flatMap((streamId) => {
-        const stream = this.streamHost.getStream(streamId);
+        const stream = this.streamService.getStream(streamId);
         if (!stream) {
           throw new Error(`MediaStream ${streamId} not found`);
         }
@@ -247,7 +247,7 @@ export class ClientRecordingHost {
       const url = URL.createObjectURL(blob);
       const type =
         blob.type || (kind === MediaKind.Video ? 'video/webm' : 'audio/webm');
-      this.localFileHost.register(id, blob, url, name);
+      this.localFileService.register(id, blob, url, name);
       this.postman.outcomingMessage$.next(
         new RecordingStopSuccessMessage(message.target, {
           id,
@@ -439,7 +439,7 @@ export class ClientRecordingHost {
 
   private hasVideoTrack(session: RecordingSession): boolean {
     for (const streamId of session.streamIds) {
-      const stream = this.streamHost.getStream(streamId);
+      const stream = this.streamService.getStream(streamId);
       if (stream?.getVideoTracks().length) {
         return true;
       }

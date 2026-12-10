@@ -9,9 +9,9 @@ import { LocalFileUploadProgressMessage } from '@matreshka/client-bff-protocol/m
 import { LocalFileUploadSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/local-file-upload-success-message';
 import { Observable, Subject, Subscription } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ClientLocalFileHost } from './local-file-host';
+import { LocalFileService } from './local-file.service';
 
-describe('ClientLocalFileHost', () => {
+describe('LocalFileService', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
@@ -27,7 +27,7 @@ describe('ClientLocalFileHost', () => {
       revokeObjectURL: revoke,
     });
 
-    const host = new ClientLocalFileHost(
+    const host = new LocalFileService(
       { outcomingMessage$ } as never,
       { post: vi.fn() } as never,
     );
@@ -59,7 +59,7 @@ describe('ClientLocalFileHost', () => {
       });
     });
 
-    const host = new ClientLocalFileHost(
+    const host = new LocalFileService(
       { outcomingMessage$ } as never,
       { post } as never,
     );

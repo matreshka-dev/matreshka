@@ -10,11 +10,11 @@ import { LocalFileUploadMessage } from '@matreshka/client-bff-protocol/messages/
 import { LocalFileUploadProgressMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/local-file-upload-progress-message';
 import { LocalFileUploadSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/local-file-upload-success-message';
 import { Subscription } from 'rxjs';
-import { PostmanService } from '../../../services/postman.service';
 import {
   completeTargetedAction,
   failTargetedAction,
-} from '../../../utils/targeted-action';
+} from '../utils/targeted-action';
+import { PostmanService } from './postman.service';
 
 type LocalFileEntry = {
   data: Blob;
@@ -25,7 +25,7 @@ type LocalFileEntry = {
 /**
  * Реестр клиентских blob/File и загрузки по команде BFF.
  */
-export class ClientLocalFileHost {
+export class LocalFileService {
   private readonly files = new Map<string, LocalFileEntry>();
   private readonly uploads = new Map<string, Subscription>();
 

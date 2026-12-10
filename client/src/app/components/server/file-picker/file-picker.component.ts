@@ -42,7 +42,7 @@ export class FilePickerComponent extends ServerComponent<FilePickerConfig> {
     const files = Array.from(selected).map((file: File) => {
       const id = randomString(16);
       const url = URL.createObjectURL(file);
-      this.platform.localFileHost.register(id, file, url, file.name);
+      this.platform.localFileService.register(id, file, url, file.name);
       return {
         id,
         type: file.type,

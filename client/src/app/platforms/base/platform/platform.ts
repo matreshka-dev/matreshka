@@ -37,8 +37,12 @@ import { ColorSchemeStatusService } from '../../../services/color-scheme-status.
 import { ComponentHubService } from '../../../services/component-hub.service';
 import { ContextHubService } from '../../../services/context-hub.service';
 import { FontRegistryService } from '../../../services/font-registry.service';
+import { LocalFileService } from '../../../services/local-file.service';
+import { MediaStreamService } from '../../../services/media-stream.service';
+import { MediaService } from '../../../services/media.service';
 import { PopupService } from '../../../services/popup.service';
 import { PostmanService } from '../../../services/postman.service';
+import { RecordingService } from '../../../services/recording.service';
 import { UpdateService } from '../../../services/update.service';
 import { WINDOW } from '../../../tokens/window';
 import { applyFontsToDocument } from '../../../utils/app-fonts';
@@ -55,9 +59,6 @@ import {
   failTargetedAction,
   runTargetedAction,
 } from '../../../utils/targeted-action';
-import { ClientLocalFileHost } from '../../services/local-file';
-import { ClientMediaHost, ClientMediaStreamHost } from '../../services/media';
-import { ClientRecordingHost } from '../../services/recording';
 
 export const PLATFORM = new InjectionToken<Platform>('');
 
@@ -69,20 +70,20 @@ export abstract class Platform {
   protected componentHub = inject(ComponentHubService);
   private readonly contextHub = inject(ContextHubService);
   private readonly popupService = inject(PopupService);
-  private readonly mediaHost = new ClientMediaHost(
+  private readonly mediaService = new MediaService(
     this.postman,
     this.contextHub,
     this.componentHub,
     this.popupService,
   );
-  private readonly mediaStreamHost = new ClientMediaStreamHost(this.postman);
+  private readonly mediaStreamService = new MediaStreamService(this.postman);
   private readonly http = inject(HttpClient);
   /** Реестр LocalFile (picker / recording); команды upload/destroy с BFF. */
-  readonly localFileHost = new ClientLocalFileHost(this.postman, this.http);
-  private readonly recordingHost = new ClientRecordingHost(
+  readonly localFileService = new LocalFileService(this.postman, this.http);
+  private readonly recordingService = new RecordingService(
     this.postman,
-    this.mediaStreamHost,
-    this.localFileHost,
+    this.mediaStreamService,
+    this.localFileService,
     this.contextHub,
     this.componentHub,
     this.popupService,
@@ -110,16 +111,16 @@ export abstract class Platform {
     applyStoredColorSchemePreference(this.document);
     this.colorSchemeStatus.refresh();
     this.postman.incomingMessage$.subscribe((message) => {
-      if (this.mediaHost.handle(message)) {
+      if (this.mediaService.handle(message)) {
         return;
       }
-      if (this.mediaStreamHost.handle(message)) {
+      if (this.mediaStreamService.handle(message)) {
         return;
       }
-      if (this.recordingHost.handle(message)) {
+      if (this.recordingService.handle(message)) {
         return;
       }
-      if (this.localFileHost.handle(message)) {
+      if (this.localFileService.handle(message)) {
         return;
       }
       if (message instanceof AppReconnectInfoMessage) {
