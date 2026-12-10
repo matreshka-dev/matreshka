@@ -305,11 +305,9 @@ export abstract class Platform {
   enumerateDevices(): Observable<EnumeratedDeviceInstance[]> {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) => createPlatformEnumerateDevicesMessage(scope),
-      parseSuccess: (unsafeMessage) => {
-        if (
-          isType(ClientToBffType.PlatformEnumerateDevicesSuccess)(unsafeMessage)
-        ) {
-          return unsafeMessage.payload.devices.map((device) =>
+      parseSuccess: (message) => {
+        if (isType(ClientToBffType.PlatformEnumerateDevicesSuccess)(message)) {
+          return message.payload.devices.map((device) =>
             toDeviceInstance(device),
           );
         }

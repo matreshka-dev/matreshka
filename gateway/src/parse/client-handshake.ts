@@ -18,8 +18,9 @@ export function parseClientHandshake(
   raw: string,
 ): ParsedClientHandshake | undefined {
   try {
-    const data = JSON.parse(raw) as IncomingMessageData;
-    const message = clientToBffSchemas[ClientToBffType.Handshake].parse(data);
+    const unsafeMessage = JSON.parse(raw) as IncomingMessageData;
+    const message =
+      clientToBffSchemas[ClientToBffType.Handshake].parse(unsafeMessage);
 
     if (!isType(ClientToBffType.Handshake)(message)) {
       return undefined;

@@ -78,7 +78,8 @@ export class GatewayConnection {
   }
 
   private handleGatewayMessage(raw: string): void {
-    const message = parseGatewayToBffMessage(JSON.parse(raw));
+    const unsafeMessage = JSON.parse(raw);
+    const message = parseGatewayToBffMessage(unsafeMessage);
 
     switch (message.type) {
       case GatewayToBffType.Connected:

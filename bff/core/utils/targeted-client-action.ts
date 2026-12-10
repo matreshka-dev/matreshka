@@ -18,8 +18,8 @@ export type TargetedClientActionTerminal<T> = {
 export type TargetedClientActionConfig<T> = {
   scopePrefix: string;
   start: (scope: string, client: Client) => void;
-  parseSuccess?: (unsafeMessage: AnyClientToBffMessage) => T | undefined;
-  parseFailure?: (unsafeMessage: AnyClientToBffMessage) => Error | undefined;
+  parseSuccess?: (message: AnyClientToBffMessage) => T | undefined;
+  parseFailure?: (message: AnyClientToBffMessage) => Error | undefined;
 };
 
 export function createTargetedActionScope(prefix: string): string {
@@ -50,33 +50,28 @@ export function startTargetedClientAction<T>(
 
   const subscription = client.incomingMessage$
     .pipe(
-      filter(
-        (unsafeMessage) =>
-          isTargeted(unsafeMessage) && unsafeMessage.target === scope,
-      ),
+      filter((message) => isTargeted(message) && message.target === scope),
       take(1),
     )
     .subscribe(
-      incomingMessageObserver(client, (unsafeMessage) => {
-        if (isType(ClientToBffType.Error)(unsafeMessage)) {
-          finish(() =>
-            terminal.error(new Error(unsafeMessage.payload.message)),
-          );
+      incomingMessageObserver(client, (message) => {
+        if (isType(ClientToBffType.Error)(message)) {
+          finish(() => terminal.error(new Error(message.payload.message)));
           return;
         }
-        if (isType(ClientToBffType.ActionCompleted)(unsafeMessage)) {
+        if (isType(ClientToBffType.ActionCompleted)(message)) {
           finish(() => {
             terminal.next(undefined as T);
             terminal.complete();
           });
           return;
         }
-        const failure = config.parseFailure?.(unsafeMessage);
+        const failure = config.parseFailure?.(message);
         if (failure) {
           finish(() => terminal.error(failure));
           return;
         }
-        const value = config.parseSuccess?.(unsafeMessage);
+        const value = config.parseSuccess?.(message);
         if (value !== undefined) {
           finish(() => {
             terminal.next(value);

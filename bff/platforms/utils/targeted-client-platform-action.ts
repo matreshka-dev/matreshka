@@ -6,9 +6,9 @@ import { startTargetedClientAction } from "../../core/utils/targeted-client-acti
 
 export type TargetedClientPlatformActionConfig<T> = {
   outgoingMessage: (scope: string) => AnyBffToClientMessage;
-  parseSuccess?: (unsafeMessage: AnyClientToBffMessage) => T | undefined;
+  parseSuccess?: (message: AnyClientToBffMessage) => T | undefined;
   /** Ответ клиента, который завершает action ошибкой (например отмена диалога). */
-  parseFailure?: (unsafeMessage: AnyClientToBffMessage) => Error | undefined;
+  parseFailure?: (message: AnyClientToBffMessage) => Error | undefined;
 };
 
 export function targetedClientPlatformAction<T>(

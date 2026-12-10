@@ -11,8 +11,8 @@ import { incomingMessageObserver } from "../../core/utils/incoming-message-obser
 
 export type TargetedClientPlatformStreamConfig<T> = {
   outgoingMessage: (scope: string) => AnyBffToClientMessage;
-  parseItem: (unsafeMessage: AnyClientToBffMessage) => T | undefined;
-  parseFailure?: (unsafeMessage: AnyClientToBffMessage) => Error | undefined;
+  parseItem: (message: AnyClientToBffMessage) => T | undefined;
+  parseFailure?: (message: AnyClientToBffMessage) => Error | undefined;
   /** Вызывается при teardown (отписка всех observers, ошибка, complete, destroy клиента). */
   onTeardown?: (scope: string, client: Client) => void;
 };
@@ -58,31 +58,26 @@ export function targetedClientPlatformStream<T>(
   };
 
   const incomingSubscription = client.incomingMessage$
-    .pipe(
-      filter(
-        (unsafeMessage) =>
-          isTargeted(unsafeMessage) && unsafeMessage.target === scope,
-      ),
-    )
+    .pipe(filter((message) => isTargeted(message) && message.target === scope))
     .subscribe(
-      incomingMessageObserver(client, (unsafeMessage) => {
+      incomingMessageObserver(client, (message) => {
         if (finalized) {
           return;
         }
-        if (isType(ClientToBffType.Error)(unsafeMessage)) {
-          finishWithError(new Error(unsafeMessage.payload.message));
+        if (isType(ClientToBffType.Error)(message)) {
+          finishWithError(new Error(message.payload.message));
           return;
         }
-        const failure = config.parseFailure?.(unsafeMessage);
+        const failure = config.parseFailure?.(message);
         if (failure) {
           finishWithError(failure);
           return;
         }
-        if (isType(ClientToBffType.ActionCompleted)(unsafeMessage)) {
+        if (isType(ClientToBffType.ActionCompleted)(message)) {
           finishComplete();
           return;
         }
-        const item = config.parseItem(unsafeMessage);
+        const item = config.parseItem(message);
         if (item !== undefined) {
           bus$.next(item);
         }

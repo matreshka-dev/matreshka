@@ -17,13 +17,11 @@ export class MaxMiniAppPlatform extends WebPlatform {
   > {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) => createMaxMiniAppRequestContactMessage(scope),
-      parseSuccess: (unsafeMessage) => {
+      parseSuccess: (message) => {
         if (
-          isType(ClientToBffType.MaxMiniAppRequestContactActionSuccess)(
-            unsafeMessage,
-          )
+          isType(ClientToBffType.MaxMiniAppRequestContactActionSuccess)(message)
         ) {
-          return unsafeMessage.payload;
+          return message.payload;
         }
       },
     });

@@ -134,12 +134,12 @@ export class Context<
 
   private async handleTargetedClientMessage(
     client: Client,
-    unsafeMessage: TargetedMessage,
+    message: TargetedMessage,
   ): Promise<void> {
     if (this.destroyed) {
       return;
     }
-    if (isType(ClientToBffType.ContextInit)(unsafeMessage)) {
+    if (isType(ClientToBffType.ContextInit)(message)) {
       await this.init();
       if (this.destroyed || !isClientBound(this.id, client)) {
         return;
@@ -150,8 +150,8 @@ export class Context<
       }
       return;
     }
-    if (isType(ClientToBffType.ContextValues)(unsafeMessage)) {
-      const changes = parseClientValuesPayload(unsafeMessage.payload);
+    if (isType(ClientToBffType.ContextValues)(message)) {
+      const changes = parseClientValuesPayload(message.payload);
       const patch: Partial<Record<string, unknown>> = {};
       for (const change of changes) {
         patch[change.key] = await parseClientChange(
@@ -301,12 +301,12 @@ export class Context<
       client.incomingMessage$
         .pipe(
           filter(
-            (unsafeMessage): unsafeMessage is TargetedMessage =>
-              isTargeted(unsafeMessage) && unsafeMessage.target === this.id,
+            (message): message is TargetedMessage =>
+              isTargeted(message) && message.target === this.id,
           ),
         )
-        .subscribe((unsafeMessage) => {
-          this.incoming.push(client, unsafeMessage);
+        .subscribe((message) => {
+          this.incoming.push(client, message);
         }),
     );
   }

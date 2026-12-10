@@ -94,11 +94,9 @@ export abstract class MobilePlatform extends Platform {
   getGeolocation(): Observable<{ latitude: number; longitude: number }> {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) => createMobileGetGeolocationMessage(scope),
-      parseSuccess: (unsafeMessage) => {
-        if (
-          isType(ClientToBffType.MobileGetGeolocationSuccess)(unsafeMessage)
-        ) {
-          return unsafeMessage.payload;
+      parseSuccess: (message) => {
+        if (isType(ClientToBffType.MobileGetGeolocationSuccess)(message)) {
+          return message.payload;
         }
       },
     });
@@ -109,13 +107,13 @@ export abstract class MobilePlatform extends Platform {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
         createMobileRequestPushNotificationsMessage(scope),
-      parseSuccess: (unsafeMessage) => {
+      parseSuccess: (message) => {
         if (
           isType(ClientToBffType.MobileRequestPushNotificationsActionGranted)(
-            unsafeMessage,
+            message,
           )
         ) {
-          return unsafeMessage.payload.token;
+          return message.payload.token;
         }
       },
     });
@@ -138,9 +136,9 @@ export abstract class MobilePlatform extends Platform {
           name: config.name,
           namePrefix: config.namePrefix,
         }),
-      parseItem: (unsafeMessage) => {
-        if (isType(ClientToBffType.MobileBleReceive)(unsafeMessage)) {
-          return unsafeMessage.payload;
+      parseItem: (message) => {
+        if (isType(ClientToBffType.MobileBleReceive)(message)) {
+          return message.payload;
         }
       },
       onTeardown: (scope, client) => {
@@ -186,15 +184,14 @@ class BLEDevice {
     this.sessionIncomingSubscription = this.client.incomingMessage$
       .pipe(
         filter(
-          (unsafeMessage) =>
-            isTargeted(unsafeMessage) &&
-            unsafeMessage.target === this.sessionScope,
+          (message) =>
+            isTargeted(message) && message.target === this.sessionScope,
         ),
         takeUntil(this.disconnect$),
       )
       .subscribe(
-        incomingMessageObserver(this.client, (unsafeMessage) => {
-          if (isType(ClientToBffType.MobileBleDisconnect)(unsafeMessage)) {
+        incomingMessageObserver(this.client, (message) => {
+          if (isType(ClientToBffType.MobileBleDisconnect)(message)) {
             this.endSession();
           }
         }),
@@ -233,9 +230,9 @@ class BLEDevice {
           serviceId,
           characteristicId,
         }),
-      parseSuccess: (unsafeMessage) => {
-        if (isType(ClientToBffType.MobileBleValue)(unsafeMessage)) {
-          return unsafeMessage.payload.value;
+      parseSuccess: (message) => {
+        if (isType(ClientToBffType.MobileBleValue)(message)) {
+          return message.payload.value;
         }
       },
     });
@@ -245,9 +242,9 @@ class BLEDevice {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
         createMobileGetBleServicesMessage(scope, { deviceId: this.id }),
-      parseSuccess: (unsafeMessage) => {
-        if (isType(ClientToBffType.MobileBleServices)(unsafeMessage)) {
-          return unsafeMessage.payload.services;
+      parseSuccess: (message) => {
+        if (isType(ClientToBffType.MobileBleServices)(message)) {
+          return message.payload.services;
         }
       },
     });
@@ -257,9 +254,9 @@ class BLEDevice {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
         createMobileDiscoverBleServicesMessage(scope, { deviceId: this.id }),
-      parseSuccess: (unsafeMessage) => {
-        if (isType(ClientToBffType.MobileBleServices)(unsafeMessage)) {
-          return unsafeMessage.payload.services;
+      parseSuccess: (message) => {
+        if (isType(ClientToBffType.MobileBleServices)(message)) {
+          return message.payload.services;
         }
       },
     });

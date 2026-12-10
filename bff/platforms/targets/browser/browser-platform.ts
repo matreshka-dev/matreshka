@@ -32,11 +32,9 @@ export class BrowserPlatform extends WebPlatform {
   getGeolocation(): Observable<{ latitude: number; longitude: number }> {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) => createBrowserGetGeolocationMessage(scope),
-      parseSuccess: (unsafeMessage) => {
-        if (
-          isType(ClientToBffType.BrowserGetGeolocationSuccess)(unsafeMessage)
-        ) {
-          return unsafeMessage.payload;
+      parseSuccess: (message) => {
+        if (isType(ClientToBffType.BrowserGetGeolocationSuccess)(message)) {
+          return message.payload;
         }
       },
     });
@@ -129,13 +127,13 @@ export class BrowserPlatform extends WebPlatform {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
         createBrowserRequestPushNotificationsMessage(scope, { publicKey }),
-      parseSuccess: (unsafeMessage) => {
+      parseSuccess: (message) => {
         if (
           isType(ClientToBffType.BrowserRequestPushNotificationsActionGranted)(
-            unsafeMessage,
+            message,
           )
         ) {
-          return unsafeMessage.payload.subscription;
+          return message.payload.subscription;
         }
       },
     });
@@ -153,13 +151,13 @@ export class BrowserPlatform extends WebPlatform {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
         createPlatformWebAuthnCreateCredentialMessage(scope, { optionsJSON }),
-      parseSuccess: (unsafeMessage) => {
+      parseSuccess: (message) => {
         if (
           isType(ClientToBffType.PlatformWebAuthnCreateCredentialSuccess)(
-            unsafeMessage,
+            message,
           )
         ) {
-          return unsafeMessage.payload.credentialJSON;
+          return message.payload.credentialJSON;
         }
       },
     });
@@ -174,13 +172,11 @@ export class BrowserPlatform extends WebPlatform {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
         createPlatformWebAuthnGetCredentialMessage(scope, { optionsJSON }),
-      parseSuccess: (unsafeMessage) => {
+      parseSuccess: (message) => {
         if (
-          isType(ClientToBffType.PlatformWebAuthnGetCredentialSuccess)(
-            unsafeMessage,
-          )
+          isType(ClientToBffType.PlatformWebAuthnGetCredentialSuccess)(message)
         ) {
-          return unsafeMessage.payload.credentialJSON;
+          return message.payload.credentialJSON;
         }
       },
     });

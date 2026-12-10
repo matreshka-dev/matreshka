@@ -86,13 +86,11 @@ export class TelegramMiniAppPlatform extends WebPlatform {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
         createTelegramMiniAppGetGeolocationMessage(scope),
-      parseSuccess: (unsafeMessage) => {
+      parseSuccess: (message) => {
         if (
-          isType(ClientToBffType.TelegramMiniAppGetGeolocationSuccess)(
-            unsafeMessage,
-          )
+          isType(ClientToBffType.TelegramMiniAppGetGeolocationSuccess)(message)
         ) {
-          return unsafeMessage.payload;
+          return message.payload;
         }
       },
     });
@@ -104,19 +102,19 @@ export class TelegramMiniAppPlatform extends WebPlatform {
     return targetedClientPlatformAction(this.client, {
       outgoingMessage: (scope) =>
         createTelegramMiniAppRequestContactMessage(scope),
-      parseSuccess: (unsafeMessage) => {
+      parseSuccess: (message) => {
         if (
           isType(ClientToBffType.TelegramMiniAppRequestContactActionSuccess)(
-            unsafeMessage,
+            message,
           )
         ) {
-          return unsafeMessage.payload;
+          return message.payload;
         }
       },
-      parseFailure: (unsafeMessage) => {
+      parseFailure: (message) => {
         if (
           isType(ClientToBffType.TelegramMiniAppRequestContactActionCancel)(
-            unsafeMessage,
+            message,
           )
         ) {
           return new Error("User cancelled contact request");

@@ -78,13 +78,11 @@ export class MediaStreamRef {
   ): Observable<this> {
     return targetedClientPlatformAction<this>(this.client, {
       outgoingMessage,
-      parseSuccess: (unsafeMessage) => {
-        if (
-          !isType(ClientToBffType.PlatformMediaStreamSuccess)(unsafeMessage)
-        ) {
+      parseSuccess: (message) => {
+        if (!isType(ClientToBffType.PlatformMediaStreamSuccess)(message)) {
           return;
         }
-        const payload = unsafeMessage.payload;
+        const payload = message.payload;
         if (payload.streamId !== this.id) {
           throw new Error(
             `Unexpected streamId ${payload.streamId}, expected ${this.id}`,

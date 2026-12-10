@@ -94,11 +94,11 @@ export class Recording {
     return targetedClientPlatformAction<LocalFile>(this.client, {
       outgoingMessage: (scope) =>
         createRecordingStopMessage(scope, { recordingId: this.id }),
-      parseSuccess: (unsafeMessage) => {
-        if (!isType(ClientToBffType.RecordingStopSuccess)(unsafeMessage)) {
+      parseSuccess: (message) => {
+        if (!isType(ClientToBffType.RecordingStopSuccess)(message)) {
           return;
         }
-        return new LocalFile(this.client, unsafeMessage.payload);
+        return new LocalFile(this.client, message.payload);
       },
     });
   }

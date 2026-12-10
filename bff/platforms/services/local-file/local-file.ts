@@ -69,12 +69,12 @@ export class LocalFile {
           headers: options.headers,
           fields: options.fields,
         }),
-      parseItem: (unsafeMessage) => {
-        if (isType(ClientToBffType.LocalFileUploadProgress)(unsafeMessage)) {
-          return new LocalFileUploadProgress(unsafeMessage.payload.progress);
+      parseItem: (message) => {
+        if (isType(ClientToBffType.LocalFileUploadProgress)(message)) {
+          return new LocalFileUploadProgress(message.payload.progress);
         }
-        if (isType(ClientToBffType.LocalFileUploadSuccess)(unsafeMessage)) {
-          return new LocalFileUploadResponse(unsafeMessage.payload.response);
+        if (isType(ClientToBffType.LocalFileUploadSuccess)(message)) {
+          return new LocalFileUploadResponse(message.payload.response);
         }
       },
       onTeardown: (scope, client) => {

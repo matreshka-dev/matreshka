@@ -109,24 +109,22 @@ export class Client {
     });
     this.incomingMessage$
       .pipe(
-        filter((unsafeMessage) =>
-          isType(ClientToBffType.AppClientState)(unsafeMessage),
-        ),
+        filter((message) => isType(ClientToBffType.AppClientState)(message)),
       )
       .subscribe(
-        incomingMessageObserver(this, (unsafeMessage) => {
-          this.state$.next(unsafeMessage.payload);
+        incomingMessageObserver(this, (message) => {
+          this.state$.next(message.payload);
         }),
       );
     this.incomingMessage$
       .pipe(
-        filter((unsafeMessage): unsafeMessage is ClientHandshakeMessage =>
-          isType(ClientToBffType.Handshake)(unsafeMessage),
+        filter((message): message is ClientHandshakeMessage =>
+          isType(ClientToBffType.Handshake)(message),
         ),
       )
       .subscribe(
-        incomingMessageObserver(this, (unsafeMessage) => {
-          this.applicationId$.next(unsafeMessage.payload.applicationId);
+        incomingMessageObserver(this, (message) => {
+          this.applicationId$.next(message.payload.applicationId);
         }),
       );
   }
@@ -213,7 +211,8 @@ export class Client {
    */
   newMessage(messageString: string) {
     try {
-      const message = parseClientToBffMessage(JSON.parse(messageString));
+      const unsafeMessage = JSON.parse(messageString);
+      const message = parseClientToBffMessage(unsafeMessage);
       runWithClient(this, () => {
         const nextMessage = this.reliableDelivery.handleIncoming(message);
         if (nextMessage) {
