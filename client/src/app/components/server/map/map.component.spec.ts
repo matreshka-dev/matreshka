@@ -7,7 +7,7 @@ import type {
   SerializedMapMarker,
 } from '@matreshka/client-bff-protocol/types/map-config';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { PLATFORM } from '../../../platforms/platform';
+import { PLATFORM } from '../../../platforms/base/platform';
 import { TestPlatform } from '../../../platforms/tests/test-platform';
 import { ComponentHubService } from '../../../services/component-hub.service';
 import { ContextHubService } from '../../../services/context-hub.service';

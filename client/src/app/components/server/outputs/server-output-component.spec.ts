@@ -9,7 +9,7 @@ import {
 } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
 import type { OutputConfig } from '@matreshka/client-bff-protocol/types/output-config';
 import { PreparePipe } from '../../../pipes/prepare.pipe';
-import { PLATFORM } from '../../../platforms/platform';
+import { PLATFORM } from '../../../platforms/base/platform';
 import { TestPlatform } from '../../../platforms/tests/test-platform';
 import { ComponentHubService } from '../../../services/component-hub.service';
 import { ContextHubService } from '../../../services/context-hub.service';

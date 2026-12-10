@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { FilePickerSelectMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/file-picker/file-picker-select-message';
 import type { FilePickerConfig } from '@matreshka/client-bff-protocol/types/file-picker-config';
-import { PLATFORM } from '../../../platforms/platform';
+import { PLATFORM } from '../../../platforms/base/platform';
 import { randomString } from '../../../utils/random-string';
 import { ServerComponent } from '../server-component';
 import { ServerComponentsListComponent } from '../server-components-list/server-components-list.component';

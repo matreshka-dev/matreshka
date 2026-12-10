@@ -12,7 +12,7 @@ import { ComponentClickMessage } from '@matreshka/client-bff-protocol/messages/c
 import { ComponentLeaveMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-leave-message';
 import { OverlayAnchor } from '@matreshka/client-bff-protocol/types/overlay';
 import type { ServerComponentInteraction } from '@matreshka/client-bff-protocol/types/server-component-interaction';
-import { PLATFORM } from '../../platforms/platform';
+import { PLATFORM } from '../../platforms/base/platform';
 import { TestPlatform } from '../../platforms/tests/test-platform';
 import { ComponentHubService } from '../../services/component-hub.service';
 import { ContextHubService } from '../../services/context-hub.service';

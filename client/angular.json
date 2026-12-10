@@ -74,60 +74,60 @@
             "android": {
               "fileReplacements": [
                 {
-                  "replace": "src/app/platform-provider.ts",
-                  "with": "src/app/android.platform-provider.ts"
+                  "replace": "src/app/platforms/platform-provider.ts",
+                  "with": "src/app/platforms/targets/android/platform-provider.ts"
                 },
                 {
-                  "replace": "src/app/register-bff-to-client-messages.ts",
-                  "with": "src/app/mobile.register-bff-to-client-messages.ts"
+                  "replace": "src/app/platforms/register-bff-to-client-messages.ts",
+                  "with": "src/app/platforms/base/mobile-platform/register-bff-to-client-messages.ts"
                 }
               ]
             },
             "ios": {
               "fileReplacements": [
                 {
-                  "replace": "src/app/platform-provider.ts",
-                  "with": "src/app/ios.platform-provider.ts"
+                  "replace": "src/app/platforms/platform-provider.ts",
+                  "with": "src/app/platforms/targets/ios/platform-provider.ts"
                 },
                 {
-                  "replace": "src/app/register-bff-to-client-messages.ts",
-                  "with": "src/app/mobile.register-bff-to-client-messages.ts"
+                  "replace": "src/app/platforms/register-bff-to-client-messages.ts",
+                  "with": "src/app/platforms/base/mobile-platform/register-bff-to-client-messages.ts"
                 }
               ]
             },
             "telegram": {
               "fileReplacements": [
                 {
-                  "replace": "src/app/platform-provider.ts",
-                  "with": "src/app/telegram.platform-provider.ts"
+                  "replace": "src/app/platforms/platform-provider.ts",
+                  "with": "src/app/platforms/targets/telegram-mini-app/platform-provider.ts"
                 },
                 {
-                  "replace": "src/app/register-bff-to-client-messages.ts",
-                  "with": "src/app/telegram.register-bff-to-client-messages.ts"
+                  "replace": "src/app/platforms/register-bff-to-client-messages.ts",
+                  "with": "src/app/platforms/targets/telegram-mini-app/register-bff-to-client-messages.ts"
                 }
               ]
             },
             "max": {
               "fileReplacements": [
                 {
-                  "replace": "src/app/platform-provider.ts",
-                  "with": "src/app/max.platform-provider.ts"
+                  "replace": "src/app/platforms/platform-provider.ts",
+                  "with": "src/app/platforms/targets/max-mini-app/platform-provider.ts"
                 },
                 {
-                  "replace": "src/app/register-bff-to-client-messages.ts",
-                  "with": "src/app/max.register-bff-to-client-messages.ts"
+                  "replace": "src/app/platforms/register-bff-to-client-messages.ts",
+                  "with": "src/app/platforms/targets/max-mini-app/register-bff-to-client-messages.ts"
                 }
               ]
             },
             "browser": {
               "fileReplacements": [
                 {
-                  "replace": "src/app/platform-provider.ts",
-                  "with": "src/app/browser.platform-provider.ts"
+                  "replace": "src/app/platforms/platform-provider.ts",
+                  "with": "src/app/platforms/targets/browser/platform-provider.ts"
                 },
                 {
-                  "replace": "src/app/register-bff-to-client-messages.ts",
-                  "with": "src/app/browser.register-bff-to-client-messages.ts"
+                  "replace": "src/app/platforms/register-bff-to-client-messages.ts",
+                  "with": "src/app/platforms/targets/browser/register-bff-to-client-messages.ts"
                 }
               ],
               "serviceWorker": "ngsw-config.json",

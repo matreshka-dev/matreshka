@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { PLATFORM } from '../platforms/platform';
+import { PLATFORM } from '../platforms/base/platform';
 import { WEB_SOCKET } from '../tokens/web-socket';
 import { PostmanService } from './postman.service';
 

@@ -67,7 +67,7 @@ ng build --configuration=android,development
 
 ### По умолчанию
 
-Без указания конфигурации используется `browser`. Файл `platform-provider.ts` реэкспортирует провайдер из `browser.platform-provider.ts`.
+Без указания конфигурации используется `browser`. Файл `platforms/platform-provider.ts` реэкспортирует провайдер из `platforms/targets/browser/platform-provider.ts`.
 
 ### Service Worker (PWA)
 

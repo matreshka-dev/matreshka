@@ -6,7 +6,7 @@ import {
 } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { OverlaysComponent } from './components/local/overlays/overlays.component';
-import { PLATFORM } from './platforms/platform';
+import { PLATFORM } from './platforms/base/platform';
 import { EnvironmentService } from './services/environment.service';
 import { PopupService } from './services/popup.service';
 import { PostmanService } from './services/postman.service';

@@ -5,7 +5,7 @@ import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/serve
 import { FilePickerSelectMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/file-picker/file-picker-select-message';
 import type { FilePickerConfig } from '@matreshka/client-bff-protocol/types/file-picker-config';
 import { TestPlatform } from '../../../../app/platforms/tests/test-platform';
-import { PLATFORM, type Platform } from '../../../platforms/platform';
+import { PLATFORM, type Platform } from '../../../platforms/base/platform';
 import { ComponentHubService } from '../../../services/component-hub.service';
 import { ContextHubService } from '../../../services/context-hub.service';
 import { EnvironmentService } from '../../../services/environment.service';

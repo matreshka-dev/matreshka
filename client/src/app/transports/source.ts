@@ -5,7 +5,7 @@ import { HandshakeMessage as ClientHandshakeMessage } from '@matreshka/client-bf
 import { ClientToBffMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message';
 import { MessageData } from '@matreshka/client-bff-protocol/messages/message';
 import { filter, Subject } from 'rxjs';
-import { PLATFORM } from '../platforms/platform';
+import { PLATFORM } from '../platforms/base/platform';
 import { WINDOW } from '../tokens/window';
 
 const CLIENT_RELOAD_SAFETY_MARGIN_MS = 10_000;

@@ -1,5 +1,5 @@
 import { PlatformId } from '@matreshka/client-bff-protocol/enums/platform-id';
-import { Platform } from '../platform';
+import { Platform } from '../base/platform';
 
 export class TestPlatform extends Platform {
   storage: Record<string, unknown> = {};

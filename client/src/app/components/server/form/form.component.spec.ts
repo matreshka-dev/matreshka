@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/server-component-class';
 import { FormSubmitMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/form/form-submit-message';
 import type { FormConfig } from '@matreshka/client-bff-protocol/types/form-config';
-import { PLATFORM } from '../../../platforms/platform';
+import { PLATFORM } from '../../../platforms/base/platform';
 import { TestPlatform } from '../../../platforms/tests/test-platform';
 import { ComponentHubService } from '../../../services/component-hub.service';
 import { ContextHubService } from '../../../services/context-hub.service';

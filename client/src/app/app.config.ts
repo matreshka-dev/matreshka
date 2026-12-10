@@ -86,11 +86,11 @@ import { SERVER_COMPONENTS } from './components/server/server-components-injecti
 import { ServerComponentsListComponent } from './components/server/server-components-list/server-components-list.component';
 import { StackDependencies } from './components/server/stack/stack-config';
 import { StackComponent } from './components/server/stack/stack.component';
-import { platformProvider } from './platform-provider';
-import { AndroidPlatform } from './platforms/android-platform';
-import { IosPlatform } from './platforms/ios-platform';
-import { PLATFORM } from './platforms/platform';
-import { registerBffToClientMessages } from './register-bff-to-client-messages';
+import { PLATFORM } from './platforms/base/platform';
+import { platformProvider } from './platforms/platform-provider';
+import { registerBffToClientMessages } from './platforms/register-bff-to-client-messages';
+import { AndroidPlatform } from './platforms/targets/android';
+import { IosPlatform } from './platforms/targets/ios';
 import { EnvironmentService } from './services/environment.service';
 import { SERVER_COMPONENT_WRAPPER_COMPONENT } from './tokens/server-component-wrapper-component';
 import { SERVER_COMPONENTS_LIST_COMPONENT } from './tokens/server-components-list-component';
