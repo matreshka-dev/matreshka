@@ -1,10 +1,21 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { browserDownloadFileMessageSchema } from "./browser-download-file-message.schema";
 
-export type BrowserDownloadFileMessage = z.infer<
-  typeof browserDownloadFileMessageSchema
+export type BrowserDownloadFileMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.BrowserDownloadFile,
+      {
+        url: string;
+        filename: string;
+      }
+    >
+  >
 >;
 
 export type BrowserDownloadFilePayload = BrowserDownloadFileMessage["payload"];

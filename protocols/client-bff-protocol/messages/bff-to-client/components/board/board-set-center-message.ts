@@ -1,9 +1,24 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { boardSetCenterMessageSchema } from "./board-set-center-message.schema";
 
-export type BoardSetCenterMessage = z.infer<typeof boardSetCenterMessageSchema>;
+import type { ComponentCommandActionPayload } from "../../component-command-message";
+
+export type BoardSetCenterMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.BoardSetCenter,
+      ComponentCommandActionPayload & {
+        x: number;
+        y: number;
+      }
+    >
+  >
+>;
 
 export type BoardSetCenterPayload = BoardSetCenterMessage["payload"];
 

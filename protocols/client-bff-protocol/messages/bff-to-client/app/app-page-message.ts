@@ -1,9 +1,11 @@
-import type { z } from "zod";
-import { reliable } from "../../message";
+import { type Message, type Reliable, reliable } from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { appPageMessageSchema } from "./app-page-message.schema";
 
-export type AppPageMessage = z.infer<typeof appPageMessageSchema>;
+import type { PageConfig } from "../../../types/page-config";
+
+export type AppPageMessage = Reliable<
+  Message<BffToClientType.AppPage, PageConfig>
+>;
 
 export type AppPagePayload = AppPageMessage["payload"];
 

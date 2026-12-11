@@ -1,9 +1,22 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { mediaSetMutedMessageSchema } from "./media-set-muted-message.schema";
 
-export type MediaSetMutedMessage = z.infer<typeof mediaSetMutedMessageSchema>;
+export type MediaSetMutedMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.MediaSetMuted,
+      {
+        mediaId: string;
+        muted: boolean;
+      }
+    >
+  >
+>;
 
 export type MediaSetMutedPayload = MediaSetMutedMessage["payload"];
 

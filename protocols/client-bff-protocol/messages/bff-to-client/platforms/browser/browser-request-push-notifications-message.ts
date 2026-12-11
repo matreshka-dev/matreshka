@@ -1,10 +1,20 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { browserRequestPushNotificationsMessageSchema } from "./browser-request-push-notifications-message.schema";
 
-export type BrowserRequestPushNotificationsMessage = z.infer<
-  typeof browserRequestPushNotificationsMessageSchema
+export type BrowserRequestPushNotificationsMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.BrowserRequestPushNotifications,
+      {
+        publicKey: string;
+      }
+    >
+  >
 >;
 
 export type BrowserRequestPushNotificationsPayload =

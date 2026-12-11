@@ -1,9 +1,16 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { recordingStartMessageSchema } from "./recording-start-message.schema";
 
-export type RecordingStartMessage = z.infer<typeof recordingStartMessageSchema>;
+import type { RecordingIdPayload } from "./recording-id-payload";
+
+export type RecordingStartMessage = Reliable<
+  Targeted<Message<BffToClientType.RecordingStart, RecordingIdPayload>>
+>;
 
 export function createRecordingStartMessage(
   target: string,

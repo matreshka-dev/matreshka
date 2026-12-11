@@ -1,9 +1,14 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import { type Message, type Reliable, pingable } from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { appNavigateMessageSchema } from "./app-navigate-message.schema";
 
-export type AppNavigateMessage = z.infer<typeof appNavigateMessageSchema>;
+export type AppNavigateMessage = Reliable<
+  Message<
+    BffToClientType.AppNavigate,
+    {
+      path: string;
+    }
+  >
+>;
 
 export type AppNavigatePayload = AppNavigateMessage["payload"];
 

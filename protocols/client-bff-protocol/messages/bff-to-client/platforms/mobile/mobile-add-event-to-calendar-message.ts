@@ -1,10 +1,24 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { mobileAddEventToCalendarMessageSchema } from "./mobile-add-event-to-calendar-message.schema";
 
-export type MobileAddEventToCalendarMessage = z.infer<
-  typeof mobileAddEventToCalendarMessageSchema
+export type MobileAddEventToCalendarMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.MobileAddEventToCalendar,
+      {
+        start: string | number;
+        end?: string | number;
+        summary: string;
+        location?: string;
+        description?: string;
+      }
+    >
+  >
 >;
 
 export type MobileAddEventToCalendarPayload =

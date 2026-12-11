@@ -1,7 +1,5 @@
-import type { z } from "zod";
 import type { BffToClientMessage } from "./bff-to-client-message";
 import { BffToClientType } from "./bff-to-client-type";
-import type { componentCommandActionPayloadSchema } from "./component-command-message.schema";
 import type { BoardSetCenterMessage } from "./components/board/board-set-center-message";
 import type { BoardSetZoomMessage } from "./components/board/board-set-zoom-message";
 import type { BoardZoomInMessage } from "./components/board/board-zoom-in-message";
@@ -32,9 +30,9 @@ import type { TextEditorToggleUnderlineMessage } from "./components/text-editor/
 import type { TextEditorUndoMessage } from "./components/text-editor/text-editor-undo-message";
 
 /** Поле correlation ack для pingable component commands (в wire — внутри `payload`). */
-export type ComponentCommandActionPayload = z.infer<
-  typeof componentCommandActionPayloadSchema
->;
+export type ComponentCommandActionPayload = {
+  actionScope: string;
+};
 
 /**
  * Лёгкая команда инстансу компонента, участвует в расчёте RTT.

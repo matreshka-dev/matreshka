@@ -1,10 +1,13 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { telegramMiniAppGetGeolocationMessageSchema } from "./telegram-mini-app-get-geolocation-message.schema";
 
-export type TelegramMiniAppGetGeolocationMessage = z.infer<
-  typeof telegramMiniAppGetGeolocationMessageSchema
+export type TelegramMiniAppGetGeolocationMessage = Reliable<
+  Targeted<Message<BffToClientType.TelegramMiniAppGetGeolocation>>
 >;
 
 export function createTelegramMiniAppGetGeolocationMessage(

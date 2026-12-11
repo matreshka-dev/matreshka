@@ -1,10 +1,14 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import { type Message, type Reliable, pingable } from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { appStorageValueMessageSchema } from "./app-storage-value-message.schema";
 
-export type AppStorageValueMessage = z.infer<
-  typeof appStorageValueMessageSchema
+export type AppStorageValueMessage = Reliable<
+  Message<
+    BffToClientType.AppStorageValue,
+    {
+      key: string;
+      value?: string;
+    }
+  >
 >;
 
 export type AppStorageValuePayload = AppStorageValueMessage["payload"];

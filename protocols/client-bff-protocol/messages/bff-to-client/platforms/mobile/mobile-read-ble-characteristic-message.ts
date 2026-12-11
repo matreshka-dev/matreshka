@@ -1,10 +1,22 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { mobileReadBleCharacteristicMessageSchema } from "./mobile-read-ble-characteristic-message.schema";
 
-export type MobileReadBleCharacteristicMessage = z.infer<
-  typeof mobileReadBleCharacteristicMessageSchema
+export type MobileReadBleCharacteristicMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.MobileReadBleCharacteristic,
+      {
+        deviceId: string;
+        serviceId: number | string;
+        characteristicId: number | string;
+      }
+    >
+  >
 >;
 
 export type MobileReadBleCharacteristicPayload =

@@ -1,10 +1,23 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { platformGetDisplayMediaMessageSchema } from "./platform-get-display-media-message.schema";
 
-export type PlatformGetDisplayMediaMessage = z.infer<
-  typeof platformGetDisplayMediaMessageSchema
+import type { DisplayMediaStreamOptions } from "../../../types/media-stream-constraints";
+
+export type PlatformGetDisplayMediaMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.PlatformGetDisplayMedia,
+      {
+        streamId: string;
+        options?: DisplayMediaStreamOptions;
+      }
+    >
+  >
 >;
 
 export type PlatformGetDisplayMediaPayload =

@@ -1,10 +1,22 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { platformWebAuthnGetCredentialMessageSchema } from "./platform-webauthn-get-credential-message.schema";
 
-export type PlatformWebAuthnGetCredentialMessage = z.infer<
-  typeof platformWebAuthnGetCredentialMessageSchema
+import type { PublicKeyCredentialRequestOptionsJSON } from "@simplewebauthn/types";
+
+export type PlatformWebAuthnGetCredentialMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.PlatformWebAuthnGetCredential,
+      {
+        optionsJSON: PublicKeyCredentialRequestOptionsJSON;
+      }
+    >
+  >
 >;
 
 export type PlatformWebAuthnGetCredentialPayload =

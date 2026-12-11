@@ -1,9 +1,22 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { mediaSetSrcMessageSchema } from "./media-set-src-message.schema";
 
-export type MediaSetSrcMessage = z.infer<typeof mediaSetSrcMessageSchema>;
+export type MediaSetSrcMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.MediaSetSrc,
+      {
+        mediaId: string;
+        src: string;
+      }
+    >
+  >
+>;
 
 export type MediaSetSrcPayload = MediaSetSrcMessage["payload"];
 

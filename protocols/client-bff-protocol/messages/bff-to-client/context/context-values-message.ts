@@ -1,10 +1,15 @@
-import type { z } from "zod";
 import type { Json, JsonObject, JsonPrimitive } from "../../../types/json";
-import { reliable } from "../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  reliable,
+} from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { contextValuesMessageSchema } from "./context-values-message.schema";
 
-export type ContextValuesMessage = z.infer<typeof contextValuesMessageSchema>;
+export type ContextValuesMessage = Reliable<
+  Targeted<Message<BffToClientType.ContextValues, ContextDiffBranch>>
+>;
 
 export type { JsonObject, JsonPrimitive, Json as JsonValue };
 

@@ -20,7 +20,7 @@ description: >-
 3. **Клиент** — все ответы с **тем же `target`**, что у исходной команды. Два типичных режима:
    - **One-shot** — после выполнения ровно **одно terminal-сообщение**: типизированный success с payload (`MobileGetGeolocationSuccessMessage`, …), либо `ActionCompletedMessage` (`action-completed`), либо `ErrorMessage` с **`payload.message`** (текст ошибки/отмены).
    - **Поток** (например `requestBLEScan`) — **много** промежуточных сообщений с тем же `target` (`MobileBleReceiveMessage`, …); observable на BFF эмитит `next` на каждое. **Завершение** потока: `ErrorMessage`, `ActionCompletedMessage`, `Client.destroy$`, или teardown на BFF (отписка всех observers → stop, как `MobileStopMessage` для BLE).
-4. **Protocol** — добавить сообщение как zod-схему + `z.infer` тип + `createXxxMessage` / enum member в `@matreshka/client-bff-protocol`; включить схему в discriminatedUnion направления; не ломать сгенерированные файлы.
+4. **Protocol** — в `@matreshka/client-bff-protocol` добавить `createXxxMessage` и enum member. BFF → клиент — обычный тип (`Message` / `Targeted` / `Reliable`) и член union `BffToClientMessage`. Client → BFF — zod-схема, `z.infer` и член `clientToBffMessageSchema`. Не ломать сгенерированные файлы.
 
 ### BFF: one-shot
 
@@ -28,7 +28,8 @@ description: >-
 return targetedClientPlatformAction(this.client, {
   outgoingMessage: (scope) => createMyPlatformMessage(scope, payload),
   parseSuccess: (msg) => {
-    if (isType(ClientToBffType.MySuccess)(msg)) return schema.parse(msg.payload);
+    if (isType(ClientToBffType.MySuccess)(msg))
+      return schema.parse(msg.payload);
   },
   parseFailure: (msg) => {
     /* опционально: отмена UI → Error */
@@ -43,8 +44,12 @@ return targetedClientPlatformAction(this.client, {
 ```ts
 return targetedClientPlatformStream(this.client, {
   outgoingMessage: (scope) => createMyStreamStartMessage(scope, config),
-  parseItem: (msg) => { /* next */ },
-  onTeardown: (scope, client) => { /* stop на клиенте */ },
+  parseItem: (msg) => {
+    /* next */
+  },
+  onTeardown: (scope, client) => {
+    /* stop на клиенте */
+  },
 });
 ```
 
@@ -58,18 +63,18 @@ return targetedClientPlatformStream(this.client, {
 
 ## Исключения (завершение без классического client ack)
 
-| Сценарий | Как завершается Observable на BFF |
-| -------- | --------------------------------- |
-| **`reload()`** | `AppReloadMessage` без target; успех — первый `Client.reconnect$` (`client-reload-platform-action.ts`). До reload клиент не может ack. |
-| **`navigate()` / `back()`** | Сообщения без targeted ack; BFF ждёт смену route + доставку page (`client-navigate-platform-action.ts`, `client-back-platform-action.ts`, `client-route-page-wait.ts`). |
-| **Длинная BLE-сессия** | Connect/disconnect/read — targeted action; неожиданный обрыв — отдельный `disconnectNotifyTarget` + `MobileBleDisconnectMessage`. |
-| **Синхронное API без клиента** | Не platform-action: `getOverlays()` (снимок на BFF), `initData()` (разбор handshake на BFF). Observable не нужен. |
+| Сценарий                       | Как завершается Observable на BFF                                                                                                                                       |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`reload()`**                 | `AppReloadMessage` без target; успех — первый `Client.reconnect$` (`client-reload-platform-action.ts`). До reload клиент не может ack.                                  |
+| **`navigate()` / `back()`**    | Сообщения без targeted ack; BFF ждёт смену route + доставку page (`client-navigate-platform-action.ts`, `client-back-platform-action.ts`, `client-route-page-wait.ts`). |
+| **Длинная BLE-сессия**         | Connect/disconnect/read — targeted action; неожиданный обрыв — отдельный `disconnectNotifyTarget` + `MobileBleDisconnectMessage`.                                       |
+| **Синхронное API без клиента** | Не platform-action: `getOverlays()` (снимок на BFF), `initData()` (разбор handshake на BFF). Observable не нужен.                                                       |
 
 Новое исключение — только с явным обоснованием в коде и в `docs/architecture/platform-actions.md`.
 
 ## Чеклист новой команды
 
-- [ ] `protocols/client-bff-protocol`: BffToClient (обычно `pingable()` + targeted) + при необходимости ClientToBff success; schema в union направления.
+- [ ] `protocols/client-bff-protocol`: BffToClient — тип + `createXxxMessage` (обычно `pingable()` + targeted) в union; ClientToBff success — zod-схема в `clientToBffMessageSchema`.
 - [ ] `bff/platforms/*`: метод → hot `Observable`; утилита action/stream, не «fire-and-forget» в методе платформы.
 - [ ] `client/src/app/platforms/*`: обработчик входящего типа + ack/error по target.
 - [ ] Документация: `docs/reference/platforms.md` (+ `platform-actions.md`, если новая семантика завершения).

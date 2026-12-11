@@ -1,10 +1,24 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { localFileUploadMessageSchema } from "./local-file-upload-message.schema";
 
-export type LocalFileUploadMessage = z.infer<
-  typeof localFileUploadMessageSchema
+export type LocalFileUploadMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.LocalFileUpload,
+      {
+        fileId: string;
+        url: string;
+        fieldName?: string;
+        headers?: Record<string, string>;
+        fields?: Record<string, string>;
+      }
+    >
+  >
 >;
 
 export type LocalFileUploadPayload = LocalFileUploadMessage["payload"];

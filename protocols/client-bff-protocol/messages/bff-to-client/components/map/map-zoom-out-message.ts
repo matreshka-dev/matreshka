@@ -1,9 +1,16 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { mapZoomOutMessageSchema } from "./map-zoom-out-message.schema";
 
-export type MapZoomOutMessage = z.infer<typeof mapZoomOutMessageSchema>;
+import type { ComponentCommandActionPayload } from "../../component-command-message";
+
+export type MapZoomOutMessage = Reliable<
+  Targeted<Message<BffToClientType.MapZoomOut, ComponentCommandActionPayload>>
+>;
 
 export function createMapZoomOutMessage(
   target: string,

@@ -1,9 +1,18 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { textEditorUndoMessageSchema } from "./text-editor-undo-message.schema";
 
-export type TextEditorUndoMessage = z.infer<typeof textEditorUndoMessageSchema>;
+import type { ComponentCommandActionPayload } from "../../component-command-message";
+
+export type TextEditorUndoMessage = Reliable<
+  Targeted<
+    Message<BffToClientType.TextEditorUndo, ComponentCommandActionPayload>
+  >
+>;
 
 export function createTextEditorUndoMessage(
   target: string,

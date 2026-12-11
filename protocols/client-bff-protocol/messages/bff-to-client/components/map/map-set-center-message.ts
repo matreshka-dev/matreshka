@@ -1,9 +1,25 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { mapSetCenterMessageSchema } from "./map-set-center-message.schema";
 
-export type MapSetCenterMessage = z.infer<typeof mapSetCenterMessageSchema>;
+import type { ComponentCommandActionPayload } from "../../component-command-message";
+
+export type MapSetCenterMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.MapSetCenter,
+      ComponentCommandActionPayload & {
+        latitude: number;
+        longitude: number;
+        altitude?: number;
+      }
+    >
+  >
+>;
 
 export type MapSetCenterPayload = MapSetCenterMessage["payload"];
 

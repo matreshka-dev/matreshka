@@ -1,10 +1,20 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { textEditorJustifyFullMessageSchema } from "./text-editor-justify-full-message.schema";
 
-export type TextEditorJustifyFullMessage = z.infer<
-  typeof textEditorJustifyFullMessageSchema
+import type { ComponentCommandActionPayload } from "../../component-command-message";
+
+export type TextEditorJustifyFullMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.TextEditorJustifyFull,
+      ComponentCommandActionPayload
+    >
+  >
 >;
 
 export function createTextEditorJustifyFullMessage(

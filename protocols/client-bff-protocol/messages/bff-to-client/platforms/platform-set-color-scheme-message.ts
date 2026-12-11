@@ -1,10 +1,20 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { platformSetColorSchemeMessageSchema } from "./platform-set-color-scheme-message.schema";
 
-export type PlatformSetColorSchemeMessage = z.infer<
-  typeof platformSetColorSchemeMessageSchema
+export type PlatformSetColorSchemeMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.PlatformSetColorScheme,
+      {
+        mode: "light" | "dark" | "system";
+      }
+    >
+  >
 >;
 
 export type PlatformSetColorSchemePayload =

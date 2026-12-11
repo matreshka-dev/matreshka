@@ -1,10 +1,13 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import { type Message, type Reliable, pingable } from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { appReconnectInfoMessageSchema } from "./app-reconnect-info-message.schema";
 
-export type AppReconnectInfoMessage = z.infer<
-  typeof appReconnectInfoMessageSchema
+export type AppReconnectInfoMessage = Reliable<
+  Message<
+    BffToClientType.AppReconnectInfo,
+    {
+      serverInstanceId: string;
+    }
+  >
 >;
 
 export type AppReconnectInfoPayload = AppReconnectInfoMessage["payload"];

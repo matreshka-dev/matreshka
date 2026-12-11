@@ -1,10 +1,20 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { textEditorSuperscriptMessageSchema } from "./text-editor-superscript-message.schema";
 
-export type TextEditorSuperscriptMessage = z.infer<
-  typeof textEditorSuperscriptMessageSchema
+import type { ComponentCommandActionPayload } from "../../component-command-message";
+
+export type TextEditorSuperscriptMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.TextEditorSuperscript,
+      ComponentCommandActionPayload
+    >
+  >
 >;
 
 export function createTextEditorSuperscriptMessage(

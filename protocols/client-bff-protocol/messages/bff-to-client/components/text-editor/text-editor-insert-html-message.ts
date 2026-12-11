@@ -1,10 +1,22 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { textEditorInsertHtmlMessageSchema } from "./text-editor-insert-html-message.schema";
 
-export type TextEditorInsertHtmlMessage = z.infer<
-  typeof textEditorInsertHtmlMessageSchema
+import type { ComponentCommandActionPayload } from "../../component-command-message";
+
+export type TextEditorInsertHtmlMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.TextEditorInsertHtml,
+      ComponentCommandActionPayload & {
+        value: string;
+      }
+    >
+  >
 >;
 
 export type TextEditorInsertHtmlPayload =

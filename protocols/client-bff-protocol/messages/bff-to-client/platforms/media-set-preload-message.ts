@@ -1,10 +1,23 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { mediaSetPreloadMessageSchema } from "./media-set-preload-message.schema";
 
-export type MediaSetPreloadMessage = z.infer<
-  typeof mediaSetPreloadMessageSchema
+import type { MediaPreload } from "../../../enums/media-preload";
+
+export type MediaSetPreloadMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.MediaSetPreload,
+      {
+        mediaId: string;
+        preload: MediaPreload;
+      }
+    >
+  >
 >;
 
 export type MediaSetPreloadPayload = MediaSetPreloadMessage["payload"];

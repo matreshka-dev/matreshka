@@ -1,10 +1,21 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { mobileDownloadCsvContentMessageSchema } from "./mobile-download-csv-content-message.schema";
 
-export type MobileDownloadCsvContentMessage = z.infer<
-  typeof mobileDownloadCsvContentMessageSchema
+export type MobileDownloadCsvContentMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.MobileDownloadCsvContent,
+      {
+        filename: string;
+        content: string[][];
+      }
+    >
+  >
 >;
 
 export type MobileDownloadCsvContentPayload =

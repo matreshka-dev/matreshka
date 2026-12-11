@@ -67,7 +67,7 @@ this.componentCommandMessages$.subscribe((message) => {
 
 ## Чеклист новой команды
 
-- [ ] `protocols/client-bff-protocol/messages/bff-to-client/components/...`: schema + `createXxxMessage` через `pingable()`, payload с `ComponentCommandActionPayload`; enum + union.
+- [ ] `protocols/client-bff-protocol/messages/bff-to-client/components/...`: тип + `createXxxMessage` через `pingable()`, payload с `ComponentCommandActionPayload`; enum + union. Без zod-схемы.
 - [ ] `bff/components/*.ts`: публичный метод → `return this.dispatchComponentCommand(...)`, не `broadcast` / `outcomingMessage$.next` без Observable.
 - [ ] `client/.../server/**/*.component.ts`: ветка в `componentCommandMessages$` + `runComponentCommand`.
 - [ ] `docs/reference/components-list.md` (+ `component-actions.md` при новой семантике завершения).

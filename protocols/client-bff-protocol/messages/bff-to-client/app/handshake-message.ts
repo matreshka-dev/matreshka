@@ -1,13 +1,22 @@
-import type { z } from "zod";
 import type { ColorRole } from "../../../enums/color-role";
 import { packageVersion } from "../../../package-version";
 import type { ColorToken } from "../../../types/color-token";
 import type { AppFontsConfig } from "../../../types/fonts";
-import { reliable } from "../../message";
+import { type Message, type Reliable, reliable } from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { handshakeMessageSchema } from "./handshake-message.schema";
 
-export type HandshakeMessage = z.infer<typeof handshakeMessageSchema>;
+export type HandshakeMessage = Reliable<
+  Message<
+    BffToClientType.Handshake,
+    {
+      serverInstanceId: string;
+      token: string;
+      clientDestroyTimeoutMs: number;
+      protocolVersion: string;
+      settings: HandshakeSettings;
+    }
+  >
+>;
 
 export type HandshakePayload = HandshakeMessage["payload"];
 

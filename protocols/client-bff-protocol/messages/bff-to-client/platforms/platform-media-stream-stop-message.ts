@@ -1,10 +1,20 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { platformMediaStreamStopMessageSchema } from "./platform-media-stream-stop-message.schema";
 
-export type PlatformMediaStreamStopMessage = z.infer<
-  typeof platformMediaStreamStopMessageSchema
+export type PlatformMediaStreamStopMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.PlatformMediaStreamStop,
+      {
+        streamId: string;
+      }
+    >
+  >
 >;
 
 export type PlatformMediaStreamStopPayload =

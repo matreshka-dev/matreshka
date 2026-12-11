@@ -1,10 +1,17 @@
-import type { z } from "zod";
-import { reliable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  reliable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { forEachSyncComponentsMessageSchema } from "./for-each-sync-components-message.schema";
 
-export type ForEachSyncComponentsMessage = z.infer<
-  typeof forEachSyncComponentsMessageSchema
+import type { ForEachSyncComponentsPayload } from "../../../../types/for-each-config";
+
+export type ForEachSyncComponentsMessage = Reliable<
+  Targeted<
+    Message<BffToClientType.ForEachSyncComponents, ForEachSyncComponentsPayload>
+  >
 >;
 
 export type {

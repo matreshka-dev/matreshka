@@ -1,6 +1,6 @@
 # @matreshka/client-bff-protocol
 
-Wire-контракт между клиентом Matreshka и BFF: типы сообщений (plain-объекты), zod-схемы, enum-ы, надёжная доставка и сериализуемые типы UI на проводе.
+Wire-контракт между клиентом Matreshka и BFF: типы сообщений (plain-объекты), zod-схемы входящих client → BFF, enum-ы, надёжная доставка и сериализуемые типы UI на проводе.
 
 Сторонний клиент или BFF может подключить только этот пакет — без `@matreshka/bff` и без утилит `@matreshka/shared`.
 
@@ -17,15 +17,11 @@ import { BffToClientType } from "@matreshka/client-bff-protocol/messages/bff-to-
 import { createAppBackMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/app-back-message";
 import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import type { BffToClientMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message";
-import { bffToClientMessageSchema } from "@matreshka/client-bff-protocol/schemas";
 import type { PageConfig } from "@matreshka/client-bff-protocol/types/page-config";
 import { ServerComponentClass } from "@matreshka/client-bff-protocol/enums/server-component-class";
 
 const outgoing = createAppBackMessage();
 const raw = JSON.stringify(outgoing); // сообщение и есть JSON
-
-// BFF/gateway: валидация входящего
-const message = bffToClientMessageSchema.parse(JSON.parse(raw));
 
 // клиент (доверенный BFF): приведение типа
 const trusted = JSON.parse(raw) as BffToClientMessage;
@@ -35,7 +31,7 @@ if (isType(BffToClientType.AppBack)(trusted)) {
 }
 ```
 
-Сообщения — discriminated unions на enum `BffToClientType` / `ClientToBffType`. Тип выводится из zod-схемы (`z.infer`). Клиент импортирует схемы только через `import type` (или не импортирует вовсе); runtime-валидация — в BFF/gateway через `@matreshka/client-bff-protocol/schemas`.
+Сообщения — discriminated unions на enum `BffToClientType` / `ClientToBffType`. Сообщения BFF → клиент описаны обычными типами TypeScript. Сообщения client → BFF описаны zod-схемами (`z.infer`); runtime-валидация недоверенного входа — в BFF через `@matreshka/client-bff-protocol/schemas`.
 
 Subpath-импорты (`@matreshka/client-bff-protocol/messages/...`, `@matreshka/client-bff-protocol/types/...`, `@matreshka/client-bff-protocol/enums/...`, `@matreshka/client-bff-protocol/schemas`) соответствуют структуре каталогов в `dist/`.
 

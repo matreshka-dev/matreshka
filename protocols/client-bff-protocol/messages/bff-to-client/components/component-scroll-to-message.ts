@@ -1,10 +1,23 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { componentScrollToMessageSchema } from "./component-scroll-to-message.schema";
 
-export type ComponentScrollToMessage = z.infer<
-  typeof componentScrollToMessageSchema
+import type { ComponentCommandActionPayload } from "../component-command-message";
+
+export type ComponentScrollToMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.ComponentScrollTo,
+      ComponentCommandActionPayload & {
+        value: number;
+        smooth?: boolean;
+      }
+    >
+  >
 >;
 
 export type ComponentScrollToPayload = ComponentScrollToMessage["payload"];

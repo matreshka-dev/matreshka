@@ -1,10 +1,22 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { telegramMiniAppShareMessageSchema } from "./telegram-mini-app-share-message.schema";
 
-export type TelegramMiniAppShareMessage = z.infer<
-  typeof telegramMiniAppShareMessageSchema
+export type TelegramMiniAppShareMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.TelegramMiniAppShare,
+      {
+        url?: string;
+        title?: string;
+        text?: string;
+      }
+    >
+  >
 >;
 
 export type TelegramMiniAppSharePayload =

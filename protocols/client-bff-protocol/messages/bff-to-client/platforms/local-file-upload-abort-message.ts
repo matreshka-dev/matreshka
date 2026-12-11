@@ -1,10 +1,13 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { localFileUploadAbortMessageSchema } from "./local-file-upload-abort-message.schema";
 
-export type LocalFileUploadAbortMessage = z.infer<
-  typeof localFileUploadAbortMessageSchema
+export type LocalFileUploadAbortMessage = Reliable<
+  Targeted<Message<BffToClientType.LocalFileUploadAbort>>
 >;
 
 export function createLocalFileUploadAbortMessage(

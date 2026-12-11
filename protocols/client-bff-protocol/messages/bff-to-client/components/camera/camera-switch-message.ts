@@ -1,9 +1,23 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { cameraSwitchMessageSchema } from "./camera-switch-message.schema";
 
-export type CameraSwitchMessage = z.infer<typeof cameraSwitchMessageSchema>;
+import type { ComponentCommandActionPayload } from "../../component-command-message";
+
+export type CameraSwitchMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.CameraSwitch,
+      ComponentCommandActionPayload & {
+        deviceId: string;
+      }
+    >
+  >
+>;
 
 export type CameraSwitchPayload = CameraSwitchMessage["payload"];
 

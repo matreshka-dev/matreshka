@@ -1,9 +1,16 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { mediaPlayMessageSchema } from "./media-play-message.schema";
 
-export type MediaPlayMessage = z.infer<typeof mediaPlayMessageSchema>;
+import type { MediaIdPayload } from "./media-id-payload";
+
+export type MediaPlayMessage = Reliable<
+  Targeted<Message<BffToClientType.MediaPlay, MediaIdPayload>>
+>;
 
 export function createMediaPlayMessage(
   target: string,

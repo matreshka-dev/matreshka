@@ -1,9 +1,10 @@
-import type { z } from "zod";
 import { BffToClientType } from "./bff-to-client-type";
-import type { bffToClientMessageReceivedMessageSchema } from "./message-received-message.schema";
 
-export type BffToClientMessageReceivedMessage = z.infer<
-  typeof bffToClientMessageReceivedMessageSchema
+import { type Message, type MessageReceivedPayload } from "../message";
+
+export type BffToClientMessageReceivedMessage = Message<
+  BffToClientType.BffToClientMessageReceived,
+  MessageReceivedPayload
 >;
 
 export function createBffToClientMessageReceivedMessage(

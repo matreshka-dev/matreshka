@@ -1,7 +1,8 @@
-import { handshakeMessageSchema } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/handshake-message.schema";
 import { BffToClientType } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type";
-import type { IncomingMessageData } from "@matreshka/client-bff-protocol/messages/message";
-import { isType } from "@matreshka/client-bff-protocol/messages/message";
+import {
+  type IncomingMessageData,
+  isType,
+} from "@matreshka/client-bff-protocol/messages/message";
 
 /**
  * Извлекает client token из BFF → client handshake.
@@ -12,14 +13,33 @@ import { isType } from "@matreshka/client-bff-protocol/messages/message";
 export function extractBffHandshakeToken(raw: string): string | undefined {
   try {
     const data = JSON.parse(raw) as IncomingMessageData;
-    const message = handshakeMessageSchema.parse(data);
-
-    if (!isType(BffToClientType.Handshake)(message)) {
+    const payload = data.payload;
+    if (
+      !isType(BffToClientType.Handshake)(data) ||
+      typeof data.id !== "string" ||
+      typeof data.attempt !== "number" ||
+      !Number.isInteger(data.attempt) ||
+      data.attempt <= 0
+    ) {
       return undefined;
     }
 
-    const { token } = message.payload;
-    return token.length > 0 ? token : undefined;
+    if (typeof payload !== "object" || payload === null) {
+      return undefined;
+    }
+
+    const fields = payload as Record<string, unknown>;
+    if (
+      typeof fields.serverInstanceId !== "string" ||
+      typeof fields.token !== "string" ||
+      typeof fields.clientDestroyTimeoutMs !== "number" ||
+      typeof fields.protocolVersion !== "string" ||
+      fields.settings === undefined
+    ) {
+      return undefined;
+    }
+
+    return fields.token.length > 0 ? fields.token : undefined;
   } catch {
     return undefined;
   }

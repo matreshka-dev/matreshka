@@ -1,10 +1,21 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { telegramMiniAppDownloadFileMessageSchema } from "./telegram-mini-app-download-file-message.schema";
 
-export type TelegramMiniAppDownloadFileMessage = z.infer<
-  typeof telegramMiniAppDownloadFileMessageSchema
+export type TelegramMiniAppDownloadFileMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.TelegramMiniAppDownloadFile,
+      {
+        url: string;
+        filename: string;
+      }
+    >
+  >
 >;
 
 export type TelegramMiniAppDownloadFilePayload =

@@ -1,9 +1,14 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { mobileStopMessageSchema } from "./mobile-stop-message.schema";
 
-export type MobileStopMessage = z.infer<typeof mobileStopMessageSchema>;
+export type MobileStopMessage = Reliable<
+  Targeted<Message<BffToClientType.MobileStop>>
+>;
 
 export function createMobileStopMessage(target: string): MobileStopMessage {
   return pingable<MobileStopMessage>({

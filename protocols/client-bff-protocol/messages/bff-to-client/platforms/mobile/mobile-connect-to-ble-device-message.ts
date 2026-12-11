@@ -1,10 +1,21 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { mobileConnectToBleDeviceMessageSchema } from "./mobile-connect-to-ble-device-message.schema";
 
-export type MobileConnectToBleDeviceMessage = z.infer<
-  typeof mobileConnectToBleDeviceMessageSchema
+export type MobileConnectToBleDeviceMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.MobileConnectToBleDevice,
+      {
+        deviceId: string;
+        disconnectNotifyTarget: string;
+      }
+    >
+  >
 >;
 
 export type MobileConnectToBleDevicePayload =

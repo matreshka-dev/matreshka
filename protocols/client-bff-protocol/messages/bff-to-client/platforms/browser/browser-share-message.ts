@@ -1,9 +1,23 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { browserShareMessageSchema } from "./browser-share-message.schema";
 
-export type BrowserShareMessage = z.infer<typeof browserShareMessageSchema>;
+export type BrowserShareMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.BrowserShare,
+      {
+        url?: string;
+        title?: string;
+        text?: string;
+      }
+    >
+  >
+>;
 
 export type BrowserSharePayload = BrowserShareMessage["payload"];
 

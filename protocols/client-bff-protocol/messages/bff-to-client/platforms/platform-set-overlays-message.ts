@@ -1,10 +1,20 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { platformSetOverlaysMessageSchema } from "./platform-set-overlays-message.schema";
 
-export type PlatformSetOverlaysMessage = z.infer<
-  typeof platformSetOverlaysMessageSchema
+export type PlatformSetOverlaysMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.PlatformSetOverlays,
+      {
+        overlays: unknown[];
+      }
+    >
+  >
 >;
 
 export type PlatformSetOverlaysPayload = PlatformSetOverlaysMessage["payload"];

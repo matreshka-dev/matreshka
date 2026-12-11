@@ -19,9 +19,3 @@ export const messageReceivedPayloadSchema = z.object({
   id: z.string(),
   attempt: z.number().int().positive(),
 });
-
-/**
- * Payload, тип которого описан вручную (`types/*.ts`): проверяется только в рантайме BFF
- * как объект, тип берётся из `T`. Не создаёт zod-код на клиенте (`import type`).
- */
-export const typed = <T>() => z.custom<T>((value) => value !== undefined);

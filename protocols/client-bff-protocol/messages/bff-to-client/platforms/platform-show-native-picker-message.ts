@@ -1,10 +1,22 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { platformShowNativePickerMessageSchema } from "./platform-show-native-picker-message.schema";
 
-export type PlatformShowNativePickerMessage = z.infer<
-  typeof platformShowNativePickerMessageSchema
+export type PlatformShowNativePickerMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.PlatformShowNativePicker,
+      {
+        component_id: string;
+        inputType: "color" | "date" | "time" | "datetime-local";
+        ref: string;
+      }
+    >
+  >
 >;
 
 export type PlatformShowNativePickerPayload =

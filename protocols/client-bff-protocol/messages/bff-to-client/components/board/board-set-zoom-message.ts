@@ -1,9 +1,23 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { boardSetZoomMessageSchema } from "./board-set-zoom-message.schema";
 
-export type BoardSetZoomMessage = z.infer<typeof boardSetZoomMessageSchema>;
+import type { ComponentCommandActionPayload } from "../../component-command-message";
+
+export type BoardSetZoomMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.BoardSetZoom,
+      ComponentCommandActionPayload & {
+        zoom: number;
+      }
+    >
+  >
+>;
 
 export type BoardSetZoomPayload = BoardSetZoomMessage["payload"];
 

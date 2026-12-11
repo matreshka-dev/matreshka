@@ -1,10 +1,13 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { mobileRequestPushNotificationsMessageSchema } from "./mobile-request-push-notifications-message.schema";
 
-export type MobileRequestPushNotificationsMessage = z.infer<
-  typeof mobileRequestPushNotificationsMessageSchema
+export type MobileRequestPushNotificationsMessage = Reliable<
+  Targeted<Message<BffToClientType.MobileRequestPushNotifications>>
 >;
 
 export function createMobileRequestPushNotificationsMessage(

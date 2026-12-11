@@ -1,9 +1,22 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { mediaSeekMessageSchema } from "./media-seek-message.schema";
 
-export type MediaSeekMessage = z.infer<typeof mediaSeekMessageSchema>;
+export type MediaSeekMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.MediaSeek,
+      {
+        mediaId: string;
+        time: number;
+      }
+    >
+  >
+>;
 
 export type MediaSeekPayload = MediaSeekMessage["payload"];
 

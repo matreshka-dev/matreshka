@@ -1,9 +1,22 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { mediaSetVolumeMessageSchema } from "./media-set-volume-message.schema";
 
-export type MediaSetVolumeMessage = z.infer<typeof mediaSetVolumeMessageSchema>;
+export type MediaSetVolumeMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.MediaSetVolume,
+      {
+        mediaId: string;
+        volume: number;
+      }
+    >
+  >
+>;
 
 export type MediaSetVolumePayload = MediaSetVolumeMessage["payload"];
 

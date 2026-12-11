@@ -1,9 +1,16 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { dialogShowMessageSchema } from "./dialog-show-message.schema";
 
-export type DialogShowMessage = z.infer<typeof dialogShowMessageSchema>;
+import type { DialogConfig } from "../../../../types/dialog-config";
+
+export type DialogShowMessage = Reliable<
+  Targeted<Message<BffToClientType.DialogShow, DialogConfig>>
+>;
 
 export function createDialogShowMessage(
   target: string,

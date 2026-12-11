@@ -1,10 +1,13 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { maxMiniAppRequestContactMessageSchema } from "./max-mini-app-request-contact-message.schema";
 
-export type MaxMiniAppRequestContactMessage = z.infer<
-  typeof maxMiniAppRequestContactMessageSchema
+export type MaxMiniAppRequestContactMessage = Reliable<
+  Targeted<Message<BffToClientType.MaxMiniAppRequestContact>>
 >;
 
 export function createMaxMiniAppRequestContactMessage(

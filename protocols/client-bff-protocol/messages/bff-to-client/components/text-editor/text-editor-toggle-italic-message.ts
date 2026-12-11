@@ -1,10 +1,20 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { textEditorToggleItalicMessageSchema } from "./text-editor-toggle-italic-message.schema";
 
-export type TextEditorToggleItalicMessage = z.infer<
-  typeof textEditorToggleItalicMessageSchema
+import type { ComponentCommandActionPayload } from "../../component-command-message";
+
+export type TextEditorToggleItalicMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.TextEditorToggleItalic,
+      ComponentCommandActionPayload
+    >
+  >
 >;
 
 export function createTextEditorToggleItalicMessage(

@@ -1,10 +1,21 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { mediaSetPlaybackRateMessageSchema } from "./media-set-playback-rate-message.schema";
 
-export type MediaSetPlaybackRateMessage = z.infer<
-  typeof mediaSetPlaybackRateMessageSchema
+export type MediaSetPlaybackRateMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.MediaSetPlaybackRate,
+      {
+        mediaId: string;
+        playbackRate: number;
+      }
+    >
+  >
 >;
 
 export type MediaSetPlaybackRatePayload =

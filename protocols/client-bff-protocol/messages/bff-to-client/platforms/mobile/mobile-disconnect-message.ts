@@ -1,10 +1,20 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { mobileDisconnectMessageSchema } from "./mobile-disconnect-message.schema";
 
-export type MobileDisconnectMessage = z.infer<
-  typeof mobileDisconnectMessageSchema
+export type MobileDisconnectMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.MobileDisconnect,
+      {
+        deviceId: string;
+      }
+    >
+  >
 >;
 
 export type MobileDisconnectPayload = MobileDisconnectMessage["payload"];

@@ -1,9 +1,18 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { textEditorRedoMessageSchema } from "./text-editor-redo-message.schema";
 
-export type TextEditorRedoMessage = z.infer<typeof textEditorRedoMessageSchema>;
+import type { ComponentCommandActionPayload } from "../../component-command-message";
+
+export type TextEditorRedoMessage = Reliable<
+  Targeted<
+    Message<BffToClientType.TextEditorRedo, ComponentCommandActionPayload>
+  >
+>;
 
 export function createTextEditorRedoMessage(
   target: string,

@@ -1,9 +1,38 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { mediaCreateMessageSchema } from "./media-create-message.schema";
 
-export type MediaCreateMessage = z.infer<typeof mediaCreateMessageSchema>;
+import type { MediaCrossOrigin } from "../../../enums/media-cross-origin";
+import type { MediaKind } from "../../../enums/media-kind";
+import type { MediaPreload } from "../../../enums/media-preload";
+import type { ServerComponentInteraction } from "../../../types/server-component-interaction";
+
+export type MediaCreateMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.MediaCreate,
+      {
+        mediaId: string;
+        kind: MediaKind;
+        config: {
+          src?: string;
+          volume?: number;
+          muted?: boolean;
+          loop?: boolean;
+          playbackRate?: number;
+          preload?: MediaPreload;
+          crossOrigin?: MediaCrossOrigin;
+          autoplay?: boolean;
+        };
+        interactions: Record<string, ServerComponentInteraction[]>;
+      }
+    >
+  >
+>;
 
 export type MediaCreatePayload = MediaCreateMessage["payload"];
 

@@ -1,10 +1,21 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { webMcpToolErrorMessageSchema } from "./web-mcp-tool-error-message.schema";
 
-export type WebMcpToolErrorMessage = z.infer<
-  typeof webMcpToolErrorMessageSchema
+export type WebMcpToolErrorMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.WebMcpToolError,
+      {
+        message: string;
+        callId: string;
+      }
+    >
+  >
 >;
 
 export type WebMcpToolErrorPayload = WebMcpToolErrorMessage["payload"];

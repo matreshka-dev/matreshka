@@ -20,10 +20,7 @@ import {
   nextAttempt,
 } from "@matreshka/client-bff-protocol/messages/message";
 import { ReliableDelivery } from "@matreshka/client-bff-protocol/messages/reliable-delivery";
-import {
-  bffToClientMessageSchema,
-  clientToBffMessageSchema,
-} from "@matreshka/client-bff-protocol/schemas";
+import { clientToBffMessageSchema } from "@matreshka/client-bff-protocol/schemas";
 import { BehaviorSubject } from "rxjs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Client } from "../client";
@@ -37,10 +34,10 @@ describe("ReliableDelivery", () => {
     const outgoing = createAppBackMessage();
     nextAttempt(outgoing);
 
-    const parsedBff = bffToClientMessageSchema.parse(outgoing);
+    const parsedBff = JSON.parse(JSON.stringify(outgoing)) as AppBackMessage;
     expect(parsedBff.type).toBe(BffToClientType.AppBack);
-    expect((parsedBff as AppBackMessage).id).toBe(outgoing.id);
-    expect((parsedBff as AppBackMessage).attempt).toBe(2);
+    expect(parsedBff.id).toBe(outgoing.id);
+    expect(parsedBff.attempt).toBe(2);
 
     const clientOutgoing = createComponentLeaveMessage("entry-1");
     nextAttempt(clientOutgoing);

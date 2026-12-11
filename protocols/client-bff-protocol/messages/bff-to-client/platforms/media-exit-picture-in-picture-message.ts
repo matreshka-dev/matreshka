@@ -1,10 +1,15 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { mediaExitPictureInPictureMessageSchema } from "./media-exit-picture-in-picture-message.schema";
 
-export type MediaExitPictureInPictureMessage = z.infer<
-  typeof mediaExitPictureInPictureMessageSchema
+import type { MediaIdPayload } from "./media-id-payload";
+
+export type MediaExitPictureInPictureMessage = Reliable<
+  Targeted<Message<BffToClientType.MediaExitPictureInPicture, MediaIdPayload>>
 >;
 
 export function createMediaExitPictureInPictureMessage(

@@ -1,9 +1,25 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { popoverShowMessageSchema } from "./popover-show-message.schema";
 
-export type PopoverShowMessage = z.infer<typeof popoverShowMessageSchema>;
+import type { PopoverConfig } from "../../../../types/popover-config";
+
+export type PopoverShowMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.PopoverShow,
+      {
+        source: string;
+        anchor?: string;
+        popover: PopoverConfig;
+      }
+    >
+  >
+>;
 
 export type PopoverShowPayload = PopoverShowMessage["payload"];
 

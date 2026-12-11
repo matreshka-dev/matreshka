@@ -11,7 +11,6 @@ import {
   isPingableMessage,
   isReliableMessage,
 } from "@matreshka/client-bff-protocol/messages/reliable-delivery";
-import { bffToClientMessageSchema } from "@matreshka/client-bff-protocol/schemas";
 import { describe, expect, it } from "vitest";
 
 describe("Component command messages", () => {
@@ -30,9 +29,9 @@ describe("Component command messages", () => {
     const outgoing = createDialogCloseMessage("dialog-1", {
       actionScope: "component-action-test",
     });
-    const parsed = bffToClientMessageSchema.parse(
-      JSON.parse(JSON.stringify(outgoing)),
-    );
+    const parsed = JSON.parse(JSON.stringify(outgoing)) as ReturnType<
+      typeof createDialogCloseMessage
+    >;
 
     expect(isType(BffToClientType.DialogClose)(parsed)).toBe(true);
     if (isType(BffToClientType.DialogClose)(parsed)) {

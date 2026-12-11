@@ -1,4 +1,3 @@
-export { bffToClientMessageSchema } from "./messages/bff-to-client/bff-to-client-message.schema";
 export {
   clientToBffMessageSchema,
   clientToBffSchemas,
@@ -9,5 +8,4 @@ export {
   messageReceivedPayloadSchema,
   reliableShape,
   targetedShape,
-  typed,
 } from "./messages/message.schema";

@@ -1,10 +1,20 @@
-import type { z } from "zod";
-import { pingable } from "../../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../../message";
 import { BffToClientType } from "../../bff-to-client-type";
-import type { textEditorInsertUnorderedListMessageSchema } from "./text-editor-insert-unordered-list-message.schema";
 
-export type TextEditorInsertUnorderedListMessage = z.infer<
-  typeof textEditorInsertUnorderedListMessageSchema
+import type { ComponentCommandActionPayload } from "../../component-command-message";
+
+export type TextEditorInsertUnorderedListMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.TextEditorInsertUnorderedList,
+      ComponentCommandActionPayload
+    >
+  >
 >;
 
 export function createTextEditorInsertUnorderedListMessage(

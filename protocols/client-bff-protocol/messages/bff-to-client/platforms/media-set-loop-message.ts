@@ -1,9 +1,22 @@
-import type { z } from "zod";
-import { pingable } from "../../message";
+import {
+  type Message,
+  type Reliable,
+  type Targeted,
+  pingable,
+} from "../../message";
 import { BffToClientType } from "../bff-to-client-type";
-import type { mediaSetLoopMessageSchema } from "./media-set-loop-message.schema";
 
-export type MediaSetLoopMessage = z.infer<typeof mediaSetLoopMessageSchema>;
+export type MediaSetLoopMessage = Reliable<
+  Targeted<
+    Message<
+      BffToClientType.MediaSetLoop,
+      {
+        mediaId: string;
+        loop: boolean;
+      }
+    >
+  >
+>;
 
 export type MediaSetLoopPayload = MediaSetLoopMessage["payload"];
 
