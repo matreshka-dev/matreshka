@@ -3,7 +3,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/server-component-class';
-import { type ContextInitMessage as BffContextInitMessage, type ContextValuesMessage as BffContextValuesMessage, createContextInitMessage, createContextValuesMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
+import {
+  createContextInitMessage,
+  createContextValuesMessage,
+} from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
 import type { OutputConfig } from '@matreshka/client-bff-protocol/types/output-config';
 import { PreparePipe } from '../../../pipes/prepare.pipe';
 import { PLATFORM } from '../../../platforms/base/platform';

@@ -1,5 +1,3 @@
-import { isType } from '@matreshka/client-bff-protocol/messages/message';
-import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -12,12 +10,10 @@ import {
 } from '@angular/core';
 import { MapMarkerHorizontalAnchor } from '@matreshka/client-bff-protocol/enums/map-marker-horizontal-anchor';
 import { MapMarkerVerticalAnchor } from '@matreshka/client-bff-protocol/enums/map-marker-vertical-anchor';
-import { type MapSetCenterMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-set-center-message';
-import { type MapSetZoomMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-set-zoom-message';
-import { type MapZoomInMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-zoom-in-message';
-import { type MapZoomOutMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-zoom-out-message';
-import { type MapCenterChangeMessage, createMapCenterChangeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/map/map-center-change-message';
-import { type MapZoomChangeMessage, createMapZoomChangeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/map/map-zoom-change-message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
+import { createMapCenterChangeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/map/map-center-change-message';
+import { createMapZoomChangeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/map/map-zoom-change-message';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
 import type {
   MapConfig,
   SerializedMapMarker,
@@ -267,9 +263,8 @@ export class MapComponent extends NestedItemsHostComponent<
               this.currentZoom = event.location.zoom;
               this.interact(
                 'zoom-change',
-                this.componentInteractionMessage(
-                  (target) =>
-                    createMapZoomChangeMessage(target, event.location.zoom),
+                this.componentInteractionMessage((target) =>
+                  createMapZoomChangeMessage(target, event.location.zoom),
                 ),
               );
               this.interact(

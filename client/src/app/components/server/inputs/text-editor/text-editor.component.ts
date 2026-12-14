@@ -1,5 +1,3 @@
-import { isType } from '@matreshka/client-bff-protocol/messages/message';
-import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,26 +10,14 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
 import type { TextEditorConfig } from '@matreshka/client-bff-protocol/types/text-editor-config';
 import { ServerInputComponent } from '../server-input-component';
 
 import { WINDOW } from '../../../../tokens/window';
 
-import { type TextEditorFormatBlockMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-format-block-message';
-import { type TextEditorInsertHtmlMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-insert-html-message';
-import { type TextEditorInsertOrderedListMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-insert-ordered-list-message';
-import { type TextEditorInsertUnorderedListMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-insert-unordered-list-message';
-import { type TextEditorJustifyCenterMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-justify-center-message';
-import { type TextEditorJustifyFullMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-justify-full-message';
-import { type TextEditorJustifyLeftMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-justify-left-message';
-import { type TextEditorJustifyRightMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-justify-right-message';
-import { type TextEditorRedoMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-redo-message';
-import { type TextEditorSuperscriptMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-superscript-message';
-import { type TextEditorToggleBoldMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-toggle-bold-message';
-import { type TextEditorToggleItalicMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-toggle-italic-message';
-import { type TextEditorToggleUnderlineMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-toggle-underline-message';
-import { type TextEditorUndoMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/text-editor/text-editor-undo-message';
-import { type TextEditorSelectionChangeMessage, createTextEditorSelectionChangeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/text-editor/text-editor-selection-change-message';
+import { createTextEditorSelectionChangeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/text-editor/text-editor-selection-change-message';
 import type { ServerComponentInteraction } from '@matreshka/client-bff-protocol/types/server-component-interaction';
 
 @Component({
@@ -164,7 +150,9 @@ export class TextEditorComponent
           this.focusInput();
           this.document.execCommand('insertOrderedList', false);
         });
-      } else if (isType(BffToClientType.TextEditorInsertUnorderedList)(message)) {
+      } else if (
+        isType(BffToClientType.TextEditorInsertUnorderedList)(message)
+      ) {
         this.runComponentCommand(message, () => {
           this.focusInput();
           this.document.execCommand('insertUnorderedList', false);
@@ -259,9 +247,8 @@ export class TextEditorComponent
       this.lastSelection = newSelection;
       this.interact(
         'selection-change',
-        this.componentInteractionMessage(
-          (target) =>
-            createTextEditorSelectionChangeMessage(target, newSelection),
+        this.componentInteractionMessage((target) =>
+          createTextEditorSelectionChangeMessage(target, newSelection),
         ),
       );
     }

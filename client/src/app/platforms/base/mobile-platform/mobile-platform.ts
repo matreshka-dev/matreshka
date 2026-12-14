@@ -1,13 +1,10 @@
 import { BleClient, numberToUUID } from '@capacitor-community/bluetooth-le';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   isTargeted,
   isType,
 } from '@matreshka/client-bff-protocol/messages/message';
-import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
-import {
-  FileOpener,
-  FileOpenerOptions,
-} from '@capacitor-community/file-opener';
+// Cap 9: @capacitor-community/file-opener без линейки 9.x → drop-in @capgo.
 import { App, URLOpenListenerEvent } from '@capacitor/app';
 import { Device } from '@capacitor/device';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
@@ -21,30 +18,21 @@ import {
 } from '@capacitor/push-notifications';
 import { Share } from '@capacitor/share';
 import { StatusBar, Style } from '@capacitor/status-bar';
-import { type DisablePrivacyModeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/disable-privacy-mode-message';
-import { type EnablePrivacyModeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/enable-privacy-mode-message';
-import { type MobileAddEventToCalendarMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-add-event-to-calendar-message';
+import { FileOpener, FileOpenerOptions } from '@capgo/capacitor-file-opener';
 import { type MobileConnectToBleDeviceMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-connect-to-ble-device-message';
-import { type MobileDisconnectMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-disconnect-message';
 import { type MobileDiscoverBleServicesMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-discover-ble-services-message';
-import { type MobileDownloadCsvContentMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-download-csv-content-message';
-import { type MobileDownloadFileMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-download-file-message';
 import { type MobileGetBleServicesMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-get-ble-services-message';
-import { type MobileGetGeolocationMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-get-geolocation-message';
 import { type MobileReadBleCharacteristicMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-read-ble-characteristic-message';
 import { type MobileRequestBleScanMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-request-ble-scan-message';
 import { type MobileRequestPushNotificationsMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-request-push-notifications-message';
-import { type MobileShareMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-share-message';
-import { type MobileStopMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-stop-message';
-import { type ErrorMessage, createErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
-import { type MobileBleDisconnectMessage, createMobileBleDisconnectMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-ble-disconnect-message';
-import { type MobileBleReceiveMessage, createMobileBleReceiveMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-ble-receive-message';
-import { type MobileBleServicesMessage, createMobileBleServicesMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-ble-services-message';
-import { type MobileBleValueMessage, createMobileBleValueMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-ble-value-message';
-import { type MobileGetGeolocationSuccessMessage, createMobileGetGeolocationSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-get-geolocation-success-message';
-import { type MobileRequestPushNotificationsActionGrantedMessage, createMobileRequestPushNotificationsActionGrantedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-request-push-notifications-action-granted-message';
+import { createErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
+import { createMobileBleDisconnectMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-ble-disconnect-message';
+import { createMobileBleReceiveMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-ble-receive-message';
+import { createMobileBleServicesMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-ble-services-message';
+import { createMobileBleValueMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-ble-value-message';
+import { createMobileGetGeolocationSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-get-geolocation-success-message';
+import { createMobileRequestPushNotificationsActionGrantedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/mobile/mobile-request-push-notifications-action-granted-message';
 import { setObjectProperty } from '@matreshka/shared/utils/set-object-property';
-import { SafeArea } from 'capacitor-plugin-safe-area';
 import { filter, Subject, take } from 'rxjs';
 import { CalendarEventPayload } from '../../../types/calendar-event-payload';
 import { convertToCsv } from '../../../utils/convert-to-csv';
@@ -190,9 +178,7 @@ export abstract class MobilePlatform extends Platform {
       await this.initBleClient();
       this.postman.incomingMessage$
         .pipe(
-          filter(
-            (m) => isTargeted(m) && m.target === message.target,
-          ),
+          filter((m) => isTargeted(m) && m.target === message.target),
           take(1),
         )
         .subscribe((incoming) => {
@@ -372,31 +358,14 @@ export abstract class MobilePlatform extends Platform {
         this.router.navigateByUrl(slug);
       }
     });
-    const setInsets = (insets: {
-      top: number;
-      bottom: number;
-      left: number;
-      right: number;
-    }) => {
-      for (const [key, value] of Object.entries(insets)) {
-        this.document.documentElement.style.setProperty(
-          `--safe-area-inset-${key}`,
-          `${value}px`,
-        );
-      }
-    };
     this.setStatusBarStyle();
     this.window
       .matchMedia('(prefers-color-scheme: dark)')
       .addEventListener('change', () => {
         this.setStatusBarStyle();
       });
-    // Отслеживание SafeArea
-    const data = await SafeArea.getSafeAreaInsets();
-    setInsets(data.insets);
-    await SafeArea.addListener('safeAreaChanged', (data) => {
-      setInsets(data.insets);
-    });
+    // Cap 9: capacitor-plugin-safe-area нет под Cap 9; insets — System Bars
+    // (insetsHandling=native) + CSS env(safe-area-inset-*) в _safe-padding.scss.
     // Подписка на события push уведомлений
     await PushNotifications.addListener('registration', (token) => {
       this.pushToken.next(token);
@@ -530,9 +499,12 @@ export abstract class MobilePlatform extends Platform {
       tokenSubscription.unsubscribe();
       errorSubscription.unsubscribe();
       this.postman.outcomingMessage$.next(
-        createMobileRequestPushNotificationsActionGrantedMessage(message.target, {
-          token,
-        }),
+        createMobileRequestPushNotificationsActionGrantedMessage(
+          message.target,
+          {
+            token,
+          },
+        ),
       );
     });
 

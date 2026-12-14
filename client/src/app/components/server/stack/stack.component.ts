@@ -1,5 +1,3 @@
-import { isType } from '@matreshka/client-bff-protocol/messages/message';
-import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -17,9 +15,10 @@ import { Overflow } from '@matreshka/client-bff-protocol/enums/overflow';
 import { SafeAreaSide } from '@matreshka/client-bff-protocol/enums/safe-area-side';
 import { ScrollToPosition } from '@matreshka/client-bff-protocol/enums/scroll-to-position';
 import { StackDirection } from '@matreshka/client-bff-protocol/enums/stack-direction';
-import { type ComponentScrollToMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/component-scroll-to-message';
-import { type ComponentClickMessage, createComponentClickMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-click-message';
-import { type ComponentKeyDownMessage, createComponentKeyDownMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-keydown-message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
+import { createComponentClickMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-click-message';
+import { createComponentKeyDownMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-keydown-message';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
 import type { ServerComponentInteraction } from '@matreshka/client-bff-protocol/types/server-component-interaction';
 import type { StackConfig } from '@matreshka/client-bff-protocol/types/stack-config';
 import { WINDOW } from '../../../tokens/window';
@@ -380,8 +379,8 @@ export class StackComponent extends ServerComponent<StackConfig> {
     }
     this.interact(
       'click',
-      this.componentInteractionMessage(
-        (target) => createComponentClickMessage(target),
+      this.componentInteractionMessage((target) =>
+        createComponentClickMessage(target),
       ),
     );
   }
@@ -395,8 +394,8 @@ export class StackComponent extends ServerComponent<StackConfig> {
       event.stopPropagation();
       this.interact(
         'keydown',
-        this.componentInteractionMessage(
-          (target) => createComponentKeyDownMessage(target, { key: event.key }),
+        this.componentInteractionMessage((target) =>
+          createComponentKeyDownMessage(target, { key: event.key }),
         ),
       );
       return;

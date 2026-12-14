@@ -1,5 +1,5 @@
-import { type ActionCompletedMessage, createActionCompletedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/action-completed-message';
-import { type ErrorMessage, createErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
+import { createActionCompletedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/action-completed-message';
+import { createErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
 import { PostmanService } from '../services/postman.service';
 
 export function completeTargetedAction(

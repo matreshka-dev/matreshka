@@ -7,7 +7,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { type FilePickerSelectMessage, createFilePickerSelectMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/file-picker/file-picker-select-message';
+import { createFilePickerSelectMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/file-picker/file-picker-select-message';
 import type { FilePickerConfig } from '@matreshka/client-bff-protocol/types/file-picker-config';
 import { PLATFORM } from '../../../platforms/base/platform';
 import { randomString } from '../../../utils/random-string';
@@ -55,8 +55,8 @@ export class FilePickerComponent extends ServerComponent<FilePickerConfig> {
 
     void this.interact(
       'select',
-      this.componentInteractionMessage(
-        (target) => createFilePickerSelectMessage(target, { files }),
+      this.componentInteractionMessage((target) =>
+        createFilePickerSelectMessage(target, { files }),
       ),
     );
 

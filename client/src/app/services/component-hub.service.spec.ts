@@ -1,14 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { ConditionType } from '@matreshka/client-bff-protocol/enums/condition-type';
 import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/server-component-class';
-import { type ContextInitMessage as BffToClientContextInitMessage, createContextInitMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/context-init-message';
-import { type ContextDestroyMessage, createContextDestroyMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
-import { type ContextInitMessage as ClientToBffContextInitMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/context/context-init-message';
+import { createContextInitMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/context-init-message';
+import { createContextDestroyMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
+import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
 import { firstValueFrom } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ServerComponent } from '../components/server/server-component';
-import { isType } from '@matreshka/client-bff-protocol/messages/message';
-import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
 import {
   ComponentDependencies,
   ServerComponentConfig,
@@ -36,9 +35,7 @@ describe('ComponentHubService', () => {
   ) {
     const init$ = contextHub.init$(contextId);
     // Отправляем ответ от сервера
-    postman.incomingMessage$.next(
-      createContextInitMessage(contextId, values),
-    );
+    postman.incomingMessage$.next(createContextInitMessage(contextId, values));
     await firstValueFrom(init$);
   }
 

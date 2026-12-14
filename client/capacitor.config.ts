@@ -12,7 +12,8 @@ const config: CapacitorConfig = {
   },
   plugins: {
     PushNotifications: {
-      presentationOptions: ['badge', 'sound', 'alert'],
+      // Cap 9: presentation option `alert` на iOS удалён → `banner`.
+      presentationOptions: ['badge', 'sound', 'banner'],
     },
   },
 };

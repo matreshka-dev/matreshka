@@ -1,11 +1,10 @@
-import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
 import '@angular/compiler';
+import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
 
 import { HttpEventType } from '@angular/common/http';
-import { type LocalFileDestroyMessage, createLocalFileDestroyMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-destroy-message';
-import { type LocalFileUploadAbortMessage, createLocalFileUploadAbortMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-upload-abort-message';
-import { type LocalFileUploadMessage, createLocalFileUploadMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-upload-message';
-import { type ActionCompletedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/action-completed-message';
+import { createLocalFileDestroyMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-destroy-message';
+import { createLocalFileUploadAbortMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-upload-abort-message';
+import { createLocalFileUploadMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/local-file-upload-message';
 import { type LocalFileUploadProgressMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/local-file-upload-progress-message';
 import { type LocalFileUploadSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/local-file-upload-success-message';
 import { Observable, Subject, Subscription } from 'rxjs';
@@ -104,7 +103,9 @@ describe('LocalFileService', () => {
       body: '{"id":1}',
       status: 200,
     });
-    expect(next.mock.calls[1][0].type).toBe(ClientToBffType.LocalFileUploadSuccess);
+    expect(next.mock.calls[1][0].type).toBe(
+      ClientToBffType.LocalFileUploadSuccess,
+    );
     expect(
       (next.mock.calls[1][0] as LocalFileUploadSuccessMessage).payload.response,
     ).toEqual({ id: 1 });

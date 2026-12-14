@@ -7,9 +7,15 @@ import { ConditionType } from '@matreshka/client-bff-protocol/enums/condition-ty
 import { DimensionalUnit } from '@matreshka/client-bff-protocol/enums/dimensional-unit';
 import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/server-component-class';
 import { TextDecoration } from '@matreshka/client-bff-protocol/enums/text-decoration';
-import { type ContextInitMessage as BffToClientContextInitMessage, createContextInitMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/context-init-message';
-import { type ComponentClickMessage, createComponentClickMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-click-message';
-import { type ComponentLeaveMessage, createComponentLeaveMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-leave-message';
+import { createContextInitMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/context-init-message';
+import {
+  type ComponentClickMessage,
+  createComponentClickMessage,
+} from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-click-message';
+import {
+  type ComponentLeaveMessage,
+  createComponentLeaveMessage,
+} from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-leave-message';
 import { OverlayAnchor } from '@matreshka/client-bff-protocol/types/overlay';
 import type { ServerComponentInteraction } from '@matreshka/client-bff-protocol/types/server-component-interaction';
 import { PLATFORM } from '../../platforms/base/platform';
@@ -19,7 +25,6 @@ import { ContextHubService } from '../../services/context-hub.service';
 import { PostmanService } from '../../services/postman.service';
 import { TestPostmanService } from '../../services/tests/test-postman.service';
 import { ServerComponent } from './server-component';
-import { withHandlers } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-interaction-message';
 import {
   ComponentDependencies,
   ServerComponentConfig,
@@ -401,9 +406,7 @@ describe('ServerComponent (abstract базовый компонент)', () => {
       );
 
       expect(sentMessages).toHaveLength(1);
-      expect((sentMessages[0] as ComponentLeaveMessage).handlers).toEqual(
-        [],
-      );
+      expect((sentMessages[0] as ComponentLeaveMessage).handlers).toEqual([]);
     });
 
     it('должен выполнять локальную component-команду без сообщения на сервер', () => {

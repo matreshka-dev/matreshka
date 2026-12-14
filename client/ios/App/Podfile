@@ -1,6 +1,7 @@
-require_relative '../../node_modules/@capacitor/ios/scripts/pods_helpers'
+require_relative '../../../node_modules/@capacitor/ios/scripts/pods_helpers'
 
-platform :ios, '14.0'
+# Cap 9 requires iOS 16.0+.
+platform :ios, '16.0'
 use_frameworks!
 
 # workaround to avoid Xcode caching of Pods that requires
@@ -9,20 +10,18 @@ use_frameworks!
 install! 'cocoapods', :disable_input_output_paths => true
 
 def capacitor_pods
-  pod 'Capacitor', :path => '../../node_modules/@capacitor/ios'
-  pod 'CapacitorCordova', :path => '../../node_modules/@capacitor/ios'
-  pod 'CapacitorCommunityBluetoothLe', :path => '../../node_modules/@capacitor-community/bluetooth-le'
-  pod 'CapacitorCommunityFileOpener', :path => '../../node_modules/@capacitor-community/file-opener'
-  pod 'CapacitorApp', :path => '../../node_modules/@capacitor/app'
-  pod 'CapacitorDevice', :path => '../../node_modules/@capacitor/device'
-  pod 'CapacitorFilesystem', :path => '../../node_modules/@capacitor/filesystem'
-  pod 'CapacitorGeolocation', :path => '../../node_modules/@capacitor/geolocation'
-  pod 'CapacitorPreferences', :path => '../../node_modules/@capacitor/preferences'
-  pod 'CapacitorPrivacyScreen', :path => '../../node_modules/@capacitor/privacy-screen'
-  pod 'CapacitorPushNotifications', :path => '../../node_modules/@capacitor/push-notifications'
-  pod 'CapacitorShare', :path => '../../node_modules/@capacitor/share'
-  pod 'CapacitorStatusBar', :path => '../../node_modules/@capacitor/status-bar'
-  pod 'CapacitorPluginSafeArea', :path => '../../node_modules/capacitor-plugin-safe-area'
+  pod 'Capacitor', :path => '../../../node_modules/@capacitor/ios'
+  pod 'CapacitorCommunityBluetoothLe', :path => '../../../node_modules/@capacitor-community/bluetooth-le'
+  pod 'CapacitorApp', :path => '../../../node_modules/@capacitor/app'
+  pod 'CapacitorDevice', :path => '../../../node_modules/@capacitor/device'
+  pod 'CapacitorFilesystem', :path => '../../../node_modules/@capacitor/filesystem'
+  pod 'CapacitorGeolocation', :path => '../../../node_modules/@capacitor/geolocation'
+  pod 'CapacitorPreferences', :path => '../../../node_modules/@capacitor/preferences'
+  pod 'CapacitorPrivacyScreen', :path => '../../../node_modules/@capacitor/privacy-screen'
+  pod 'CapacitorPushNotifications', :path => '../../../node_modules/@capacitor/push-notifications'
+  pod 'CapacitorShare', :path => '../../../node_modules/@capacitor/share'
+  pod 'CapacitorStatusBar', :path => '../../../node_modules/@capacitor/status-bar'
+  pod 'CapgoCapacitorFileOpener', :path => '../../../node_modules/@capgo/capacitor-file-opener'
 end
 
 target 'App' do

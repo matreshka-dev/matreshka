@@ -1,6 +1,4 @@
 import { DOCUMENT } from '@angular/common';
-import { isType } from '@matreshka/client-bff-protocol/messages/message';
-import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   ApplicationRef,
   ComponentRef,
@@ -10,8 +8,8 @@ import {
   Injectable,
 } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
-import { type DialogShowMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/dialog/dialog-show-message';
-import { type PopoverShowMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/popover/popover-show-message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
 import type { DialogConfig } from '@matreshka/client-bff-protocol/types/dialog-config';
 import type { PopoverConfig } from '@matreshka/client-bff-protocol/types/popover-config';
 import { Subject, take } from 'rxjs';

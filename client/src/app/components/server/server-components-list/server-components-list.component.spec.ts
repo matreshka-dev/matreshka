@@ -3,7 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ConditionType } from '@matreshka/client-bff-protocol/enums/condition-type';
 import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/server-component-class';
-import { type ContextInitMessage as BffContextInitMessage, type ContextValuesMessage as BffContextValuesMessage, createContextInitMessage, createContextValuesMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
+import {
+  createContextInitMessage,
+  createContextValuesMessage,
+} from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
 import { PLATFORM } from '../../../platforms/base/platform';
 import { TestPlatform } from '../../../platforms/tests/test-platform';
 import { ComponentHubService } from '../../../services/component-hub.service';

@@ -1,13 +1,11 @@
 import { PlatformId } from '@matreshka/client-bff-protocol/enums/platform-id';
-import { type DisablePrivacyModeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/disable-privacy-mode-message';
-import { type EnablePrivacyModeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/enable-privacy-mode-message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import { type MaxMiniAppRequestContactMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/max-mini-app/max-mini-app-request-contact-message';
-import { type MaxMiniAppRequestContactActionSuccessMessage, createMaxMiniAppRequestContactActionSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/max-mini-app/max-mini-app-request-contact-action-success-message';
+import { createMaxMiniAppRequestContactActionSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/max-mini-app/max-mini-app-request-contact-action-success-message';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
 import { loadScript } from '../../../utils/load-script';
 import { WebPlatform } from '../../base/web-platform';
 import { BrowserStorage } from '../../utils/browser-storage';
-import { isType } from '@matreshka/client-bff-protocol/messages/message';
-import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 
 let webApp: any;
 

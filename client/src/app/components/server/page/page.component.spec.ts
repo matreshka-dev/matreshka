@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
-import { type ContextInitMessage as BffToClientContextInitMessage, createContextInitMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/context-init-message';
+import { createContextInitMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/context-init-message';
 import { firstValueFrom } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -28,9 +28,7 @@ describe('PageComponent', () => {
     values: Record<string, unknown> = {},
   ) {
     const init$ = contextHub.init$(contextId);
-    postman.incomingMessage$.next(
-      createContextInitMessage(contextId, values),
-    );
+    postman.incomingMessage$.next(createContextInitMessage(contextId, values));
     await firstValueFrom(init$);
   }
 

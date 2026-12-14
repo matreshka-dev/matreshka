@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/server-component-class';
 import type { NestedItemsSyncPayload } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/nested-items/nested-items-sync-message';
-import { type NestedItemsSyncMessage, createNestedItemsSyncMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/nested-items/nested-items-sync-message';
+import { createNestedItemsSyncMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/nested-items/nested-items-sync-message';
 import type {
   MapConfig,
   SerializedMapMarker,

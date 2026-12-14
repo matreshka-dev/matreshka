@@ -1,5 +1,5 @@
+import { createPlatformWebAuthnCreateCredentialMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-webauthn-create-credential-message';
 import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
-import { type PlatformWebAuthnCreateCredentialMessage, createPlatformWebAuthnCreateCredentialMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-webauthn-create-credential-message';
 import { type ErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
 import { type PlatformWebAuthnCreateCredentialSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-webauthn-create-credential-success-message';
 import { Subject } from 'rxjs';

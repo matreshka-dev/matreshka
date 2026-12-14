@@ -1,9 +1,8 @@
-import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
 import { MediaKind } from '@matreshka/client-bff-protocol/enums/media-kind';
-import { type RecordingCreateMessage, createRecordingCreateMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-create-message';
-import { type RecordingStartMessage, createRecordingStartMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-start-message';
-import { type RecordingStopMessage, createRecordingStopMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-stop-message';
-import { type ActionCompletedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/action-completed-message';
+import { createRecordingCreateMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-create-message';
+import { createRecordingStartMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-start-message';
+import { createRecordingStopMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-stop-message';
+import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
 import { type RecordingStopSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/recording-stop-success-message';
 import { Subject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -136,7 +135,9 @@ describe('RecordingService', () => {
       }),
     );
     await vi.waitFor(() => expect(next).toHaveBeenCalled());
-    expect(next.mock.calls[0][0].type).toBe(ClientToBffType.RecordingStopSuccess);
+    expect(next.mock.calls[0][0].type).toBe(
+      ClientToBffType.RecordingStopSuccess,
+    );
     const success = next.mock.calls[0][0] as RecordingStopSuccessMessage;
     expect(success.payload.url).toBe('blob:recording');
     expect(success.payload.kind).toBe(MediaKind.Audio);

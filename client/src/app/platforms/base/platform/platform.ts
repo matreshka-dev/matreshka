@@ -1,7 +1,5 @@
 import { HttpClient } from '@angular/common/http';
 import { DOCUMENT, inject, InjectionToken, signal } from '@angular/core';
-import { isType } from '@matreshka/client-bff-protocol/messages/message';
-import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   NavigationCancel,
   NavigationEnd,
@@ -10,13 +8,11 @@ import {
   Router,
 } from '@angular/router';
 import { PlatformId } from '@matreshka/client-bff-protocol/enums/platform-id';
-import { type AppBackMessage, type AppNavigateMessage, type AppReconnectInfoMessage, type AppReloadMessage, type AppStorageValueMessage, type HandshakeMessage as BffHandshakeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/app/index';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import type { PlatformSetColorSchemeMode } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-set-color-scheme-message';
-import { type PlatformSetColorSchemeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-set-color-scheme-message';
-import { type PlatformSetOverlaysMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-set-overlays-message';
-import { type PlatformSetToolsMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-set-tools-message';
 import { type PlatformShowNativePickerMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-show-native-picker-message';
-import { type AppClientStateMessage, createAppClientStateMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/app/index';
+import { createAppClientStateMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/app/index';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
 import { ClientState } from '@matreshka/client-bff-protocol/types/client-state';
 import type { WebMcpToolConfig } from '@matreshka/client-bff-protocol/types/web-mcp-tool-config';
 import { parseContextPath } from '@matreshka/shared/utils/parse-context-path';

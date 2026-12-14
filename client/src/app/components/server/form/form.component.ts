@@ -5,7 +5,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { type FormSubmitMessage, createFormSubmitMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/form/form-submit-message';
+import { createFormSubmitMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/form/form-submit-message';
 import type { FormConfig } from '@matreshka/client-bff-protocol/types/form-config';
 import { ServerComponent } from '../server-component';
 import { ServerComponentsListComponent } from '../server-components-list/server-components-list.component';
@@ -23,8 +23,8 @@ export class FormComponent extends ServerComponent<FormConfig> {
   onSubmit() {
     this.interact(
       'submit',
-      this.componentInteractionMessage(
-        (target) => createFormSubmitMessage(target),
+      this.componentInteractionMessage((target) =>
+        createFormSubmitMessage(target),
       ),
     );
   }

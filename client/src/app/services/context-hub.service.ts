@@ -1,15 +1,19 @@
 import { inject, Injectable } from '@angular/core';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import { type ContextInitMessage as BffToClientContextInitMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/context-init-message';
-import { type ContextDestroyMessage, type ContextValuesMessage, type ContextDiffNode } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
-import { type ContextInitMessage as ClientToBffContextInitMessage, createContextInitMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/context/context-init-message';
-import { type ContextValuesMessage as ClientToBffContextValuesMessage, createContextValuesMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/context/context-values-message';
+import {
+  type ContextDestroyMessage,
+  type ContextDiffNode,
+  type ContextValuesMessage,
+} from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
+import { createContextInitMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/context/context-init-message';
+import { createContextValuesMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/context/context-values-message';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
 import { fetchFromObject } from '@matreshka/shared/utils/fetch-from-object';
 import { applyContextDiff } from '@matreshka/shared/utils/objects-diff';
 import { parseContextPath } from '@matreshka/shared/utils/parse-context-path';
 import { replaceContextPlaceholders } from '@matreshka/shared/utils/replace-context-placeholders';
 import { setObjectProperty } from '@matreshka/shared/utils/set-object-property';
-import { isType } from '@matreshka/client-bff-protocol/messages/message';
-import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   BehaviorSubject,
   filter,
@@ -161,9 +165,8 @@ export class ContextHubService {
 
     this.postman.incomingMessage$
       .pipe(
-        filter(
-          (message): message is BffToClientContextInitMessage =>
-            isType(BffToClientType.ContextInit)(message),
+        filter((message): message is BffToClientContextInitMessage =>
+          isType(BffToClientType.ContextInit)(message),
         ),
       )
       .subscribe((message: BffToClientContextInitMessage) => {
@@ -172,9 +175,8 @@ export class ContextHubService {
 
     this.postman.incomingMessage$
       .pipe(
-        filter(
-          (message): message is ContextDestroyMessage =>
-            isType(BffToClientType.ContextDestroy)(message),
+        filter((message): message is ContextDestroyMessage =>
+          isType(BffToClientType.ContextDestroy)(message),
         ),
       )
       .subscribe((message) => {

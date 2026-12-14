@@ -1,4 +1,3 @@
-import { withHandlers } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-interaction-message';
 import {
   afterNextRender,
   AfterViewInit,
@@ -26,15 +25,26 @@ import {
   type PingableComponentCommandMessage,
 } from '@matreshka/client-bff-protocol/messages/bff-to-client/component-command-message';
 import { type ClientToBffMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message';
-import { type ComponentEnterMessage, createComponentEnterMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-enter-message';
-import { type ComponentHideMessage, createComponentHideMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-hide-message';
-import { type ComponentInteractionMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-interaction-message';
-import { type ComponentLeaveMessage, createComponentLeaveMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-leave-message';
-import { type ComponentMouseEnterMessage, createComponentMouseEnterMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-mouseenter-message';
-import { type ComponentMouseLeaveMessage, createComponentMouseLeaveMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-mouseleave-message';
-import { type ComponentResizeMessage, createComponentResizeMessage, type ComponentResizePayload } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-resize-message';
-import { type ComponentScrollMessage, createComponentScrollMessage, type ComponentScrollPayload } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-scroll-message';
-import { type ComponentShowMessage, createComponentShowMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-show-message';
+import { createComponentEnterMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-enter-message';
+import { createComponentHideMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-hide-message';
+import {
+  type ComponentInteractionMessage,
+  withHandlers,
+} from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-interaction-message';
+import { createComponentLeaveMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-leave-message';
+import { createComponentMouseEnterMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-mouseenter-message';
+import { createComponentMouseLeaveMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-mouseleave-message';
+import {
+  type ComponentResizeMessage,
+  type ComponentResizePayload,
+  createComponentResizeMessage,
+} from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-resize-message';
+import {
+  type ComponentScrollMessage,
+  type ComponentScrollPayload,
+  createComponentScrollMessage,
+} from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-scroll-message';
+import { createComponentShowMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-show-message';
 import type { ServerComponentInteraction } from '@matreshka/client-bff-protocol/types/server-component-interaction';
 import { filter, Observable, Subject } from 'rxjs';
 import { ComponentHubService } from '../../services/component-hub.service';
@@ -58,8 +68,8 @@ import {
 import { executeLocalInteraction } from './utils/execute-local-interaction';
 import {
   cancelLoopingComponentAnimations,
-  runComponentAnimations,
   type ComponentAnimationPayload,
+  runComponentAnimations,
 } from './utils/run-component-animations';
 import {
   subscribeThrottledResizeReport,
@@ -203,8 +213,8 @@ export abstract class ServerComponent<T extends ServerComponentConfig>
       }
       this.interact(
         'scroll',
-        this.componentInteractionMessage(
-          (target) => createComponentScrollMessage(target, payload),
+        this.componentInteractionMessage((target) =>
+          createComponentScrollMessage(target, payload),
         ),
       );
     };
@@ -230,8 +240,8 @@ export abstract class ServerComponent<T extends ServerComponentConfig>
       }
       this.interact(
         'resize',
-        this.componentInteractionMessage(
-          (target) => createComponentResizeMessage(target, payload),
+        this.componentInteractionMessage((target) =>
+          createComponentResizeMessage(target, payload),
         ),
       );
     };
@@ -379,8 +389,8 @@ export abstract class ServerComponent<T extends ServerComponentConfig>
     }
     this.interact(
       'mouseenter',
-      this.componentInteractionMessage(
-        (target) => createComponentMouseEnterMessage(target),
+      this.componentInteractionMessage((target) =>
+        createComponentMouseEnterMessage(target),
       ),
     );
   }
@@ -391,8 +401,8 @@ export abstract class ServerComponent<T extends ServerComponentConfig>
     }
     this.interact(
       'mouseleave',
-      this.componentInteractionMessage(
-        (target) => createComponentMouseLeaveMessage(target),
+      this.componentInteractionMessage((target) =>
+        createComponentMouseLeaveMessage(target),
       ),
     );
   }

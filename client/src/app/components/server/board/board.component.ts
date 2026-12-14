@@ -1,5 +1,3 @@
-import { isType } from '@matreshka/client-bff-protocol/messages/message';
-import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,12 +6,10 @@ import {
   viewChildren,
   ViewEncapsulation,
 } from '@angular/core';
-import { type BoardSetCenterMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/board/board-set-center-message';
-import { type BoardSetZoomMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/board/board-set-zoom-message';
-import { type BoardZoomInMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/board/board-zoom-in-message';
-import { type BoardZoomOutMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/board/board-zoom-out-message';
-import { type BoardCenterChangeMessage, createBoardCenterChangeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/board/board-center-change-message';
-import { type BoardZoomChangeMessage, createBoardZoomChangeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/board/board-zoom-change-message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
+import { createBoardCenterChangeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/board/board-center-change-message';
+import { createBoardZoomChangeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/board/board-zoom-change-message';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
 import type {
   BoardConfig,
   BoardPoint,
@@ -346,14 +342,14 @@ export class BoardComponent extends NestedItemsHostComponent<
     this.currentZoom = zoom;
     this.interact(
       'center-change',
-      this.componentInteractionMessage(
-        (target) => createBoardCenterChangeMessage(target, center),
+      this.componentInteractionMessage((target) =>
+        createBoardCenterChangeMessage(target, center),
       ),
     );
     this.interact(
       'zoom-change',
-      this.componentInteractionMessage(
-        (target) => createBoardZoomChangeMessage(target, zoom),
+      this.componentInteractionMessage((target) =>
+        createBoardZoomChangeMessage(target, zoom),
       ),
     );
   }

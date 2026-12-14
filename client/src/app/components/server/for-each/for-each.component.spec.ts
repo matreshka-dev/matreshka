@@ -2,8 +2,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/server-component-class';
-import { type ForEachSyncComponentsMessage, createForEachSyncComponentsMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/for-each/for-each-sync-components-message';
-import { type ContextInitMessage as BffContextInitMessage, type ContextValuesMessage as BffContextValuesMessage, createContextInitMessage, createContextValuesMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
+import { createForEachSyncComponentsMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/for-each/for-each-sync-components-message';
+import {
+  createContextInitMessage,
+  createContextValuesMessage,
+} from '@matreshka/client-bff-protocol/messages/bff-to-client/context/index';
 import type {
   ForEachConfig,
   ForEachSyncComponentsPayload,

@@ -1,6 +1,10 @@
 /**
  * Фактические safe area задаются платформой на клиенте.
  * Компоненты явно выбирают стороны, к которым нужно добавить эти значения.
+ *
+ * Cap 9: System Bars insetsHandling=native больше не инжектит --safe-area-inset-*.
+ * Используем env(safe-area-inset-*); кастомные --safe-area-inset-* остаются
+ * опциональным override (например Telegram mini-app).
  */
 // :root {
 //   --safe-area-inset-top: 16px;
@@ -10,7 +14,8 @@
 // }
 body {
   --safe-area-top: var(--safe-area-inset-top, env(safe-area-inset-top));
-  --safe-area-right: var(--safe-area-right, env(safe-area-inset-right));
+  /* Было var(--safe-area-right, …) — самоссылка; для Cap 9 нужен env()-fallback. */
+  --safe-area-right: var(--safe-area-inset-right, env(safe-area-inset-right));
   --safe-area-bottom: var(
     --safe-area-inset-bottom,
     env(safe-area-inset-bottom)

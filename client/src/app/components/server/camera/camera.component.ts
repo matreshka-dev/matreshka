@@ -1,5 +1,3 @@
-import { isType } from '@matreshka/client-bff-protocol/messages/message';
-import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,10 +5,11 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { type CameraSwitchMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/camera/camera-switch-message';
-import { type CameraDeviceChangeMessage, createCameraDeviceChangeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/camera/camera-device-change-message';
-import { type CameraQrCodeMessage, createCameraQrCodeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/camera/camera-qr-code-message';
-import { type ErrorMessage, createErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
+import { createCameraDeviceChangeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/camera/camera-device-change-message';
+import { createCameraQrCodeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/camera/camera-qr-code-message';
+import { createErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
 import type { CameraConfig } from '@matreshka/client-bff-protocol/types/camera-config';
 import type { ServerComponentInteraction } from '@matreshka/client-bff-protocol/types/server-component-interaction';
 import { ServerComponent } from '../server-component';
@@ -94,11 +93,10 @@ export class CameraComponent extends ServerComponent<CameraConfig> {
     } catch (e: unknown) {
       this.interact(
         'error',
-        this.componentInteractionMessage(
-          (target) =>
-            createErrorMessage(target, {
-              message: e instanceof Error ? e.message : String(e),
-            }),
+        this.componentInteractionMessage((target) =>
+          createErrorMessage(target, {
+            message: e instanceof Error ? e.message : String(e),
+          }),
         ),
       );
     }
@@ -119,8 +117,8 @@ export class CameraComponent extends ServerComponent<CameraConfig> {
     if (deviceId) {
       this.interact(
         'device-change',
-        this.componentInteractionMessage(
-          (target) => createCameraDeviceChangeMessage(target, { deviceId }),
+        this.componentInteractionMessage((target) =>
+          createCameraDeviceChangeMessage(target, { deviceId }),
         ),
       );
     }
@@ -191,8 +189,8 @@ export class CameraComponent extends ServerComponent<CameraConfig> {
               this.lastQrCodeSentAt = sentNow;
               this.interact(
                 'qr-code',
-                this.componentInteractionMessage(
-                  (target) => createCameraQrCodeMessage(target, qr),
+                this.componentInteractionMessage((target) =>
+                  createCameraQrCodeMessage(target, qr),
                 ),
               );
             }

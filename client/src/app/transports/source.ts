@@ -1,15 +1,17 @@
-import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import { DOCUMENT } from '@angular/common';
 import { inject } from '@angular/core';
 import { type HandshakeMessage as BffHandshakeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/app/handshake-message';
-import { type HandshakeMessage as ClientHandshakeMessage, createHandshakeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/app/handshake-message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
+import { createHandshakeMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/app/handshake-message';
 import { type ClientToBffMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message';
-import { IncomingMessageData } from '@matreshka/client-bff-protocol/messages/message';
+import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
+import {
+  IncomingMessageData,
+  isType,
+} from '@matreshka/client-bff-protocol/messages/message';
 import { filter, Subject } from 'rxjs';
 import { PLATFORM } from '../platforms/base/platform';
 import { WINDOW } from '../tokens/window';
-import { isType } from '@matreshka/client-bff-protocol/messages/message';
-import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
 
 const CLIENT_RELOAD_SAFETY_MARGIN_MS = 10_000;
 

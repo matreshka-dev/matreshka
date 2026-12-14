@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-  <application
+  <application android:networkSecurityConfig="@xml/network_security_config"
     android:allowBackup="true"
     android:largeHeap="true"
     android:icon="@mipmap/ic_launcher"
@@ -9,8 +9,9 @@
     android:supportsRtl="true"
     android:theme="@style/AppTheme">
     <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/notification" />
+    <!-- Cap 8+: density в configChanges — чтобы WebView не перезагружался при смене плотности/resize. -->
     <activity
-      android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation"
+      android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
       android:name=".MainActivity"
       android:label="@string/title_activity_main"
       android:theme="@style/AppTheme.NoActionBarLaunch"

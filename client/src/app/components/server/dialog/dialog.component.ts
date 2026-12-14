@@ -1,5 +1,3 @@
-import { isType } from '@matreshka/client-bff-protocol/messages/message';
-import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -10,6 +8,8 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
 import type { DialogConfig } from '@matreshka/client-bff-protocol/types/dialog-config';
 import { OverlaysComponent } from '../../local/overlays/overlays.component';
 import { ServerComponentsListComponent } from '../server-components-list/server-components-list.component';
@@ -83,9 +83,8 @@ export class DialogComponent
     this.openNativeDialog();
     this.componentCommandMessages$
       .pipe(
-        filter(
-          (message): message is DialogCloseMessage =>
-            isType(BffToClientType.DialogClose)(message),
+        filter((message): message is DialogCloseMessage =>
+          isType(BffToClientType.DialogClose)(message),
         ),
       )
       .subscribe((message) => {

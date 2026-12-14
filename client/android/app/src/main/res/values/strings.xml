@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">matreshka</string>
     <string name="title_activity_main">matreshka</string>
-    <string name="package_name">app.matreshka</string>
-    <string name="custom_url_scheme">app.matreshka</string>
+    <!-- Совпадает с applicationId / Capacitor appId (tmp.matreshka). -->
+    <string name="package_name">tmp.matreshka</string>
+    <string name="custom_url_scheme">tmp.matreshka</string>
 </resources>

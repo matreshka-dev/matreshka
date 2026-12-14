@@ -1,23 +1,27 @@
 import { MediaKind } from '@matreshka/client-bff-protocol/enums/media-kind';
 import { type AnyBffToClientMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import { type RecordingCreateMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-create-message';
-import { type RecordingDestroyMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-destroy-message';
-import { type RecordingPauseMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-pause-message';
-import { type RecordingResumeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-resume-message';
 import { type RecordingStartMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-start-message';
 import { type RecordingStopMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-stop-message';
-import { type RecordingErrorEventMessage, type RecordingPauseEventMessage, type RecordingResumeEventMessage, type RecordingStartEventMessage, type RecordingStopEventMessage, type RecordingTimeUpdateEventMessage, createRecordingErrorEventMessage, createRecordingPauseEventMessage, createRecordingResumeEventMessage, createRecordingStartEventMessage, createRecordingStopEventMessage, createRecordingTimeUpdateEventMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/recording-event-messages';
-import { type RecordingStopSuccessMessage, createRecordingStopSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/recording-stop-success-message';
+import {
+  createRecordingErrorEventMessage,
+  createRecordingPauseEventMessage,
+  createRecordingResumeEventMessage,
+  createRecordingStartEventMessage,
+  createRecordingStopEventMessage,
+  createRecordingTimeUpdateEventMessage,
+} from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/recording-event-messages';
+import { createRecordingStopSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/recording-stop-success-message';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
 import type { Condition } from '@matreshka/client-bff-protocol/types/condition';
 import type { ServerComponentInteraction } from '@matreshka/client-bff-protocol/types/server-component-interaction';
 import { parseContextPath } from '@matreshka/shared/utils/parse-context-path';
 import { firstValueFrom, take } from 'rxjs';
 import { executeLocalInteraction } from '../components/server/utils/execute-local-interaction';
-import { isType } from '@matreshka/client-bff-protocol/messages/message';
-import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
-  runComponentAnimations,
   type ComponentAnimationPayload,
+  runComponentAnimations,
 } from '../components/server/utils/run-component-animations';
 import {
   completeTargetedAction,

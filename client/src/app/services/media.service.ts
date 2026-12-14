@@ -1,28 +1,30 @@
 import { MediaKind } from '@matreshka/client-bff-protocol/enums/media-kind';
 import { type AnyBffToClientMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-message';
+import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import type { MediaElementConfig } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-create-message';
 import { type MediaCreateMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-create-message';
-import { type MediaDestroyMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-destroy-message';
-import { type MediaExitPictureInPictureMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-exit-picture-in-picture-message';
-import { type MediaLoadMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-load-message';
-import { type MediaPauseMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-pause-message';
-import { type MediaPlayMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-play-message';
-import { type MediaRequestPictureInPictureMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-request-picture-in-picture-message';
-import { type MediaSeekMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-seek-message';
-import { type MediaSetLoopMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-loop-message';
-import { type MediaSetMutedMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-muted-message';
-import { type MediaSetPlaybackRateMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-playback-rate-message';
-import { type MediaSetPreloadMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-preload-message';
-import { type MediaSetSrcMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-src-message';
-import { type MediaSetVolumeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/media-set-volume-message';
-import { type MediaEndedEventMessage, type MediaEnterPictureInPictureEventMessage, type MediaErrorEventMessage, type MediaLeavePictureInPictureEventMessage, type MediaLoadedMetadataEventMessage, type MediaPauseEventMessage as MediaPauseEvent, type MediaPlayEventMessage, type MediaPlayingEventMessage, type MediaRateChangeEventMessage, type MediaSeekedEventMessage, type MediaSeekingEventMessage, type MediaTimeUpdateEventMessage, type MediaVolumeChangeEventMessage, type MediaWaitingEventMessage, createMediaEndedEventMessage, createMediaEnterPictureInPictureEventMessage, createMediaErrorEventMessage, createMediaLeavePictureInPictureEventMessage, createMediaLoadedMetadataEventMessage, createMediaPauseEventMessage, createMediaPlayEventMessage, createMediaPlayingEventMessage, createMediaRateChangeEventMessage, createMediaSeekedEventMessage, createMediaSeekingEventMessage, createMediaTimeUpdateEventMessage, createMediaVolumeChangeEventMessage, createMediaWaitingEventMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/media-event-messages';
+import {
+  createMediaEndedEventMessage,
+  createMediaEnterPictureInPictureEventMessage,
+  createMediaErrorEventMessage,
+  createMediaLeavePictureInPictureEventMessage,
+  createMediaLoadedMetadataEventMessage,
+  createMediaPauseEventMessage,
+  createMediaPlayEventMessage,
+  createMediaPlayingEventMessage,
+  createMediaRateChangeEventMessage,
+  createMediaSeekedEventMessage,
+  createMediaSeekingEventMessage,
+  createMediaTimeUpdateEventMessage,
+  createMediaVolumeChangeEventMessage,
+  createMediaWaitingEventMessage,
+} from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/media-event-messages';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
 import type { Condition } from '@matreshka/client-bff-protocol/types/condition';
 import type { ServerComponentInteraction } from '@matreshka/client-bff-protocol/types/server-component-interaction';
 import { parseContextPath } from '@matreshka/shared/utils/parse-context-path';
 import { firstValueFrom, take } from 'rxjs';
 import { executeLocalInteraction } from '../components/server/utils/execute-local-interaction';
-import { isType } from '@matreshka/client-bff-protocol/messages/message';
-import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   runComponentAnimations,
   type ComponentAnimationPayload,
@@ -390,9 +392,13 @@ function mediaEventMessage(
         handlers,
       });
     case 'enterpictureinpicture':
-      return createMediaEnterPictureInPictureEventMessage(mediaId, { handlers });
+      return createMediaEnterPictureInPictureEventMessage(mediaId, {
+        handlers,
+      });
     case 'leavepictureinpicture':
-      return createMediaLeavePictureInPictureEventMessage(mediaId, { handlers });
+      return createMediaLeavePictureInPictureEventMessage(mediaId, {
+        handlers,
+      });
     default:
       return undefined;
   }

@@ -1,25 +1,17 @@
 import { inject } from '@angular/core';
 import { SwPush } from '@angular/service-worker';
 import { PlatformId } from '@matreshka/client-bff-protocol/enums/platform-id';
-import { type HandshakeMessage as BffHandshakeMessage, HandshakePayload } from '@matreshka/client-bff-protocol/messages/bff-to-client/app/handshake-message';
-import { type BrowserAddEventToCalendarMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-add-event-to-calendar-message';
-import { type BrowserDownloadCsvContentMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-download-csv-content-message';
-import { type BrowserDownloadFileMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-download-file-message';
-import { type BrowserGetGeolocationMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-get-geolocation-message';
-import { type BrowserOpenFileMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-open-file-message';
-import { type BrowserRequestPushNotificationsMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-request-push-notifications-message';
-import { type BrowserShareMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-share-message';
-import { type DisablePrivacyModeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/disable-privacy-mode-message';
-import { type EnablePrivacyModeMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/enable-privacy-mode-message';
-import { type PlatformEnumerateDevicesMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-enumerate-devices-message';
-import { type PlatformWebAuthnCreateCredentialMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-webauthn-create-credential-message';
-import { type PlatformWebAuthnGetCredentialMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-webauthn-get-credential-message';
-import { type ErrorMessage, createErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
-import { type BrowserGetGeolocationSuccessMessage, createBrowserGetGeolocationSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/browser/browser-get-geolocation-success-message';
-import { type BrowserRequestPushNotificationsActionGrantedMessage, createBrowserRequestPushNotificationsActionGrantedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/browser/browser-request-push-notifications-action-granted-message';
-import { type PlatformEnumerateDevicesSuccessMessage, createPlatformEnumerateDevicesSuccessMessage, PlatformEnumeratedDevice } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-enumerate-devices-success-message';
-import { isType } from '@matreshka/client-bff-protocol/messages/message';
+import { HandshakePayload } from '@matreshka/client-bff-protocol/messages/bff-to-client/app/handshake-message';
 import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
+import { type BrowserRequestPushNotificationsMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-request-push-notifications-message';
+import { createErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
+import { createBrowserGetGeolocationSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/browser/browser-get-geolocation-success-message';
+import { createBrowserRequestPushNotificationsActionGrantedMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/browser/browser-request-push-notifications-action-granted-message';
+import {
+  createPlatformEnumerateDevicesSuccessMessage,
+  PlatformEnumeratedDevice,
+} from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-enumerate-devices-success-message';
+import { isType } from '@matreshka/client-bff-protocol/messages/message';
 import {
   concat,
   defer,
