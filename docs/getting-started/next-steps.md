@@ -30,6 +30,7 @@
 Эти разделы открывайте по мере задачи:
 
 - [Клиент из npm](client-from-npm.md) — production-бандл `@matreshka/client-*`, sync и `config.json`;
+- [Сборка и запуск Android / iOS](mobile-build-and-run.md) — Capacitor, эмулятор, live reload;
 - [Обновление пакетов](updating.md) — контракт, dist-tag, BFF и клиент;
 - [sync в local-действиях Context](../guides/context-local-sync.md) — `{ sync: false }` и client-only UI;
 - [Reference](../reference/README.md) — полные каталоги API;

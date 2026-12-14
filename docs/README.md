@@ -27,6 +27,8 @@ Matreshka — **server-driven UI** на BFF: вы описываете стра�
 
 Готовый клиент с npm (без сборки Angular): [Клиент из npm](getting-started/client-from-npm.md).
 
+Android / iOS (Capacitor): [Сборка и запуск Android / iOS](getting-started/mobile-build-and-run.md).
+
 Обновление BFF и клиента: [Обновление пакетов](getting-started/updating.md).
 
 После onboarding не переходите сразу к рецептам: страница «Следующие шаги»

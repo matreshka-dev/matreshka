@@ -74,5 +74,7 @@ ng serve
 **Следующий обязательный шаг:** [Первое приложение](first-app.md) — код BFF и
 transport.
 
-Дополнительно: [client/README.md](../../client/README.md) — платформы и
-production-сборки клиента.
+Дополнительно:
+
+- [Сборка и запуск Android / iOS](mobile-build-and-run.md) — Capacitor, эмулятор, live reload
+- [client/README.md](../../client/README.md) — платформы и production-сборки клиента

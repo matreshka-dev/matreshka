@@ -69,3 +69,7 @@ ng build --configuration=android,development
 ### Service Worker (PWA)
 
 Service Worker включается только для платформ `browser` — там, где приложение работает как PWA. Для других платформ он не используется.
+
+### Capacitor (Android / iOS)
+
+Команды `cap sync` / `cap run` и live reload через `ng serve` + `--url` — в [документации](../docs/getting-started/mobile-build-and-run.md).
