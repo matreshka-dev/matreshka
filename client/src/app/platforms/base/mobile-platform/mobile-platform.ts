@@ -1,4 +1,4 @@
-import { BleClient, numberToUUID } from '@capacitor-community/bluetooth-le';
+import type { PluginListenerHandle } from '@capacitor/core';
 import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import {
   isTargeted,
@@ -18,6 +18,8 @@ import {
 } from '@capacitor/push-notifications';
 import { Share } from '@capacitor/share';
 import { StatusBar, Style } from '@capacitor/status-bar';
+// Cap 9 + SPM: community BLE 8.x без Cap 9 → Cap-go BLE (другой API, не drop-in).
+import { BluetoothLowEnergy } from '@capgo/capacitor-bluetooth-low-energy';
 import { FileOpener, FileOpenerOptions } from '@capgo/capacitor-file-opener';
 import { type MobileConnectToBleDeviceMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-connect-to-ble-device-message';
 import { type MobileDiscoverBleServicesMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/mobile/mobile-discover-ble-services-message';
@@ -39,6 +41,23 @@ import { convertToCsv } from '../../../utils/convert-to-csv';
 import { generateCalendarEvent } from '../../../utils/generate-calendar-event';
 import { getEffectiveColorScheme } from '../../../utils/get-effective-color-scheme';
 import { Platform } from '../platform';
+
+/** 16-bit BLE UUID → полный UUID (как numberToUUID в community plugin). */
+function numberToUUID(value: number): string {
+  const hex = (value & 0xffff).toString(16).padStart(4, '0');
+  return `0000${hex}-0000-1000-8000-00805f9b34fb`;
+}
+
+function toBleUuid(id: string | number): string {
+  return typeof id === 'number' ? numberToUUID(id) : id;
+}
+
+function bleErrorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message;
+  }
+  return String(error);
+}
 
 class MobileStorage {
   private _values: Record<string, string> = {};
@@ -80,6 +99,9 @@ export abstract class MobilePlatform extends Platform {
   }
 
   bleClientInitialed = false;
+  private bleDisconnectNotifyTargets = new Map<string, string>();
+  private bleDeviceDisconnectedListener: PluginListenerHandle | undefined;
+  private bleScanListener: PluginListenerHandle | undefined;
   storage = new MobileStorage();
   pushToken = new Subject<Token>();
   pushError = new Subject<RegistrationError>();
@@ -90,9 +112,22 @@ export abstract class MobilePlatform extends Platform {
   async initBleClient() {
     if (!this.bleClientInitialed) {
       this.bleClientInitialed = true;
-      return BleClient.initialize();
+      await BluetoothLowEnergy.initialize({ mode: 'central' });
+      // Cap-go: disconnect — event, не callback у connect().
+      this.bleDeviceDisconnectedListener = await BluetoothLowEnergy.addListener(
+        'deviceDisconnected',
+        (event) => {
+          const target = this.bleDisconnectNotifyTargets.get(event.deviceId);
+          if (!target) {
+            return;
+          }
+          this.bleDisconnectNotifyTargets.delete(event.deviceId);
+          this.postman.outcomingMessage$.next(
+            createMobileBleDisconnectMessage(target),
+          );
+        },
+      );
     }
-    return Promise.resolve();
   }
 
   private async readBleCharacteristic(
@@ -100,28 +135,24 @@ export abstract class MobilePlatform extends Platform {
   ) {
     try {
       await this.initBleClient();
-      const dataView = await BleClient.read(
-        message.payload.deviceId,
-        typeof message.payload.serviceId === 'number'
-          ? numberToUUID(message.payload.serviceId)
-          : message.payload.serviceId,
-        typeof message.payload.characteristicId === 'number'
-          ? numberToUUID(message.payload.characteristicId)
-          : message.payload.characteristicId,
-      );
-      if (!dataView || dataView.byteLength < 1) {
+      const { value: bytes } = await BluetoothLowEnergy.readCharacteristic({
+        deviceId: message.payload.deviceId,
+        service: toBleUuid(message.payload.serviceId),
+        characteristic: toBleUuid(message.payload.characteristicId),
+      });
+      if (!bytes || bytes.length < 1) {
         throw new Error(
           `BLE read returned empty value (serviceId=${message.payload.serviceId}, characteristicId=${message.payload.characteristicId})`,
         );
       }
-      const value = dataView.getUint8(0);
+      const value = bytes[0];
       this.postman.outcomingMessage$.next(
         createMobileBleValueMessage(message.target, { value }),
       );
-    } catch (error: any) {
+    } catch (error: unknown) {
       this.postman.outcomingMessage$.next(
         createErrorMessage(message.target, {
-          message: error.toString(),
+          message: bleErrorMessage(error),
         }),
       );
     }
@@ -130,14 +161,16 @@ export abstract class MobilePlatform extends Platform {
   private async getBleServices(message: MobileGetBleServicesMessage) {
     try {
       await this.initBleClient();
-      const services = await BleClient.getServices(message.payload.deviceId);
+      const { services } = await BluetoothLowEnergy.getServices({
+        deviceId: message.payload.deviceId,
+      });
       this.postman.outcomingMessage$.next(
         createMobileBleServicesMessage(message.target, { services }),
       );
-    } catch (error: any) {
+    } catch (error: unknown) {
       this.postman.outcomingMessage$.next(
         createErrorMessage(message.target, {
-          message: error.toString(),
+          message: bleErrorMessage(error),
         }),
       );
     }
@@ -146,15 +179,19 @@ export abstract class MobilePlatform extends Platform {
   private async discoverBleServices(message: MobileDiscoverBleServicesMessage) {
     try {
       await this.initBleClient();
-      await BleClient.discoverServices(message.payload.deviceId);
-      const services = await BleClient.getServices(message.payload.deviceId);
+      await BluetoothLowEnergy.discoverServices({
+        deviceId: message.payload.deviceId,
+      });
+      const { services } = await BluetoothLowEnergy.getServices({
+        deviceId: message.payload.deviceId,
+      });
       this.postman.outcomingMessage$.next(
         createMobileBleServicesMessage(message.target, { services }),
       );
-    } catch (error: any) {
+    } catch (error: unknown) {
       this.postman.outcomingMessage$.next(
         createErrorMessage(message.target, {
-          message: error.toString(),
+          message: bleErrorMessage(error),
         }),
       );
     }
@@ -163,19 +200,26 @@ export abstract class MobilePlatform extends Platform {
   private connectToBleDevice(message: MobileConnectToBleDeviceMessage) {
     this.runPlatformAction(message.target, async () => {
       await this.initBleClient();
-      await BleClient.connect(message.payload.deviceId, () => {
-        this.postman.outcomingMessage$.next(
-          createMobileBleDisconnectMessage(
-            message.payload.disconnectNotifyTarget,
-          ),
-        );
+      this.bleDisconnectNotifyTargets.set(
+        message.payload.deviceId,
+        message.payload.disconnectNotifyTarget,
+      );
+      await BluetoothLowEnergy.connect({
+        deviceId: message.payload.deviceId,
       });
     });
+  }
+
+  private async stopBleScan() {
+    await this.bleScanListener?.remove();
+    this.bleScanListener = undefined;
+    await BluetoothLowEnergy.stopScan();
   }
 
   private async requestBleScan(message: MobileRequestBleScanMessage) {
     try {
       await this.initBleClient();
+      await this.stopBleScan();
       this.postman.incomingMessage$
         .pipe(
           filter((m) => isTargeted(m) && m.target === message.target),
@@ -183,41 +227,46 @@ export abstract class MobilePlatform extends Platform {
         )
         .subscribe((incoming) => {
           if (isType(BffToClientType.MobileStop)(incoming)) {
-            BleClient.stopLEScan();
+            void this.stopBleScan();
           }
         });
-      await BleClient.requestLEScan(
-        {
-          services: message.payload.services
-            ? message.payload.services.map((serviceId) =>
-                typeof serviceId === 'number'
-                  ? numberToUUID(serviceId)
-                  : serviceId,
-              )
-            : [],
-          optionalServices: [numberToUUID(0x180f)],
-          name: message.payload.name,
-          namePrefix: message.payload.namePrefix,
-        },
-        (result) => {
+      const services = message.payload.services
+        ? message.payload.services.map(toBleUuid)
+        : undefined;
+      this.bleScanListener = await BluetoothLowEnergy.addListener(
+        'deviceScanned',
+        (event) => {
+          const deviceName = event.device.name ?? undefined;
+          // Cap-go startScan не фильтрует по name/namePrefix — делаем на клиенте.
+          if (message.payload.name && deviceName !== message.payload.name) {
+            return;
+          }
+          if (
+            message.payload.namePrefix &&
+            !(deviceName ?? '').startsWith(message.payload.namePrefix)
+          ) {
+            return;
+          }
           this.postman.outcomingMessage$.next(
             createMobileBleReceiveMessage(message.target, {
               device: {
-                deviceId: result.device.deviceId,
-                name: result.device.name,
+                deviceId: event.device.deviceId,
+                name: deviceName,
               },
-              localName: result.localName,
-              rssi: result.rssi,
-              txPower: result.txPower,
-              uuids: result.uuids,
+              rssi: event.device.rssi,
+              uuids: event.device.serviceUuids,
             }),
           );
         },
       );
-    } catch (error: any) {
+      await BluetoothLowEnergy.startScan({
+        services: services?.length ? services : undefined,
+        allowDuplicates: true,
+      });
+    } catch (error: unknown) {
       this.postman.outcomingMessage$.next(
         createErrorMessage(message.target, {
-          message: error.message,
+          message: bleErrorMessage(error),
         }),
       );
     }
@@ -333,7 +382,9 @@ export abstract class MobilePlatform extends Platform {
       if (isType(BffToClientType.MobileDisconnect)(message)) {
         this.runPlatformAction(message.target, async () => {
           await this.initBleClient();
-          await BleClient.disconnect(message.payload.deviceId);
+          await BluetoothLowEnergy.disconnect({
+            deviceId: message.payload.deviceId,
+          });
         });
         return;
       }

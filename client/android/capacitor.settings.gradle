@@ -3,9 +3,6 @@ include ':capacitor-android'
 project(':capacitor-android').projectDir = new File('../../node_modules/@capacitor/android/capacitor')
 
 
-include ':capacitor-community-bluetooth-le'
-project(':capacitor-community-bluetooth-le').projectDir = new File('../../node_modules/@capacitor-community/bluetooth-le/android')
-
 include ':capacitor-app'
 project(':capacitor-app').projectDir = new File('../../node_modules/@capacitor/app/android')
 
@@ -32,6 +29,9 @@ project(':capacitor-share').projectDir = new File('../../node_modules/@capacitor
 
 include ':capacitor-status-bar'
 project(':capacitor-status-bar').projectDir = new File('../../node_modules/@capacitor/status-bar/android')
+
+include ':capgo-capacitor-bluetooth-low-energy'
+project(':capgo-capacitor-bluetooth-low-energy').projectDir = new File('../../node_modules/@capgo/capacitor-bluetooth-low-energy/android')
 
 include ':capgo-capacitor-file-opener'
 project(':capgo-capacitor-file-opener').projectDir = new File('../../node_modules/@capgo/capacitor-file-opener/android')
