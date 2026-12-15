@@ -39,8 +39,8 @@ const waves = [
   ["@matreshka/bff"],
 ];
 
-// TODO: вернуть android, ios, telegram, max
-const clientPlatforms = ["browser"];
+// TODO: вернуть telegram, max
+const clientPlatforms = ["browser", "android", "ios"];
 
 function clientPackageName(platform) {
   return `@matreshka/client-${platform}`;
