@@ -52,15 +52,18 @@ ng serve --configuration=ios
 ng serve --configuration=telegram
 ng serve --configuration=max
 
-# Production-сборка под платформу
-ng build --configuration=browser,production
-ng build --configuration=android,production
-ng build --configuration=ios,production
-# и т.д.
+# Production-сборка под платформу (+ inject src/assets/config.json в dist)
+npm run build:browser
+npm run build:android
+npm run build:ios
+npm run build:telegram
+npm run build:max
 
-# Development-сборка (для отладки)
+# Development-сборка (для отладки; config.json уже в assets)
 ng build --configuration=android,development
 ```
+
+Production Angular **не** кладёт `config.json` в dist (чтобы он не попал в npm-пакеты `@matreshka/client-*`). Скрипты `build:<platform>` после `ng build` копируют `src/assets/config.json` — удобно для Cap и локальной раздачи `dist`. Публикация на npm идёт через `publish-packages.mjs` без inject.
 
 ### По умолчанию
 
@@ -72,4 +75,4 @@ Service Worker включается только для платформ `browse
 
 ### Capacitor (Android / iOS)
 
-Команды `cap sync` / `cap run` и live reload через `ng serve` + `--url` — в [документации](../docs/getting-started/mobile-build-and-run.md).
+Команды `cap sync` / `cap run` и live reload через `ng serve` + `--url` — в [документации](../docs/getting-started/mobile-build-and-run.md). Статичный бандл: `npm run build:ios` / `npm run build:android`, затем `npx cap run ios|android`. OTA (Over-The-Air) при mismatch `protocolVersion` (native iOS/Android, плагин `@matreshka/capacitor-client-update`): [mobile-client-ota](../docs/architecture/mobile-client-ota.md).

@@ -22,7 +22,8 @@ let package = Package(
         .package(name: "CapacitorShare", path: "../../../../node_modules/@capacitor/share"),
         .package(name: "CapacitorStatusBar", path: "../../../../node_modules/@capacitor/status-bar"),
         .package(name: "CapgoCapacitorBluetoothLowEnergy", path: "../../../../node_modules/@capgo/capacitor-bluetooth-low-energy"),
-        .package(name: "CapgoCapacitorFileOpener", path: "../../../../node_modules/@capgo/capacitor-file-opener")
+        .package(name: "CapgoCapacitorFileOpener", path: "../../../../node_modules/@capgo/capacitor-file-opener"),
+        .package(name: "MatreshkaCapacitorClientUpdate", path: "../../../plugins/client-update")
     ],
     targets: [
         .target(
@@ -39,7 +40,8 @@ let package = Package(
                 .product(name: "CapacitorShare", package: "CapacitorShare"),
                 .product(name: "CapacitorStatusBar", package: "CapacitorStatusBar"),
                 .product(name: "CapgoCapacitorBluetoothLowEnergy", package: "CapgoCapacitorBluetoothLowEnergy"),
-                .product(name: "CapgoCapacitorFileOpener", package: "CapgoCapacitorFileOpener")
+                .product(name: "CapgoCapacitorFileOpener", package: "CapgoCapacitorFileOpener"),
+                .product(name: "MatreshkaCapacitorClientUpdate", package: "MatreshkaCapacitorClientUpdate")
             ]
         )
     ]

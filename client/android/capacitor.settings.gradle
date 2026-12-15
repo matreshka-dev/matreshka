@@ -35,3 +35,6 @@ project(':capgo-capacitor-bluetooth-low-energy').projectDir = new File('../../no
 
 include ':capgo-capacitor-file-opener'
 project(':capgo-capacitor-file-opener').projectDir = new File('../../node_modules/@capgo/capacitor-file-opener/android')
+
+include ':matreshka-capacitor-client-update'
+project(':matreshka-capacitor-client-update').projectDir = new File('../plugins/client-update/android')

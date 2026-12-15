@@ -49,7 +49,7 @@ Gateway разбирает только client/BFF handshake (`applicationId`, r
    - новая зависимость вышла за их `^` (например protocol `0.1.x` → `0.2.0`);
    - нужна **одна строка** `@matreshka/client-bff-protocol` у клиента и задеплоенного BFF.
 
-**protocolVersion:** любой bump `@matreshka/client-bff-protocol`, включая patch, меняет строку в handshake. При расхождении клиент не применяет settings (PWA пробует обновление SW, иначе alert). Protocol, клиент и процесс BFF с этим protocol выпускайте **вместе** на одной версии protocol. Версии `@matreshka/client` и `@matreshka/bff` при этом могут отличаться.
+**protocolVersion:** любой bump `@matreshka/client-bff-protocol`, включая patch, меняет строку в handshake. При расхождении клиент не применяет settings: Cap iOS/Android тянет `@matreshka/client-*` по dist-tag ([mobile-client-ota](../architecture/mobile-client-ota.md)); PWA пробует обновление SW, иначе alert. Protocol, клиент и процесс BFF с этим protocol выпускайте **вместе** на одной версии protocol. Версии `@matreshka/client` и `@matreshka/bff` при этом могут отличаться.
 
 Patch protocol в линейке `0.1.x` обычно **не** требует новых версий gateway и shared: `^0.1.0` их подхватит, код не менялся. Исключение — правка полей handshake, которые gateway парсит сам.
 

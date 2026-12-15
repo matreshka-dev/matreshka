@@ -10,21 +10,25 @@
 
 Angular кладёт web-ассеты в `dist/matreshka/browser` (`webDir` в Capacitor). Нужна конфигурация платформы — иначе по умолчанию соберётся `browser`.
 
+Production Angular **не** кладёт `assets/config.json` в dist (чтобы он не попал в npm-пакет `@matreshka/client-*`). Скрипты `npm run build:<platform>` делают `ng build` и inject `src/assets/config.json` в dist.
+
 ### iOS
 
 ```bash
-npx ng build --configuration=ios,production
+npm run build:ios
 npx cap run ios
 ```
 
-`cap run` сам делает `sync`, затем собирает и ставит приложение. Открыть проект в Xcode: `npx cap open ios`.
+`build:ios` = `ng build --configuration=ios,production` + inject config. Затем `cap run` делает `sync`, собирает и ставит приложение. Открыть в Xcode: `npx cap open ios`.
 
-Для отладки без минификации: `--configuration=ios,development`.
+Для отладки без минификации: `--configuration=ios,development` (в development `config.json` уже входит в assets; inject не нужен).
+
+OTA (Over-The-Air) web-бандла при несовпадении `protocolVersion` с BFF (native iOS/Android) — [mobile-client-ota](../architecture/mobile-client-ota.md).
 
 ### Android
 
 ```bash
-npx ng build --configuration=android,production
+npm run build:android
 npx cap run android
 ```
 
@@ -33,8 +37,8 @@ npx cap run android
 ### Только sync без запуска
 
 ```bash
-npx ng build --configuration=ios,production   # или android,production
-npx cap sync ios                              # или android
+npm run build:ios       # или build:android
+npx cap sync ios        # или android
 ```
 
 `--no-sync` у `cap run` отключает sync, если native уже актуален.
@@ -74,13 +78,13 @@ npx cap run android --url http://192.168.x.x:4200
 
 ### Когда live reload недостаточно
 
-После смены native-кода, плагинов, Podfile / Gradle — обычный `ng build` + `cap sync` / `cap run` без `--url`. BLE на iOS Simulator не работает — только устройство.
+После смены native-кода, плагинов, Podfile / Gradle — `npm run build:ios` / `build:android` + `cap sync` / `cap run` без `--url`. BLE на iOS Simulator не работает — только устройство.
 
 ## Конфиг transport
 
-Как в браузере: `client/src/assets/config.json` (пример — `config.ws.example.json`). С эмулятора/устройства `127.0.0.1` — это само устройство; URL BFF указывайте на IP Mac или доступный хост.
+Источник: `client/src/assets/config.json` (пример — `config.ws.example.json`). Для статичного Cap он попадает в приложение через `npm run build:ios` / `build:android` (inject после Angular build). С эмулятора/устройства `127.0.0.1` — это само устройство; URL BFF указывайте на IP Mac или доступный хост.
 
 ## См. также
 
 - [Локальная настройка](local-setup.md) — браузерный `ng serve` и `config.json`
-- [client/README.md](../../client/README.md) — список платформенных конфигураций Angular
+- [client/README.md](../../client/README.md) — список платформенных конфигураций Angular и `build:<platform>`

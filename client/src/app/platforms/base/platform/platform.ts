@@ -126,7 +126,11 @@ export abstract class Platform {
           return;
         }
         if (payload.protocolVersion !== clientBffProtocolVersion) {
-          void this.updateService.handleProtocolVersionSkew(
+          console.log('[ClientUpdate] handshake protocolVersion mismatch', {
+            client: clientBffProtocolVersion,
+            server: payload.protocolVersion,
+          });
+          void this.updateService.handleProtocolVersionMismatch(
             payload.protocolVersion,
           );
           return;
