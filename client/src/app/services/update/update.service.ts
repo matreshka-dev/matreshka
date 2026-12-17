@@ -1,4 +1,4 @@
-import { clientBffProtocolVersion } from '../../client-bff-protocol-version';
+import { clientBffProtocolVersion } from '../../version';
 import {
   compareProtocolVersions,
   ProtocolVersionDiff,

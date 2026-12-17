@@ -31,6 +31,10 @@ describe('GridComponent', () => {
             config$: () => of(gridConfig),
             addInstance: () => new Subject<void>(),
             deleteInstance: () => undefined,
+            isConfigFrozen: () => false,
+            isEntryDestroyActive: () => true,
+            freezeConfig$: new Subject<string>(),
+            unfreezeConfig$: new Subject<string>(),
           },
         },
         {

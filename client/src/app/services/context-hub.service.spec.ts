@@ -389,14 +389,14 @@ describe('Контекст', () => {
     const sub = postman.outcomingMessage$.subscribe((msg) =>
       sentMessages.push(msg),
     );
-    const changeEvents: ContextChangeEvent[] = [];
-    service.change$.subscribe((event) => changeEvents.push(event));
-
     service.init$(contextId);
     postman.incomingMessage$.next(
       createContextInitMessage(contextId, { hovered: false }),
     );
     sentMessages.length = 0;
+
+    const changeEvents: ContextChangeEvent[] = [];
+    service.change$.subscribe((event) => changeEvents.push(event));
 
     service.setValues(contextId, [{ key: 'hovered', value: true }], {
       sync: false,

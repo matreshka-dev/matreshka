@@ -83,11 +83,19 @@ export function isLoopingComponentAnimation(animation: Animation): boolean {
   return (animation as AnimationWithMeta).__componentAnimationLooping === true;
 }
 
+/** jsdom не реализует Web Animations API. */
+function readElementAnimations(element: HTMLElement): Animation[] {
+  if (typeof element.getAnimations !== 'function') {
+    return [];
+  }
+  return element.getAnimations();
+}
+
 /** Активные looping-анимации Matreshka на элементе. */
 export function getActiveLoopingComponentAnimations(
   element: HTMLElement,
 ): Animation[] {
-  return element.getAnimations().filter((animation) => {
+  return readElementAnimations(element).filter((animation) => {
     if (!isLoopingComponentAnimation(animation)) {
       return false;
     }
@@ -106,7 +114,7 @@ export function cancelLoopingComponentAnimations(element: HTMLElement): void {
 export function getActiveComponentAnimations(
   element: HTMLElement,
 ): Animation[] {
-  return element.getAnimations().filter((animation) => {
+  return readElementAnimations(element).filter((animation) => {
     if (!getComponentAnimationPurpose(animation)) {
       return false;
     }

@@ -10,7 +10,10 @@ import { createContextInitMessage } from '@matreshka/client-bff-protocol/message
 import { createContextValuesMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/context/context-values-message';
 import { isType } from '@matreshka/client-bff-protocol/messages/message';
 import { fetchFromObject } from '@matreshka/shared/utils/fetch-from-object';
-import { applyContextDiff } from '@matreshka/shared/utils/objects-diff';
+import {
+  applyContextDiff,
+  ContextDiffError,
+} from '@matreshka/shared/utils/objects-diff';
 import { parseContextPath } from '@matreshka/shared/utils/parse-context-path';
 import { replaceContextPlaceholders } from '@matreshka/shared/utils/replace-context-placeholders';
 import { setObjectProperty } from '@matreshka/shared/utils/set-object-property';
@@ -68,6 +71,11 @@ class Context {
         this.needSync = false;
         try {
           this.applyServerDiff(payload);
+        } catch (error) {
+          // Битый partial tree не должен рвать подписку и не меняет snapshot.
+          if (!(error instanceof ContextDiffError)) {
+            throw error;
+          }
         } finally {
           this.needSync = true;
         }

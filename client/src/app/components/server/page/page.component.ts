@@ -15,6 +15,7 @@ import {
   contextChangeAffectsRef,
   type ContextChangePayload,
 } from '../../../utils/collect-context-ref-dependencies';
+import { prepareText } from '../../../utils/prepare-text';
 import { EntryServerComponent } from '../entry-server-component';
 import { ServerComponentsListComponent } from '../server-components-list/server-components-list.component';
 import { readWindowVerticalScrollPayload } from '../utils/subscribe-throttled-scroll-report';
@@ -76,7 +77,7 @@ export class PageComponent
     if (!rawTitle) {
       return;
     }
-    this.title.setTitle(this.contextHub.replacePlaceholders(rawTitle));
+    this.title.setTitle(prepareText(rawTitle, this.contextHub));
   }
 
   private titleContextChangeAffects(payload: ContextChangePayload): boolean {

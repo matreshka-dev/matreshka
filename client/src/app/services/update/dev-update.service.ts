@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
-import { clientBffProtocolVersion } from '../../client-bff-protocol-version';
 import { WINDOW } from '../../tokens/window';
+import { clientBffProtocolVersion } from '../../version';
 import { ProtocolVersionDiff } from './protocol-version-diff';
 import { UpdateService } from './update.service';
 

@@ -12,6 +12,8 @@ import { ContextHubService } from '../../../services/context-hub.service';
 import { EnvironmentService } from '../../../services/environment.service';
 import { PostmanService } from '../../../services/postman.service';
 import { TestPostmanService } from '../../../services/tests/test-postman.service';
+import { DevUpdateService } from '../../../services/update/dev-update.service';
+import { UpdateService } from '../../../services/update/update.service';
 import { SERVER_COMPONENTS } from '../server-components-injection-token';
 import { FilePickerDependencies } from './file-picker-config';
 import { FilePickerComponent } from './file-picker.component';
@@ -25,9 +27,10 @@ describe('FilePickerComponent', () => {
   let config: FilePickerConfig;
 
   const configId = 'file-picker-test-id';
-  const OriginalURL = globalThis.URL;
 
   beforeEach(() => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:test-url');
+
     TestBed.configureTestingModule({
       imports: [FilePickerComponent],
       providers: [
@@ -51,14 +54,13 @@ describe('FilePickerComponent', () => {
           provide: PLATFORM,
           useClass: TestPlatform,
         },
+        DevUpdateService,
+        {
+          provide: UpdateService,
+          useExisting: DevUpdateService,
+        },
       ],
     });
-
-    globalThis.URL = {
-      ...OriginalURL,
-      createObjectURL: vi.fn(() => 'blob:test-url'),
-      revokeObjectURL: vi.fn(),
-    } as unknown as typeof URL;
 
     componentHub = TestBed.inject(ComponentHubService);
     platform = TestBed.inject(PLATFORM);
@@ -88,7 +90,7 @@ describe('FilePickerComponent', () => {
     if (config) {
       componentHub.deleteConfig(config);
     }
-    globalThis.URL = OriginalURL;
+    vi.restoreAllMocks();
   });
 
   it('регистрирует файл и шлёт select без upload', () => {
