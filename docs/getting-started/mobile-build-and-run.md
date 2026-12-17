@@ -49,6 +49,8 @@ WebView грузит живой dev-server вместо файлов из `dist`
 
 ### 1. Dev-server под платформу
 
+Без `--configuration=ios|android` `ng serve` по умолчанию собирает **browser** — в Cap WebView это неверная платформа (нет native plugins / другой `applicationId`).
+
 ```bash
 npx ng serve --configuration=ios
 # или
@@ -79,6 +81,17 @@ npx cap run android --url http://192.168.x.x:4200
 ### Когда live reload недостаточно
 
 После смены native-кода, плагинов, Podfile / Gradle — `npm run build:ios` / `build:android` + `cap sync` / `cap run` без `--url`. BLE на iOS Simulator не работает — только устройство.
+
+## `applicationId` на мобильных
+
+В handshake клиент передаёт `applicationId`. BFF и прикладной код часто фильтруют по нему маршруты, client settings, CORS, gateway `applicationIds` и т.п.
+
+| Среда             | Откуда берётся `applicationId`                                | Типичное значение                                              |
+| ----------------- | ------------------------------------------------------------- | -------------------------------------------------------------- |
+| Browser           | `window.location.host`                                        | `localhost:4200`                                               |
+| Cap iOS / Android | Capacitor `App.getInfo().id` (= `appId` в `capacitor.config`) | **`tmp.matreshka`** (значение по умолчанию в этом репозитории) |
+
+Это **не** `localhost:4200` и не URL live reload. Если приложение или BFF проверяет / фильтрует по `applicationId`, в allowlist нужно явно добавить Cap `appId` (по умолчанию `tmp.matreshka`), иначе типичный симптом — белый экран или «нет страницы» после успешного старта WebView. При смене `appId` в `capacitor.config.ts` обновляйте и native-проекты (`cap sync`), и списки на стороне BFF.
 
 ## Конфиг transport
 
