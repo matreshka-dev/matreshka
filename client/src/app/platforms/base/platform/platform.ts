@@ -17,7 +17,6 @@ import { ClientState } from '@matreshka/client-bff-protocol/types/client-state';
 import type { WebMcpToolConfig } from '@matreshka/client-bff-protocol/types/web-mcp-tool-config';
 import { parseContextPath } from '@matreshka/shared/utils/parse-context-path';
 import { filter, firstValueFrom, take } from 'rxjs';
-import { clientBffProtocolVersion } from '../../../client-bff-protocol-version';
 import { ServerComponent } from '../../../components/server/server-component';
 import type {
   Overlay,
@@ -34,7 +33,8 @@ import { MediaService } from '../../../services/media.service';
 import { PopupService } from '../../../services/popup.service';
 import { PostmanService } from '../../../services/postman.service';
 import { RecordingService } from '../../../services/recording.service';
-import { UpdateService } from '../../../services/update.service';
+import { ProtocolVersionDiff } from '../../../services/update/protocol-version-diff';
+import { UpdateService } from '../../../services/update/update.service';
 import { WINDOW } from '../../../tokens/window';
 import { applyFontsToDocument } from '../../../utils/app-fonts';
 import {
@@ -125,14 +125,12 @@ export abstract class Platform {
         if (!payload) {
           return;
         }
-        if (payload.protocolVersion !== clientBffProtocolVersion) {
-          console.log('[ClientUpdate] handshake protocolVersion mismatch', {
-            client: clientBffProtocolVersion,
-            server: payload.protocolVersion,
-          });
-          void this.updateService.handleProtocolVersionMismatch(
-            payload.protocolVersion,
-          );
+        // При ломающем отличии протокола settings не поймём — ждём обновления клиента.
+        // При совместимом работаем дальше, обновление подтянется в фоне.
+        const versionDiff = this.updateService.onHandshake(
+          payload.protocolVersion,
+        );
+        if (versionDiff === ProtocolVersionDiff.Breaking) {
           return;
         }
         if (!this.serverInstanceId) {
@@ -163,6 +161,8 @@ export abstract class Platform {
     ym(${counterId}, 'init', {webvisor:true, clickmap:true, ecommerce:"dataLayer", accurateTrackBounce:true, trackLinks:true});`;
           this.document.getElementsByTagName('head')[0].appendChild(scriptTag);
         }
+        // Settings применены — сборка рабочая (для OTA это сигнал сделать её основной).
+        this.updateService.onSettingsApplied(payload.protocolVersion);
         return;
       }
       if (isType(BffToClientType.AppReload)(message)) {

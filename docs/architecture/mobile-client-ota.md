@@ -1,97 +1,249 @@
-# Mobile client OTA (protocolVersion)
+# Обновление мобильного клиента «по воздуху» (OTA)
 
-**OTA** (Over-The-Air) — обновление web-бандла клиента «по воздуху»: без новой сборки из App Store / Google Play, прямо на устройстве.
+**OTA** (Over-The-Air) — обновление web-части приложения прямо на устройстве, без новой сборки в App Store / Google Play.
 
-На Capacitor iOS/Android bundled web-клиент в store — **bootstrap**: подключиться к BFF, прочитать `protocolVersion` в handshake и при mismatch подтянуть совместимый бандл с npm. Актуальный UI живёт в OTA-снимке на диске, пока не выйдет новый бинарник приложения.
+Matreshka на iOS и Android — это приложение Capacitor: нативная «оболочка» и WebView, в котором работает Angular-клиент. Web-часть (HTML, JS, CSS) можно заменить, не трогая оболочку. Этим и занимается OTA.
 
-Browser / PWA обновляется через Service Worker (см. handshake в [`protocol.md`](protocol.md)).
+## 1. Зачем это нужно
 
-## Зачем
+Приложение в сторе обновляется медленно: ревью, публикация, пользователь должен сам нажать «Обновить». А BFF может обновиться в любой момент и начать говорить с клиентом на новой версии протокола.
 
-Версии `@matreshka/bff` и `@matreshka/client-*` не обязаны совпадать; в рантайме сверяется только строка контракта `@matreshka/client-bff-protocol` (`protocolVersion`). Store-сборка клиента может отставать от BFF. OTA подтягивает `@matreshka/client-ios` или `@matreshka/client-android` с dist-tag `client-bff-protocol-<ver>` — ту же схему, что и ручная установка в [Обновление пакетов](../getting-started/updating.md).
+Поэтому клиент, встроенный в приложение из стора, — это **загрузчик**: он подключается к BFF, узнаёт версию протокола и при необходимости скачивает подходящую версию клиента. Актуальный интерфейс живёт в скачанной копии на диске, пока не выйдет новая версия приложения в сторе.
 
-## Handshake и mismatch
+В браузере и мини-приложениях (Telegram, MAX) ту же задачу решает Service Worker — см. [протокол / handshake](protocol.md#handshake).
 
-1. Клиент шлёт handshake со своим `protocolVersion`.
-2. BFF отвечает handshake со своим `protocolVersion` (из своей копии protocol-пакета). BFF версию клиента **не** проверяет.
-3. Клиент сравнивает строки. При равенстве — применяет settings. При **mismatch**:
-   - **iOS / Android (Capacitor):** JS вызывает `ClientUpdate.updateToProtocolVersion({ protocolVersion })`; весь OTA — в нативном плагине `@matreshka/capacitor-client-update`;
-   - **PWA:** `SwUpdate.checkForUpdate()` / reload или alert;
-   - **dev / без SW:** `window.alert`.
+## 2. Откуда берутся новые версии клиента
 
-Точка входа: `UpdateService.handleProtocolVersionMismatch` ← `Platform` на BFF handshake.
+Все сборки клиента публикуются в обычный npm:
 
-## Cap: config.json в bootstrap
+| Платформа | npm-пакет                   |
+| --------- | --------------------------- |
+| iOS       | `@matreshka/client-ios`     |
+| Android   | `@matreshka/client-android` |
 
-Production Angular **не** копирует `assets/config.json` в dist (`ignore` в `angular.json`), чтобы конфиг не попал в npm-пакет `@matreshka/client-*`.
+У каждой опубликованной сборки есть **dist-tag** — именованная метка в npm, указывающая на конкретную версию пакета. Скрипт публикации ставит метку `client-bff-protocol-<версия протокола>` на последний клиент, собранный с этой версией протокола. Поэтому по версии протокола BFF всегда можно найти подходящий клиент — без отдельного сервера обновлений.
 
-Для статичной Cap-сборки — `npm run build:<platform>`: `ng build` + inject config:
-
-```bash
-npm run build:ios       # или build:android
-npx cap run ios         # или android
+```mermaid
+flowchart LR
+  release["Релиз клиента (publish-packages)"] --> npmPkg["npm: @matreshka/client-ios@0.35.1"]
+  npmPkg --> tag["dist-tag client-bff-protocol-0.14.2"]
+  tag --> device["Устройство: GET .../client-bff-protocol-0.14.2"]
 ```
 
-Источник: `client/src/assets/config.json` → `dist/matreshka/browser/assets/config.json`. Публикация npm по-прежнему без inject.
+`assets/config.json` (адрес BFF и транспорт) в npm-пакет не входит: при обновлении он переносится из текущего клиента.
 
-Подробнее: [Сборка и запуск Android / iOS](../getting-started/mobile-build-and-run.md), [client/README.md](../../client/README.md).
+## 3. Виды обновлений
 
-## OTA (native plugin)
+При подключении BFF присылает handshake со своей версией протокола (`@matreshka/client-bff-protocol`). Клиент сравнивает её со своей по правилам npm:
 
-Плагин: [`client/plugins/client-update`](../../client/plugins/client-update) (`@matreshka/capacitor-client-update`).
+| Отличие                                          | Пример               | Что это значит                                 | Что делаем                                                                                       |
+| ------------------------------------------------ | -------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **Совпадение**                                   | `0.14.2` ↔ `0.14.2` | Клиент полностью понимает сервер               | Работаем. В фоне проверяем, нет ли более свежей сборки клиента (исправления без смены протокола) |
+| **Совместимое** — patch, или minor при major > 0 | `0.14.1` ↔ `0.14.3` | В протоколе что-то добавилось, старое работает | Работаем. В фоне скачиваем новую версию; если не получилось — попробуем при следующем запуске    |
+| **Ломающее** — major, или minor при major = 0    | `0.14.3` ↔ `0.15.0` | Клиент с сервером не договорится               | Settings не применяем. Скачиваем, пока не получится, и сразу перезагружаемся на новую версию     |
 
-JS передаёт только целевую `protocolVersion`. Нативный код (iOS Swift / Android Java):
+Пока major = 0, смена minor считается ломающей — так же, как диапазон npm `^0.14.0` не принимает `0.15.0`. Направление не важно: если сервер старее клиента, метка всё равно указывает на совместимую сборку, и клиент «обновится» на более старую.
 
-1. **Resolve:** `GET https://registry.npmjs.org/@matreshka%2fclient-{ios|android}/client-bff-protocol-<protocolVersion>` → `version` + `dist.tarball`.
-2. Прочитать текущий `assets/config.json` из активного web root (filesystem snapshot или android assets `public/`).
-3. **Download** `.tgz`.
-4. **Unpack:** gunzip + ustar → snapshot dir (срезать `package/`); config из пакета не брать.
-   - iOS: `Library/NoCloud/ionic_built_snapshots/client-ios-<pkgVersion>/`
-   - Android: `filesDir/ionic_built_snapshots/client-android-<pkgVersion>/`
-5. Записать сохранённый `assets/config.json`.
-6. `setServerBasePath` + persist + reload WebView.
-7. Удалить остальные каталоги в `ionic_built_snapshots/` — на диске остаётся только только что активированный snapshot.
-8. Ошибки — **бесконечный retry** с exponential backoff, без alert. Очистку старых снимков делаем только после успешного switch.
+```mermaid
+flowchart TD
+  handshake["Handshake от BFF"] --> compare{"Сравнить версии протокола"}
+  compare -->|Совпадают| applyEq["Применить settings"]
+  compare -->|Совместимое отличие| applyCompat["Применить settings"]
+  compare -->|Ломающее отличие| critical["Не применять settings"]
+  applyEq --> ready["markReady: сборка рабочая"]
+  applyCompat --> ready
+  ready --> optional["Через 5 с в фоне: download, одна попытка"]
+  optional --> nextLaunch["Готово: включить при следующем запуске"]
+  critical --> criticalDownload["download до успеха"]
+  criticalDownload --> applyNow["Готово: включить сразу"]
+```
+
+## 4. Полный путь обновления
 
 ```mermaid
 sequenceDiagram
-  participant JS as UpdateService
-  participant Plugin as CapClientUpdate
-  participant Npm as registry.npmjs.org
-  JS->>JS: compare protocolVersion
-  alt mismatch on iOS or Android
-    JS->>Plugin: updateToProtocolVersion
-    loop until success
-      Plugin->>Npm: resolve dist-tag + download tgz
-      Plugin->>Plugin: unpack snapshot preserve config
-      Plugin->>Plugin: setServerBasePath persist reload
+  participant P as Platform
+  participant U as NativeUpdateService
+  participant N as Плагин ClientUpdate
+  participant R as registry.npmjs.org
+  P->>U: onHandshake(версия BFF)
+  alt Ломающее отличие
+    U->>N: download(critical = true)
+    loop пока не получится
+      N->>R: какой клиент под этой меткой?
+      N->>R: скачать .tgz
     end
-  else mismatch elsewhere
-    JS->>JS: alert or SW
+    N-->>U: VERSION_READY
+    U->>N: applyNow
+    N->>N: WebView открывает новый бандл (временно)
+  else Совпадение или совместимое отличие
+    P->>P: применить settings
+    P->>U: onSettingsApplied
+    U->>N: markReady
+    U->>N: download(critical = false), через 5 с
+    N->>R: какой клиент под этой меткой?
+    alt та же версия
+      N-->>U: NO_UPDATE
+    else новая версия
+      N->>R: скачать .tgz
+      N-->>U: VERSION_READY
+      U->>N: applyOnNextLaunch
+    end
   end
 ```
 
-## Жизненный цикл web root
+## 5. Что происходит на устройстве
 
-Bundle web assets (Cap `public/`) **read-only**. OTA пишет только в writable app storage.
+Одна попытка скачивания (`download`):
 
-### Сразу после скачивания
+1. **Узнать версию.** Запрос `GET <registry>/@matreshka%2fclient-ios/client-bff-protocol-<версия>` возвращает номер версии пакета, ссылку на архив и его хэш (`dist.integrity`).
+2. **Сравнить с текущей.** Если в npm та же версия, что запущена сейчас, — событие `NO_UPDATE`, качать нечего.
+3. **Скачать архив** `.tgz` и сверить его **sha512** с `dist.integrity`. Не совпало — файл повреждён или подменён, ставить его нельзя.
+4. **Распаковать** gzip и tar во временную папку `client-ios-<версия>.tmp`. Распаковка строгая: неизвестный формат записи, обрезанный архив или путь, ведущий за пределы папки (`../`), — ошибка.
+5. **Перенести `assets/config.json`** из текущего клиента.
+6. **Переименовать** временную папку в `client-ios-<версия>`. Переименование мгновенное, поэтому папка без `.tmp` всегда целая.
 
-Asset handler переключается на snapshot; reload грузит уже новый бандл с matching `protocolVersion`.
+Скачанные версии лежат здесь:
 
-### Cold start того же бинарника
+| Платформа | Папка                                                        |
+| --------- | ------------------------------------------------------------ |
+| iOS       | `Library/NoCloud/ionic_built_snapshots/client-ios-<версия>/` |
+| Android   | `files/ionic_built_snapshots/client-android-<версия>/`       |
 
-Cap восстанавливает persisted `serverBasePath` до загрузки WebView (iOS — через `ionic_built_snapshots/<lastPathComponent>`; Android — полный absolute path из SharedPreferences). Повторное скачивание не нужно, пока BFF на том же контракте.
+```text
+ionic_built_snapshots/
+├── client-ios-0.35.0/        ← основной (сохранён в настройках Capacitor)
+├── client-ios-0.35.1/        ← скачан, ожидает следующего запуска
+└── client-ios-0.35.2.tmp/    ← идёт распаковка
+```
 
-### Новый бинарник из магазина
+Бандл внутри самого приложения (`public/`) только для чтения — OTA его не трогает, а лишь переключает WebView на другую папку (`serverBasePath` — путь, из которого Capacitor раздаёт файлы в WebView).
 
-Смена version name/code: Cap **обнуляет** persisted path. Стартует снова bundled bootstrap из store. При mismatch OTA повторяется; `config.json` снова из bundled assets (после inject при сборке).
+## 6. События и стратегия в JS
 
-Так store-релиз не тащит старый web поверх нового native/плагинов.
+Нативный плагин только скачивает и готовит бандл. **Когда его включать, решает JS** (`NativeUpdateService.chooseApplyMode`). Сейчас правило такое: ломающее обновление — сразу, остальные — при следующем запуске. Позже стратегию сможет присылать BFF.
+
+API плагина `@matreshka/capacitor-client-update` ([`client/plugins/client-update`](../../client/plugins/client-update)):
+
+| Метод               | Что делает                                                                                               |
+| ------------------- | -------------------------------------------------------------------------------------------------------- |
+| `download`          | Найти, скачать, проверить, распаковать. Повторный вызов во время скачивания присоединяется к уже идущему |
+| `applyNow`          | Сразу открыть скачанный бандл в WebView (временно)                                                       |
+| `applyOnNextLaunch` | Открыть скачанный бандл при следующем холодном старте (тоже временно)                                    |
+| `markReady`         | Текущий бандл рабочий: сделать его основным и удалить остальные                                          |
+
+События `updateEvent`:
+
+| Событие                       | Когда                                                               |
+| ----------------------------- | ------------------------------------------------------------------- |
+| `VERSION_DETECTED`            | В npm нашлась новая версия, начинаем скачивать                      |
+| `VERSION_READY`               | Новая версия скачана и проверена                                    |
+| `NO_UPDATE`                   | Запущена уже последняя версия                                       |
+| `VERSION_INSTALLATION_FAILED` | Попытка не удалась: `errorCode`, `errorMessage`, `attempt`, `fatal` |
+
+`fatal: true` — в этом запуске попыток больше не будет; `false` — натив сам повторит. Тот же код ошибки приходит в `error.code`, если отклонён promise `download`.
+
+Коды ошибок (`ClientUpdateErrorCode`, одинаковые в TS, Swift и Java):
+
+| Код                  | Что случилось                                          | Что делать                                          |
+| -------------------- | ------------------------------------------------------ | --------------------------------------------------- |
+| `NETWORK`            | Нет сети, таймаут, DNS                                 | Ждать сеть; критичное обновление повторится само    |
+| `REGISTRY_HTTP`      | npm ответил 5xx или неожиданным статусом               | Обычно временно; повторится                         |
+| `TAG_NOT_FOUND`      | Нет метки `client-bff-protocol-<версия>` (404)         | Опубликовать клиент под эту версию протокола        |
+| `INVALID_METADATA`   | В ответе npm нет `version`, `tarball` или `integrity`  | Проверить публикацию пакета / зеркало реестра       |
+| `DOWNLOAD_HTTP`      | Ошибка HTTP при скачивании архива                      | Проверить доступность `dist.tarball`                |
+| `INTEGRITY_MISMATCH` | Хэш архива не совпал                                   | Повреждение в пути (прокси, зеркало); повторится    |
+| `CORRUPT_ARCHIVE`    | Битый gzip/tar, нет `index.html`                       | Проверить содержимое опубликованного пакета         |
+| `UNSAFE_PATH`        | Путь в архиве выходит за папку снимка                  | Пакет собран неправильно или подменён               |
+| `STORAGE`            | Не удалось записать / переименовать (нет места и т.п.) | Освободить место на устройстве                      |
+| `CONFIG_MISSING`     | Нет текущего `assets/config.json`                      | Собрать приложение через `npm run build:<platform>` |
+| `APPLY_FAILED`       | Не удалось переключить WebView                         | Смотреть нативные логи                              |
+| `NOTHING_TO_APPLY`   | `applyNow` / `applyOnNextLaunch` без скачанного бандла | Ошибка в логике JS                                  |
+| `INVALID_ARGUMENT`   | Неверные аргументы вызова                              | Ошибка в логике JS                                  |
+| `UNKNOWN`            | Всё остальное                                          | Смотреть нативные логи                              |
+
+## 7. Временный и основной бандл
+
+Скачанный бандл может оказаться сломанным: белый экран, падение при старте. Чтобы такой бандл не застрял в приложении навсегда, новый бандл сначала **временный**.
+
+- `applyNow` и `applyOnNextLaunch` открывают бандл, но **не сохраняют** путь к нему. Capacitor при следующем запуске по-прежнему откроет прежний основной бандл (или встроенный в приложение).
+- Когда новый бандл получил handshake и применил settings от BFF, JS вызывает `markReady`. Только тогда путь сохраняется — бандл становится **основным**, а остальные снимки удаляются.
+- Если до `markReady` приложение упало, было закрыто или не дождалось settings (нет сети, BFF недоступен), следующий запуск будет со старым основным бандлом, и обновление начнётся заново. Сломанная версия будет скачиваться повторно, пока в npm не появится исправленная, но основной никогда не станет.
+
+Как работает `applyOnNextLaunch`: плагины загружаются раньше, чем Capacitor читает сохранённый путь и открывает WebView. При старте плагин подкладывает путь ожидающего снимка в настройки Capacitor, а сразу после открытия WebView возвращает прежнее значение. Так новый бандл открывается без лишней перезагрузки, но основным не становится. Отметка «ожидающий» одноразовая.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Downloaded: download
+  Downloaded --> Pending: applyOnNextLaunch
+  Downloaded --> Temporary: applyNow
+  Pending --> Temporary: холодный старт
+  Temporary --> Main: markReady
+  Temporary --> Dropped: закрытие или падение без markReady
+  Pending --> Dropped: новая версия приложения из стора
+  Main --> Dropped: markReady другой версии
+  Dropped --> [*]
+```
+
+## 8. Повторы и сеть
+
+- **Ломающее отличие** — без обновления приложение не работает, поэтому повторяем до успеха: пауза между попытками растёт 2 → 4 → … → 60 секунд. При смене подключения (другая сеть, включился или выключился VPN, сеть стала рабочей) попытка делается сразу, не дожидаясь паузы. Повторяются любые ошибки, включая `TAG_NOT_FOUND`: BFF мог выйти раньше, чем опубликован клиент.
+- **Совместимое отличие и совпадение** — одна попытка в фоне через 5 секунд после применения settings, с низким приоритетом, чтобы не замедлять запуск. Не получилось — следующая попытка при следующем запуске.
+- Повторный вызов `download`, пока скачивание идёт, не запускает второе, а ждёт первого. Критичный вызов переводит идущее мягкое скачивание в режим «до успеха».
+
+## 9. Новая версия приложения из стора
+
+При смене версии бинарника (version name / code) Capacitor сам сбрасывает сохранённый путь. Стартует встроенный в новую версию клиент, ожидающий бандл от старой версии отбрасывается. Если встроенный клиент не совпадает с BFF, OTA отработает заново. Так старый web не открывается поверх нового нативного кода и плагинов.
+
+## 10. Безопасность
+
+- **Целостность.** sha512 архива сверяется с `dist.integrity` из npm. Это защищает от повреждения и подмены файла по дороге (прокси, CDN, зеркало), но не от того, кто может публиковать в npm: хэш приходит из того же реестра. Защиту от угнанного npm-аккаунта дала бы только подпись бандла своим ключом.
+- **Path traversal.** Пути из архива нормализуются и обязаны оставаться внутри папки снимка.
+- **Транспорт.** Только HTTPS (ATS на iOS; на Android пользовательские сертификаты по умолчанию не доверяются).
+- **Кто может выпустить обновление:** тот, у кого есть права публикации `@matreshka/client-*` в npm (или в настроенном зеркале).
+
+Адрес реестра по умолчанию — `https://registry.npmjs.org`. Его можно заменить на зеркало в `capacitor.config.ts`:
+
+```ts
+plugins: {
+  ClientUpdate: {
+    registryUrl: 'https://npm.example.com',
+  },
+},
+```
+
+## 11. Диагностика
+
+**Логи.** Нативный код пишет и в системный лог (Xcode / Logcat, источник `ClientUpdate`), и в JS-консоль WebView с префиксом `[ClientUpdate:native]` — через отдельный плагин `@matreshka/capacitor-native-log` ([`client/plugins/native-log`](../../client/plugins/native-log)). Сообщения, появившиеся до загрузки страницы (холодный старт, переключение бандла), копятся в буфере и выводятся, как только JS подписался. JS-логи OTA — с префиксом `[ClientUpdate]`.
+
+**Сбросить скачанные версии** — удалить приложение или очистить его данные. После этого откроется встроенный клиент.
+
+**Частые проблемы:**
+
+| Симптом                                            | Причина                                                                                  |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `TAG_NOT_FOUND` в логах, приложение не работает    | Под версию протокола BFF не опубликован клиент — выпустите клиент с этой версией         |
+| Обновление скачивается при каждом запуске          | Новый бандл не дошёл до `markReady`: падает или не получает settings — смотрите его логи |
+| `CONFIG_MISSING`                                   | Приложение собрано без `assets/config.json` — используйте `npm run build:<platform>`     |
+| После обновления из стора снова скачивается клиент | Ожидаемо: встроенный клиент новой версии не совпадает с BFF                              |
+
+## Где код
+
+| Часть                   | Путь                                                                                                                       |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Сравнение версий        | [`client/src/app/services/update/protocol-version-diff.ts`](../../client/src/app/services/update/protocol-version-diff.ts) |
+| Стратегия (iOS/Android) | [`client/src/app/services/update/native-update.service.ts`](../../client/src/app/services/update/native-update.service.ts) |
+| Service Worker (web)    | [`client/src/app/services/update/sw-update.service.ts`](../../client/src/app/services/update/sw-update.service.ts)         |
+| Нативный плагин         | [`client/plugins/client-update`](../../client/plugins/client-update)                                                       |
+| Нативные логи           | [`client/plugins/native-log`](../../client/plugins/native-log)                                                             |
+
+Реализация `UpdateService` выбирается на этапе сборки: каждый `client/src/app/platforms/targets/<платформа>/platform-provider.ts` подключает свою (через `fileReplacements` в `angular.json`). В мобильный бандл не попадает Service Worker, в web-бандл — OTA-плагин.
+
+TS-часть плагинов собирается командой `npm run build` в папке плагина; результат (`dist/`) хранится в репозитории.
 
 ## Связанные документы
 
 - [Протокол / handshake](protocol.md)
 - [Политика версий](../reference/versioning.md)
 - [Обновление пакетов](../getting-started/updating.md)
-- [Клиент из npm](../getting-started/client-from-npm.md)
+- [Сборка и запуск Android / iOS](../getting-started/mobile-build-and-run.md)

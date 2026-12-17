@@ -20,6 +20,7 @@ dependencies {
     implementation project(':capgo-capacitor-bluetooth-low-energy')
     implementation project(':capgo-capacitor-file-opener')
     implementation project(':matreshka-capacitor-client-update')
+    implementation project(':matreshka-capacitor-native-log')
 
 }
 

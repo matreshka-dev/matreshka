@@ -111,7 +111,7 @@ npm view @matreshka/bff dist-tags
 
 У BFF-приложения и у `@matreshka/client-*` одна версия контракта; handshake проходит, settings применяются.
 
-На Capacitor iOS/Android при mismatch `protocolVersion` нативный плагин скачивает совместимый `@matreshka/client-ios` / `@matreshka/client-android` по dist-tag — см. [Mobile client OTA](../architecture/mobile-client-ota.md).
+На Capacitor iOS/Android нативный плагин скачивает совместимый `@matreshka/client-ios` / `@matreshka/client-android` по dist-tag: обязательно — при ломающем отличии `protocolVersion`, в фоне — при совместимом отличии или новой сборке клиента под ту же версию протокола. См. [Mobile client OTA](../architecture/mobile-client-ota.md).
 
 ## Что дальше
 

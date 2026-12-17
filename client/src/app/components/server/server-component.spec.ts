@@ -12,6 +12,7 @@ import {
   type ComponentClickMessage,
   createComponentClickMessage,
 } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-click-message';
+import { withHandlers } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-interaction-message';
 import {
   type ComponentLeaveMessage,
   createComponentLeaveMessage,
@@ -24,6 +25,7 @@ import { ComponentHubService } from '../../services/component-hub.service';
 import { ContextHubService } from '../../services/context-hub.service';
 import { PostmanService } from '../../services/postman.service';
 import { TestPostmanService } from '../../services/tests/test-postman.service';
+import { SERVER_COMPONENT_WRAPPER_COMPONENT } from '../../tokens/server-component-wrapper-component';
 import { ServerComponent } from './server-component';
 import {
   ComponentDependencies,
@@ -81,6 +83,10 @@ describe('ServerComponent (abstract базовый компонент)', () => {
         {
           provide: PLATFORM,
           useClass: TestPlatform,
+        },
+        {
+          provide: SERVER_COMPONENT_WRAPPER_COMPONENT,
+          useValue: class {},
         },
       ],
     });
@@ -140,7 +146,7 @@ describe('ServerComponent (abstract базовый компонент)', () => {
       });
     });
 
-    it('не дублирует flexItem на хосте, если overlays рендерятся в wrapper', () => {
+    it('задаёт stretch flex на хосте, если overlays рендерятся в wrapper', () => {
       config.class = ServerComponentClass.Stack;
       config.properties = {
         flexItem: { basis: { value: 200, unit: DimensionalUnit.Px } },
@@ -159,6 +165,9 @@ describe('ServerComponent (abstract базовый компонент)', () => {
       component.calculateStyles();
 
       expect(component.componentStyles).toEqual({
+        'flex-basis': '0%',
+        'flex-grow': 1,
+        'flex-shrink': 1,
         'text-align': undefined,
       });
     });
@@ -348,7 +357,7 @@ describe('ServerComponent (abstract базовый компонент)', () => {
       };
 
       component.interact('click', (handlers) =>
-        createComponentClickMessage(component.id()).setHandlers(handlers),
+        withHandlers(createComponentClickMessage(component.id()), handlers),
       );
 
       expect(sentMessages).toHaveLength(1);
@@ -369,7 +378,7 @@ describe('ServerComponent (abstract базовый компонент)', () => {
       expect(() => component.interact('click', factory)).not.toThrow();
 
       expect(errorSpy).toHaveBeenCalledWith(
-        'Unknown component interaction = unknown-interaction',
+        'Unknown interaction = unknown-interaction',
       );
 
       errorSpy.mockRestore();
@@ -400,9 +409,10 @@ describe('ServerComponent (abstract базовый компонент)', () => {
       postman.outcomingMessage$.subscribe((msg) => sentMessages.push(msg));
 
       config.interactions = {};
+      HTMLElement.prototype.getAnimations = () => [];
 
       component.interact('leave', (handlers) =>
-        createComponentLeaveMessage(component.id()).setHandlers(handlers),
+        withHandlers(createComponentLeaveMessage(component.id()), handlers),
       );
 
       expect(sentMessages).toHaveLength(1);

@@ -1,0 +1,32 @@
+{
+  "name": "@matreshka/capacitor-native-log",
+  "version": "0.1.0",
+  "description": "Forwards native plugin logs of Matreshka Capacitor client to JS console",
+  "main": "dist/esm/index.js",
+  "module": "dist/esm/index.js",
+  "types": "dist/esm/index.d.ts",
+  "files": [
+    "android/src/main/",
+    "android/build.gradle",
+    "dist/",
+    "ios/Sources",
+    "Package.swift"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "author": "Matreshka",
+  "license": "CC-BY-NC-4.0",
+  "peerDependencies": {
+    "@capacitor/core": ">=9.0.0"
+  },
+  "capacitor": {
+    "ios": {
+      "src": "ios"
+    },
+    "android": {
+      "src": "android"
+    }
+  },
+  "private": true
+}

@@ -5,6 +5,8 @@
 /tmp
 /out-tsc
 /bazel-out
+/plugins/*/android/build
+/plugins/*/.build
 
 # Node
 /node_modules

@@ -81,12 +81,12 @@ describe('webauthn utils', () => {
       expect(messages.length).toBe(1);
     });
 
-    expect(messages[0]).toBeInstanceOf(
-      PlatformWebAuthnCreateCredentialSuccessMessage,
+    const success =
+      messages[0] as PlatformWebAuthnCreateCredentialSuccessMessage;
+    expect(success.type).toBe(
+      ClientToBffType.PlatformWebAuthnCreateCredentialSuccess,
     );
-    expect(
-      (messages[0] as PlatformWebAuthnCreateCredentialSuccessMessage).target,
-    ).toBe(scope);
+    expect(success.target).toBe(scope);
   });
 
   it('createWebAuthnCredential throws when unsupported', async () => {
@@ -129,7 +129,8 @@ describe('webauthn utils', () => {
       expect(messages.length).toBe(1);
     });
 
-    expect(messages[0].type).toBe(ClientToBffType.Error);
-    expect((messages[0] as ErrorMessage).payload.message).toBe('cancelled');
+    const error = messages[0] as ErrorMessage;
+    expect(error.type).toBe(ClientToBffType.Error);
+    expect(error.payload.message).toBe('cancelled');
   });
 });

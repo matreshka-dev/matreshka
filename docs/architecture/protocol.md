@@ -155,7 +155,12 @@ BFF отвечает своим `handshake`:
 - `protocolVersion` на BFF подставляется конструктором `HandshakeMessage` из той же npm-версии protocol, что и у BFF;
 - `settings` задают общую конфигурацию приложения.
 
-Если `protocolVersion` в BFF handshake **не совпадает** с версией protocol у клиента, клиент не применяет settings: на Capacitor iOS/Android — native OTA (Over-The-Air) с npm ([mobile-client-ota](mobile-client-ota.md)); для PWA — `SwUpdate.checkForUpdate()` и reload после `VERSION_READY`; если обновления нет (или dev) — `window.alert` с ошибкой несовместимости.
+Клиент сравнивает `protocolVersion` из BFF handshake со своей версией по правилам npm:
+
+- **совпадает** или отличается **совместимо** (patch; minor при major > 0) — settings применяются, клиент работает; обновление клиента ищется в фоне;
+- отличается **ломающе** (major; minor при major = 0) — settings не применяются, клиент обязательно обновляется.
+
+Обновление: на Capacitor iOS/Android — native OTA (Over-The-Air) с npm ([mobile-client-ota](mobile-client-ota.md)); для PWA и мини-приложений — `SwUpdate.checkForUpdate()` и reload после `VERSION_READY`; если при ломающем отличии обновления нет (или dev) — `window.alert` с ошибкой несовместимости.
 
 При **reconnect** (`?token=...`) клиентский `handshake` не отправляется — BFF отвечает `app-reconnect-info` или `app-reload`.
 

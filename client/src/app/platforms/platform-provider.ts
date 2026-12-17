@@ -1,1 +1,1 @@
-export { platformProvider } from './targets/browser/platform-provider';
+export { platformProviders } from './targets/browser/platform-provider';

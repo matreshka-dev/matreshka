@@ -38,3 +38,6 @@ project(':capgo-capacitor-file-opener').projectDir = new File('../../node_module
 
 include ':matreshka-capacitor-client-update'
 project(':matreshka-capacitor-client-update').projectDir = new File('../plugins/client-update/android')
+
+include ':matreshka-capacitor-native-log'
+project(':matreshka-capacitor-native-log').projectDir = new File('../plugins/native-log/android')

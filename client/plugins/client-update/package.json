@@ -1,6 +1,6 @@
 {
   "name": "@matreshka/capacitor-client-update",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Native OTA update for Matreshka Capacitor client (iOS / Android)",
   "main": "dist/esm/index.js",
   "module": "dist/esm/index.js",
@@ -12,10 +12,14 @@
     "ios/Sources",
     "Package.swift"
   ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
   "author": "Matreshka",
   "license": "CC-BY-NC-4.0",
   "peerDependencies": {
-    "@capacitor/core": ">=9.0.0"
+    "@capacitor/core": ">=9.0.0",
+    "@matreshka/capacitor-native-log": "*"
   },
   "capacitor": {
     "ios": {

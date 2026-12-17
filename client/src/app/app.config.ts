@@ -2,7 +2,6 @@ import {
   APP_INITIALIZER,
   ApplicationConfig,
   inject,
-  isDevMode,
   provideZonelessChangeDetection,
 } from '@angular/core';
 import {
@@ -14,7 +13,6 @@ import {
 } from '@angular/router';
 
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import { provideServiceWorker } from '@angular/service-worker';
 import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/server-component-class';
 import { combineLatestWith } from 'rxjs';
 import { routes } from './app.routes';
@@ -82,9 +80,7 @@ import { ServerComponentsListComponent } from './components/server/server-compon
 import { StackDependencies } from './components/server/stack/stack-config';
 import { StackComponent } from './components/server/stack/stack.component';
 import { PLATFORM } from './platforms/base/platform';
-import { platformProvider } from './platforms/platform-provider';
-import { AndroidPlatform } from './platforms/targets/android';
-import { IosPlatform } from './platforms/targets/ios';
+import { platformProviders } from './platforms/platform-provider';
 import { EnvironmentService } from './services/environment.service';
 import { SERVER_COMPONENT_WRAPPER_COMPONENT } from './tokens/server-component-wrapper-component';
 import { SERVER_COMPONENTS_LIST_COMPONENT } from './tokens/server-components-list-component';
@@ -277,7 +273,7 @@ export const appConfig: ApplicationConfig = {
       }),
     ),
     // withFetch() // Если включить, то отвалится HttpEventType.UploadProgress
-    platformProvider,
+    ...platformProviders,
     {
       provide: APP_INITIALIZER,
       useFactory: () => {
@@ -288,17 +284,5 @@ export const appConfig: ApplicationConfig = {
       multi: true,
     },
     provideHttpClient(withXhr()),
-    provideServiceWorker('ngsw-worker.js', {
-      // В нативных приложениях SW не нужен: билд матрёшки обновляется вместе с приложением.
-      enabled: !isNativeMobileApp() && !isDevMode(),
-      registrationStrategy: 'registerImmediately',
-    }),
   ],
 };
-
-/** Android/iOS-сборка: platform-provider подменяется через fileReplacements. */
-function isNativeMobileApp() {
-  // useClass типизирован как BrowserPlatform — сравнение с Android/iOS без unknown не проходит.
-  const useClass: unknown = platformProvider.useClass;
-  return useClass === AndroidPlatform || useClass === IosPlatform;
-}

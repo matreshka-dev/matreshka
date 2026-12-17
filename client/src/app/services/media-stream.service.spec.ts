@@ -48,10 +48,8 @@ describe('MediaStreamService', () => {
     await vi.waitFor(() => expect(next).toHaveBeenCalled());
     expect(getUserMedia).toHaveBeenCalledWith({ audio: true });
     expect(host.getStream('media-stream-1')).toBe(stream);
-    expect(next.mock.calls[0][0]).toBeInstanceOf(
-      PlatformMediaStreamSuccessMessage,
-    );
     const success = next.mock.calls[0][0] as PlatformMediaStreamSuccessMessage;
+    expect(success.type).toBe(ClientToBffType.PlatformMediaStreamSuccess);
     expect(success.payload).toEqual({
       streamId: 'media-stream-1',
       tracks: [

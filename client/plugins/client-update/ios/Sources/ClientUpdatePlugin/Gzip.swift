@@ -1,84 +1,66 @@
 import Compression
 import Foundation
 
-enum GzipError: Error {
-  case invalidHeader
-  case inflateFailed
-}
-
+/// Распаковка gzip (`.tgz` из npm).
+///
+/// Встроенный Compression framework умеет только «сырой» deflate, поэтому
+/// gzip-заголовок (10+ байт в начале) и хвост (8 байт в конце) разбираем сами.
+/// В хвосте записан размер распакованных данных — выделяем буфер ровно под него
+/// и проверяем, что распаковалось ровно столько: так обрезанный или битый архив
+/// не пройдёт незамеченным.
 enum Gzip {
-  /// Распаковка gzip (npm .tgz) через Compression framework.
+  /// Бандл весит около мегабайта; больше — явно что-то не то.
+  private static let maxUnpackedSize = 256 * 1024 * 1024
+
   static func gunzip(_ data: Data) throws -> Data {
-    guard data.count >= 10,
-          data[0] == 0x1f,
-          data[1] == 0x8b,
-          data[2] == 0x08
-    else {
-      throw GzipError.invalidHeader
+    let bytes = [UInt8](data)
+    guard bytes.count >= 18, bytes[0] == 0x1f, bytes[1] == 0x8b, bytes[2] == 0x08 else {
+      throw corrupt("not a gzip file")
     }
 
+    // Пропускаем необязательные поля заголовка, отмеченные флагами.
+    let flags = bytes[3]
     var offset = 10
-    let flags = data[3]
-    if flags & 0x04 != 0 {
-      guard offset + 2 <= data.count else { throw GzipError.invalidHeader }
-      let xlen = Int(data[offset]) | (Int(data[offset + 1]) << 8)
-      offset += 2 + xlen
+    if flags & 0x04 != 0 {  // FEXTRA: 2 байта длины + данные
+      guard offset + 2 <= bytes.count else { throw corrupt("truncated header") }
+      offset += 2 + (Int(bytes[offset]) | Int(bytes[offset + 1]) << 8)
     }
-    if flags & 0x08 != 0 {
-      while offset < data.count, data[offset] != 0 {
-        offset += 1
-      }
-      offset += 1
-    }
-    if flags & 0x10 != 0 {
-      while offset < data.count, data[offset] != 0 {
-        offset += 1
-      }
-      offset += 1
-    }
-    if flags & 0x02 != 0 {
-      offset += 2
-    }
-    guard offset + 8 <= data.count else { throw GzipError.invalidHeader }
+    if flags & 0x08 != 0 { offset = try skipZeroTerminated(bytes, from: offset) }  // FNAME
+    if flags & 0x10 != 0 { offset = try skipZeroTerminated(bytes, from: offset) }  // FCOMMENT
+    if flags & 0x02 != 0 { offset += 2 }  // FHCRC
+    guard offset + 8 <= bytes.count else { throw corrupt("truncated header") }
 
-    // ISIZE — uncompressed size mod 2^32 (little-endian), last 4 bytes of trailer
-    let isize =
-      Int(data[data.count - 4])
-      | (Int(data[data.count - 3]) << 8)
-      | (Int(data[data.count - 2]) << 16)
-      | (Int(data[data.count - 1]) << 24)
+    // ISIZE — размер распакованных данных (последние 4 байта, little-endian).
+    let n = bytes.count
+    let expectedSize =
+      Int(bytes[n - 4]) | Int(bytes[n - 3]) << 8 | Int(bytes[n - 2]) << 16 | Int(bytes[n - 1]) << 24
+    guard expectedSize > 0, expectedSize <= maxUnpackedSize else {
+      throw corrupt("unexpected unpacked size \(expectedSize)")
+    }
 
-    let deflate = data.subdata(in: offset..<(data.count - 8))
-    return try inflateRawDeflate(deflate, estimatedSize: max(isize, deflate.count * 4))
+    let deflateRange = offset..<(n - 8)
+    // +1 байт: если распакуется больше ожидаемого, мы это увидим.
+    var output = [UInt8](repeating: 0, count: expectedSize + 1)
+    let decoded = bytes[deflateRange].withUnsafeBufferPointer { src in
+      output.withUnsafeMutableBufferPointer { dst in
+        compression_decode_buffer(
+          dst.baseAddress!, dst.count, src.baseAddress!, src.count, nil, COMPRESSION_ZLIB)
+      }
+    }
+    guard decoded == expectedSize else {
+      throw corrupt("unpacked \(decoded) bytes, expected \(expectedSize)")
+    }
+    return Data(output[0..<decoded])
   }
 
-  private static func inflateRawDeflate(_ deflate: Data, estimatedSize: Int) throws -> Data {
-    var dstSize = max(estimatedSize, 64 * 1024)
-    for _ in 0..<4 {
-      var destination = Data(count: dstSize)
-      let decoded: Int = try destination.withUnsafeMutableBytes { dstRaw in
-        try deflate.withUnsafeBytes { srcRaw in
-          guard let dst = dstRaw.bindMemory(to: UInt8.self).baseAddress,
-                let src = srcRaw.bindMemory(to: UInt8.self).baseAddress
-          else {
-            throw GzipError.inflateFailed
-          }
-          return compression_decode_buffer(
-            dst,
-            dstSize,
-            src,
-            deflate.count,
-            nil,
-            COMPRESSION_ZLIB
-          )
-        }
-      }
-      if decoded > 0 {
-        destination.removeSubrange(decoded..<destination.count)
-        return destination
-      }
-      dstSize *= 2
-    }
-    throw GzipError.inflateFailed
+  private static func skipZeroTerminated(_ bytes: [UInt8], from start: Int) throws -> Int {
+    var offset = start
+    while offset < bytes.count, bytes[offset] != 0 { offset += 1 }
+    guard offset < bytes.count else { throw corrupt("truncated header") }
+    return offset + 1
+  }
+
+  private static func corrupt(_ message: String) -> ClientUpdateError {
+    ClientUpdateError(.corruptArchive, "gzip: \(message)")
   }
 }

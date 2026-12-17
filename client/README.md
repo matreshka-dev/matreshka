@@ -75,4 +75,4 @@ Service Worker включается только для платформ `browse
 
 ### Capacitor (Android / iOS)
 
-Команды `cap sync` / `cap run` и live reload через `ng serve` + `--url` — в [документации](../docs/getting-started/mobile-build-and-run.md). Статичный бандл: `npm run build:ios` / `npm run build:android`, затем `npx cap run ios|android`. OTA (Over-The-Air) при mismatch `protocolVersion` (native iOS/Android, плагин `@matreshka/capacitor-client-update`): [mobile-client-ota](../docs/architecture/mobile-client-ota.md).
+Команды `cap sync` / `cap run` и live reload через `ng serve` + `--url` — в [документации](../docs/getting-started/mobile-build-and-run.md). Статичный бандл: `npm run build:ios` / `npm run build:android`, затем `npx cap run ios|android`. OTA (Over-The-Air) обновление клиента из npm (native iOS/Android, плагины `@matreshka/capacitor-client-update` и `@matreshka/capacitor-native-log` в `plugins/`): [mobile-client-ota](../docs/architecture/mobile-client-ota.md).

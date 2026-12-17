@@ -90,13 +90,9 @@ describe('LocalFileService', () => {
       loaded: 50,
       total: 100,
     });
-    expect(next.mock.calls[0][0]).toBeInstanceOf(
-      LocalFileUploadProgressMessage,
-    );
-    expect(
-      (next.mock.calls[0][0] as LocalFileUploadProgressMessage).payload
-        .progress,
-    ).toBe(50);
+    const progress = next.mock.calls[0][0] as LocalFileUploadProgressMessage;
+    expect(progress.type).toBe(ClientToBffType.LocalFileUploadProgress);
+    expect(progress.payload.progress).toBe(50);
 
     lastEvents$!.next({
       type: HttpEventType.Response,

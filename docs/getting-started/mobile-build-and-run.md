@@ -23,7 +23,9 @@ npx cap run ios
 
 Для отладки без минификации: `--configuration=ios,development` (в development `config.json` уже входит в assets; inject не нужен).
 
-OTA (Over-The-Air) web-бандла при несовпадении `protocolVersion` с BFF (native iOS/Android) — [mobile-client-ota](../architecture/mobile-client-ota.md).
+Собранное приложение само обновляет web-часть из npm «по воздуху» (OTA): обязательно — при ломающем отличии `protocolVersion` от BFF, в фоне — при совместимом отличии или выходе новой сборки клиента. Как это работает и как диагностировать — [mobile-client-ota](../architecture/mobile-client-ota.md). Нативные логи OTA видны в JS-консоли WebView с префиксом `[ClientUpdate:native]`.
+
+После правки TS-части плагинов в `client/plugins/*` пересоберите их: `npm run build --prefix plugins/client-update` (и `plugins/native-log`).
 
 ### Android
 

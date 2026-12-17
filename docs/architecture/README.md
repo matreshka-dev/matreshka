@@ -14,7 +14,7 @@
 8. [`client-rendering.md`](client-rendering.md) — как клиент загружает контексты, проверяет conditions и монтирует компоненты.
 9. [`message-delivery.md`](message-delivery.md) — надёжная доставка, подтверждения получения, retry, дедупликация и RTT/ping.
 10. [`operations.md`](operations.md) — reconnect, lifecycle клиента, эксплуатационные ограничения и best practices.
-11. [`mobile-client-ota.md`](mobile-client-ota.md) — Cap iOS/Android: bootstrap-клиент и native OTA (Over-The-Air) web-бандла по `protocolVersion`.
+11. [`mobile-client-ota.md`](mobile-client-ota.md) — Cap iOS/Android: как клиент обновляется «по воздуху» из npm — виды обновлений, временный и основной бандл, коды ошибок, диагностика.
 
 ## Карта архитектурных документов
 
@@ -29,7 +29,7 @@
 - [`overlay-dom-order.md`](overlay-dom-order.md) — порядок overlays в DOM вокруг основного контента для корректной tab order без настроек на BFF.
 - [`message-delivery.md`](message-delivery.md) — детальная схема механизма надёжной отправки и обработки сообщений.
 - [`operations.md`](operations.md) — как ведёт себя runtime при disconnect, reconnect, рестарте процесса и multi-instance deployment.
-- [`mobile-client-ota.md`](mobile-client-ota.md) — native OTA (Over-The-Air) `@matreshka/client-ios` / `client-android` при mismatch `protocolVersion`; Cap persist / cold start.
+- [`mobile-client-ota.md`](mobile-client-ota.md) — native OTA (Over-The-Air) `@matreshka/client-ios` / `client-android`: критичные и фоновые обновления, `markReady`, повторы при смене сети.
 - [Политика версий пакетов](../reference/versioning.md) — semver, `protocolVersion`, каскад релизов (не wire-format, а релизная дисциплина).
 - [`notes.md`](notes.md) — **черновик**, не часть onboarding.
 
