@@ -1,5 +1,5 @@
 import { ServerComponentClass } from "@matreshka/client-bff-protocol/enums/server-component-class";
-import { type PopoverCloseMessage, createPopoverCloseMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/popover/popover-close-message';
+import { createPopoverCloseMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/popover/popover-close-message";
 import type { PopoverConfig } from "@matreshka/client-bff-protocol/types/popover-config";
 import { calculateComponents, ComponentInstance } from "../../../core";
 import type { ActionConfig } from "../../../core/actions/action";
@@ -108,9 +108,8 @@ export class Popover<
    * Закрывает всплывающее окно, инициируя действие "close".
    */
   close(instances?: ComponentInstance[]) {
-    return this.dispatchComponentCommand(
-      instances,
-      (target, actionScope) => createPopoverCloseMessage(target, { actionScope }),
+    return this.dispatchComponentCommand(instances, (target, actionScope) =>
+      createPopoverCloseMessage(target, { actionScope }),
     );
   }
 

@@ -211,7 +211,7 @@ export class Client {
    */
   newMessage(messageString: string) {
     try {
-      const unsafeMessage = JSON.parse(messageString);
+      const unsafeMessage: unknown = JSON.parse(messageString);
       const message = parseClientToBffMessage(unsafeMessage);
       runWithClient(this, () => {
         const nextMessage = this.reliableDelivery.handleIncoming(message);

@@ -23,7 +23,7 @@ const baseState = (): ClientState => ({
   language: "ru",
   userAgent: "test",
   prefersColorScheme: "light",
-  platform: { id: PlatformId.Browser, payload: {} },
+  platform: { id: PlatformId.WebBrowser, payload: {} },
 });
 
 describe("clientBackPlatformAction", () => {

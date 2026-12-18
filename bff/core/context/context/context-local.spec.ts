@@ -407,7 +407,7 @@ describe("context.local / ref.local", () => {
 
   it("ref контекста со schema any пишет с синхронизацией", () => {
     const context = createContext({
-      data: async () => ({ flag: false as boolean, count: 0 as number }),
+      data: async () => ({ flag: false as boolean, count: 0 }),
       schema: z.object({ flag: z.boolean(), count: z.number() }),
     }) as Context<{ flag: boolean; count: number }>;
 

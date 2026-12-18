@@ -29,7 +29,7 @@ export function column(
     !Array.isArray(single) &&
     "content" in single
   ) {
-    return new Column(single as ColumnInitConfig);
+    return new Column(single);
   }
   return new Column({ content: single as ColumnInitConfig["content"] });
 }

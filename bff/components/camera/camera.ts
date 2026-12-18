@@ -1,5 +1,5 @@
 import { ServerComponentClass } from "@matreshka/client-bff-protocol/enums/server-component-class";
-import { type CameraSwitchMessage, createCameraSwitchMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/camera/camera-switch-message';
+import { createCameraSwitchMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/camera/camera-switch-message";
 import type { CameraConfig } from "@matreshka/client-bff-protocol/types/camera-config";
 import {
   calculateComponents,
@@ -137,10 +137,8 @@ export class Camera<
    */
   switchCamera(device: VideoInputDevice, instances?: ComponentInstance[]) {
     const payload = { deviceId: device.deviceId };
-    return this.dispatchComponentCommand(
-      instances,
-      (target, actionScope) =>
-        createCameraSwitchMessage(target, { ...payload, actionScope }),
+    return this.dispatchComponentCommand(instances, (target, actionScope) =>
+      createCameraSwitchMessage(target, { ...payload, actionScope }),
     );
   }
 

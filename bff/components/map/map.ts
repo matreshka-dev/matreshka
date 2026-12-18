@@ -1,8 +1,8 @@
 import { ServerComponentClass } from "@matreshka/client-bff-protocol/enums/server-component-class";
-import { type MapSetCenterMessage, createMapSetCenterMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-set-center-message';
-import { type MapSetZoomMessage, createMapSetZoomMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-set-zoom-message';
-import { type MapZoomInMessage, createMapZoomInMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-zoom-in-message';
-import { type MapZoomOutMessage, createMapZoomOutMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-zoom-out-message';
+import { createMapSetCenterMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-set-center-message";
+import { createMapSetZoomMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-set-zoom-message";
+import { createMapZoomInMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-zoom-in-message";
+import { createMapZoomOutMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/map/map-zoom-out-message";
 import { normalizeFlexItem } from "@matreshka/client-bff-protocol/types/flex-item";
 import type { MapConfig } from "@matreshka/client-bff-protocol/types/map-config";
 import type { NestedItemBase } from "@matreshka/client-bff-protocol/types/nested-item-base";
@@ -20,11 +20,11 @@ import {
 } from "../../core/actions/component-local-actions";
 import { Component, ServerComponentAction } from "../base/component";
 import {
+  type ItemListHostAdapter,
   attachItemListsToHost,
   createItemListHostAdapter,
   createNestedItemsSlotState,
   wireNestedItemsHostLifecycle,
-  type ItemListHostAdapter,
 } from "../collections/item-list";
 import { flattenNestedItems } from "../collections/item-list/flatten-nested-items";
 import type { ItemList } from "../collections/item-list/item-list";
@@ -76,32 +76,26 @@ export class Map<
     },
     instances?: ComponentInstance[],
   ) {
-    return this.dispatchComponentCommand(
-      instances,
-      (target, actionScope) =>
-        createMapSetCenterMessage(target, { ...center, actionScope }),
+    return this.dispatchComponentCommand(instances, (target, actionScope) =>
+      createMapSetCenterMessage(target, { ...center, actionScope }),
     );
   }
 
   setZoom(zoom: number, instances?: ComponentInstance[]) {
-    return this.dispatchComponentCommand(
-      instances,
-      (target, actionScope) =>
-        createMapSetZoomMessage(target, { zoom, actionScope }),
+    return this.dispatchComponentCommand(instances, (target, actionScope) =>
+      createMapSetZoomMessage(target, { zoom, actionScope }),
     );
   }
 
   zoomIn(instances?: ComponentInstance[]) {
-    return this.dispatchComponentCommand(
-      instances,
-      (target, actionScope) => createMapZoomInMessage(target, { actionScope }),
+    return this.dispatchComponentCommand(instances, (target, actionScope) =>
+      createMapZoomInMessage(target, { actionScope }),
     );
   }
 
   zoomOut(instances?: ComponentInstance[]) {
-    return this.dispatchComponentCommand(
-      instances,
-      (target, actionScope) => createMapZoomOutMessage(target, { actionScope }),
+    return this.dispatchComponentCommand(instances, (target, actionScope) =>
+      createMapZoomOutMessage(target, { actionScope }),
     );
   }
 

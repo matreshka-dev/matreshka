@@ -1,18 +1,11 @@
 import { BffToClientType } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type";
 import { isType } from "@matreshka/client-bff-protocol/messages/message";
-import { Subject } from "rxjs";
 import { describe, expect, it } from "vitest";
+import { Client } from "../../session/client";
 import { createContext } from "./context";
 
-type TestData = { name: string };
-
-function createMockClient() {
-  return {
-    destroy$: new Subject<void>(),
-    incomingMessage$: new Subject<unknown>(),
-    outcomingMessage$: new Subject<unknown>(),
-    error$: { next: () => {} },
-  } as any;
+function createMockClient(): Client {
+  return new Client();
 }
 
 describe("Context persistent", () => {
@@ -96,7 +89,6 @@ describe("Context persistent", () => {
     });
 
     const c1 = createMockClient();
-    const c2 = createMockClient();
     defaultContext.authorizeClient(c1);
     persistentContext.authorizeClient(c1);
     await defaultContext.init();

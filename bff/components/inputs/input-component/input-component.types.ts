@@ -21,8 +21,7 @@ export type StringInputContextRef = InputContextRef<string>;
 /** Writable ref на поле ввода со значением `ValueType | undefined`. */
 export type CompatibleInputRef<
   ValueType,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  RefType extends AnySchemaContextRef = AnySchemaContextRef,
+  _RefType extends AnySchemaContextRef = AnySchemaContextRef,
 > = WritableContextRefOfValue<ValueType | undefined>;
 
 export type InputInitConfig<

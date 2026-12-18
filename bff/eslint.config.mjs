@@ -7,7 +7,7 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    ignores: ["eslint.config.mjs"],
+    ignores: ["eslint.config.mjs", "dist"],
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
@@ -58,7 +58,10 @@ export default tseslint.config(
   },
   {
     files: ["**/*.ts"],
-    ignores: ["core/context/context.ts", "core/context/context-create.ts"],
+    ignores: [
+      "core/context/context/context.ts",
+      "core/context/context-create/context-create.ts",
+    ],
     rules: {
       "no-restricted-properties": [
         "error",

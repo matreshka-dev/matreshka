@@ -5,7 +5,18 @@ function loadPackageJson(fromDir: string): { version: string } {
   let dir = fromDir;
   for (;;) {
     try {
-      return JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+      const parsed: unknown = JSON.parse(
+        readFileSync(join(dir, "package.json"), "utf8"),
+      );
+      if (
+        typeof parsed === "object" &&
+        parsed !== null &&
+        "version" in parsed &&
+        typeof parsed.version === "string"
+      ) {
+        return { version: parsed.version };
+      }
+      throw new Error("package.json has no version");
     } catch {
       const parent = dirname(dir);
       if (parent === dir) {

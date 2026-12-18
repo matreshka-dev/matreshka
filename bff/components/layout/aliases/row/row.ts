@@ -29,7 +29,7 @@ export function row(
     !Array.isArray(single) &&
     "content" in single
   ) {
-    return new Row(single as RowInitConfig);
+    return new Row(single);
   }
   return new Row({ content: single as RowInitConfig["content"] });
 }

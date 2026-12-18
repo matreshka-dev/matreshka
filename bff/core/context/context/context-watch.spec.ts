@@ -5,7 +5,7 @@ import { createContext } from "./context";
 
 vi.mock("../../session/client", () => {
   class FakeClient {
-    destroy$ = new BehaviorSubject<void>(undefined as any);
+    destroy$ = new BehaviorSubject<void>(undefined);
     outcomingMessage$ = new BehaviorSubject<any>(null as any);
     incomingMessage$ = new BehaviorSubject<any>(null as any);
     error$ = new BehaviorSubject<any>(null as any);
@@ -71,7 +71,7 @@ describe("Context.watch", () => {
 
     expect(emissions).toHaveLength(2);
     expect(emissions[0]).not.toBe(emissions[1]);
-    expect(emissions[1]!.profile.name).toBe("b");
+    expect(emissions[1].profile.name).toBe("b");
   });
 
   it("завершает поток без эмиссий, если destroy до init", () => {

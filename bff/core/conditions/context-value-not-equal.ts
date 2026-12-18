@@ -1,7 +1,11 @@
 import { ConditionType } from "@matreshka/client-bff-protocol/enums/condition-type";
-import { ContextRef } from "../context/context-ref";
+import { AnySchemaContextRef } from "../context/context-ref";
 import { Condition } from "./condition";
-import { ConditionOperand, toWireOperand } from "./condition-operand";
+import {
+  ConditionOperand,
+  toWireOperand,
+  UntypedConditionOperand,
+} from "./condition-operand";
 
 /**
  * Условие: значение по `ref` не равно операнду
@@ -10,9 +14,9 @@ import { ConditionOperand, toWireOperand } from "./condition-operand";
  * @internal Используйте {@link contextValueNotEqual} / {@link when.notEquals}.
  */
 export class ContextValueNotEqual<
-  R extends ContextRef<any, any, any>,
+  R extends AnySchemaContextRef,
 > extends Condition {
-  constructor(ref: R, value: ConditionOperand<R>) {
+  constructor(ref: R, value: UntypedConditionOperand) {
     super(ConditionType.ContextValueNotEqual, {
       ref,
       value: toWireOperand(value),
@@ -21,9 +25,13 @@ export class ContextValueNotEqual<
 }
 
 /** Функциональная форма {@link ContextValueNotEqual}. */
-export function contextValueNotEqual<R extends ContextRef<any, any, any>>(
+export function contextValueNotEqual<R extends AnySchemaContextRef>(
   ref: R,
   value: ConditionOperand<R>,
-): ContextValueNotEqual<R> {
+): ContextValueNotEqual<R>;
+export function contextValueNotEqual(
+  ref: AnySchemaContextRef,
+  value: UntypedConditionOperand,
+): ContextValueNotEqual<AnySchemaContextRef> {
   return new ContextValueNotEqual(ref, value);
 }

@@ -35,7 +35,9 @@ describe("targetedClientComponentAction", () => {
       if (isType(BffToClientType.DialogClose)(outgoing)) {
         queueMicrotask(() => {
           client.incomingMessage$.next(
-            createErrorMessage(outgoing.payload.actionScope, { message: "fail" }),
+            createErrorMessage(outgoing.payload.actionScope, {
+              message: "fail",
+            }),
           );
         });
       }

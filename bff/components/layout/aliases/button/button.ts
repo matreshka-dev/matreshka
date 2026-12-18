@@ -32,7 +32,7 @@ export function button(
   }
   if (isComponentTreeNodeLike(single)) {
     return new Button({
-      content: normalizeButtonContent(single as ButtonInitConfig["content"]),
+      content: normalizeButtonContent(single),
     });
   }
   return new Button(single as ButtonInitConfig);

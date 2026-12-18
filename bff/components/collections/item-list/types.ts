@@ -87,7 +87,7 @@ export type NestedItemTreeNode = {
 
 export type ItemListGeneratorProperties<
   RefType extends AnySchemaContextRef,
-  ItemType extends NestedItemTreeNode = NestedItemTreeNode,
+  _ItemType extends NestedItemTreeNode = NestedItemTreeNode,
 > = {
   ref: ItemListItemLink<RefType>;
   itemList: { readonly segmentId: string };

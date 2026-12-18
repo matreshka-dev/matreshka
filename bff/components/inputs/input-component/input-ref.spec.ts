@@ -16,9 +16,9 @@ describe("Input ref typing", () => {
         text: z.string(),
       }),
       data: async () => ({
-        numeric: 1 as number,
+        numeric: 1,
         numericOrText: 1 as number | string,
-        text: "" as string,
+        text: "",
       }),
     });
 
@@ -34,8 +34,8 @@ describe("Input ref typing", () => {
     const context = createContext({
       schema: z.object({ text: z.string(), numeric: z.number() }),
       data: async () => ({
-        text: "" as string,
-        numeric: 1 as number,
+        text: "",
+        numeric: 1,
       }),
     });
 
@@ -52,7 +52,7 @@ describe("Input ref typing", () => {
     const context = createContext({
       schema: z.object({ description: z.string(), tags: z.array(z.string()) }),
       data: async () => ({
-        description: "" as string,
+        description: "",
         tags: [] as string[],
       }),
     });
@@ -69,8 +69,8 @@ describe("Input ref typing", () => {
     const context = createContext({
       schema: z.object({ password: z.string(), numeric: z.number() }),
       data: async () => ({
-        password: "" as string,
-        numeric: 1 as number,
+        password: "",
+        numeric: 1,
       }),
     });
 

@@ -28,7 +28,7 @@ export function surface(
     !Array.isArray(single) &&
     "content" in single
   ) {
-    return new Surface(single as SurfaceInitConfig);
+    return new Surface(single);
   }
   return new Surface({ content: single as SurfaceInitConfig["content"] });
 }

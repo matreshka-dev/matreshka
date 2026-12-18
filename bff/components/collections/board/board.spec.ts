@@ -1,10 +1,10 @@
-import { type ContextInitMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/context/context-init-message';
+import { BffToClientType } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type";
+import { type ContextInitMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/context/context-init-message";
+import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import { describe, expect, it } from "vitest";
 import { Client, createContext, runWithClient } from "../../../core";
 import { text } from "../../outputs/text";
 import { board, itemList } from "./board";
-import { isType } from '@matreshka/client-bff-protocol/messages/message';
-import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 
 function createClient(): Client {
   return new Client();

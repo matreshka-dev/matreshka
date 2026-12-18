@@ -5,7 +5,7 @@ import { createContext } from "./context";
 
 vi.mock("../../session/client", () => {
   class FakeClient {
-    destroy$ = new BehaviorSubject<void>(undefined as any);
+    destroy$ = new BehaviorSubject<void>(undefined);
     outcomingMessage$ = new BehaviorSubject<any>(null as any);
     incomingMessage$ = new BehaviorSubject<any>(null as any);
     error$ = new BehaviorSubject<any>(null as any);
@@ -18,11 +18,6 @@ vi.mock("../../session/client", () => {
 });
 
 describe("Context.replace", () => {
-  type TestContext = {
-    message: string;
-    count: number;
-  };
-
   function createDeliveryClient() {
     const waiters: Subject<void>[] = [];
     const outcomingMessage$ = new Subject<unknown>();

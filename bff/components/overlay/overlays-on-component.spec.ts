@@ -1,5 +1,6 @@
 import { ColorRole } from "@matreshka/client-bff-protocol/enums/color-role";
 import { ServerComponentClass } from "@matreshka/client-bff-protocol/enums/server-component-class";
+import type { ColorToken } from "@matreshka/client-bff-protocol/types/color-token";
 import { OverlayAnchor } from "@matreshka/client-bff-protocol/types/overlay";
 import { describe, expect, it } from "vitest";
 import { overlay, stack, text } from "..";
@@ -37,7 +38,9 @@ describe("overlays на любом компоненте", () => {
     const client = new Client();
     const t = text({ value: "x" });
     const config = runWithClient(client, () => t.serialize());
-    const wire = JSON.parse(JSON.stringify(config));
+    const wire = JSON.parse(JSON.stringify(config)) as {
+      properties?: object;
+    };
     expect("overlays" in (wire.properties ?? {})).toBe(false);
   });
 
@@ -68,7 +71,10 @@ describe("overlays на любом компоненте", () => {
 
   it("сериализует surface и colors у overlay(), без ключей по умолчанию", () => {
     const client = new Client();
-    const bg = { light: { default: "#edf0f2" } };
+    const bg: ColorToken = {
+      light: { default: "#edf0f2" },
+      dark: { default: "#edf0f2" },
+    };
     const withPaint = text({ value: "chrome" });
     const plain = text({ value: "plain" });
     const s = stack({

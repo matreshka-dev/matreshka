@@ -3,7 +3,6 @@ import type { ColorToken } from "@matreshka/client-bff-protocol/types/color-toke
 import type { Overlay as WireOverlay } from "@matreshka/client-bff-protocol/types/overlay";
 import { OverlayAnchor } from "@matreshka/client-bff-protocol/types/overlay";
 import type { ServerComponentConfig } from "@matreshka/client-bff-protocol/types/server-component-config";
-import type { ServerComponentInteraction } from "@matreshka/client-bff-protocol/types/server-component-interaction";
 import * as crypto from "node:crypto";
 import type { ComponentTreeNode } from "../../core";
 import { LocalAction } from "../../core/actions/local-action";
@@ -111,10 +110,10 @@ export class Overlay {
       WireOverlay<ServerComponentConfig>["interactions"]
     > = {};
     if (show.length > 0) {
-      interactions.show = show as ServerComponentInteraction[];
+      interactions.show = show;
     }
     if (hide.length > 0) {
-      interactions.hide = hide as ServerComponentInteraction[];
+      interactions.hide = hide;
     }
     return interactions;
   }

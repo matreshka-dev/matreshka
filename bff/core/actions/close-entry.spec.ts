@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Client, runWithClient } from "..";
 import { button, text } from "../../components";
-import { dialog } from "../../components/entries/dialog";
+import { dialog, type Dialog } from "../../components/entries/dialog";
 import { closeEntry } from "./close-entry";
 
 function createClient(): Client {
@@ -20,7 +20,7 @@ describe("close entry local action", () => {
 
   it("dialog.local.close в дереве сериализует базовый id компонента", () => {
     const client = createClient();
-    const dlg = dialog({
+    const dlg: Dialog = dialog({
       content: [
         () => button({ onClick: dlg.local.close() }, [text("Закрыть")]),
       ],

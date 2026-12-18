@@ -1,7 +1,7 @@
 import { BffToClientType } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type";
 import { isType } from "@matreshka/client-bff-protocol/messages/message";
-import { Subject } from "rxjs";
 import { describe, expect, it } from "vitest";
+import { Client } from "../../session/client";
 import { createContext } from "./context";
 
 function sleep(ms: number) {
@@ -12,12 +12,7 @@ function sleep(ms: number) {
 
 describe("Context preload", () => {
   it("не шлёт context-init отключившемуся клиенту после медленного init", async () => {
-    const client = {
-      destroy$: new Subject<void>(),
-      incomingMessage$: new Subject<unknown>(),
-      outcomingMessage$: new Subject<unknown>(),
-      error$: { next: () => {} },
-    };
+    const client = new Client();
     const sent: unknown[] = [];
     client.outcomingMessage$.subscribe((message) => sent.push(message));
 
@@ -30,8 +25,8 @@ describe("Context preload", () => {
       },
     });
 
-    context.authorizeClient(client as any);
-    client.destroy$.next(undefined);
+    context.authorizeClient(client);
+    client.destroy$.next();
     await sleep(60);
 
     expect(

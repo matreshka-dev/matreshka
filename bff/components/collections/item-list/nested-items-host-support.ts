@@ -1,4 +1,4 @@
-import { type NestedItemsSyncMessage, createNestedItemsSyncMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/nested-items/nested-items-sync-message';
+import { createNestedItemsSyncMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/nested-items/nested-items-sync-message";
 import type { NestedItemBase } from "@matreshka/client-bff-protocol/types/nested-item-base";
 import type { ComponentInstance } from "../../../core";
 import type { ComponentInitConfig } from "../../base/component";

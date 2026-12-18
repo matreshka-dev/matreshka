@@ -1,19 +1,13 @@
-import { withHandlers } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-interaction-message';
-import { createComponentLeaveMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-leave-message';
-import { createComponentHideMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-hide-message';
-import { createComponentEnterMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-enter-message';
-import { createComponentShowMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-show-message';
-import { createComponentClickMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-click-message';
-import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
 import { PlatformId } from "@matreshka/client-bff-protocol/enums/platform-id";
 import { ServerComponentClass } from "@matreshka/client-bff-protocol/enums/server-component-class";
 import { BffToClientType } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type";
 import { type ForEachSyncComponentsMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/for-each/for-each-sync-components-message";
-import { type ComponentClickMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/components/component-click-message";
-import { type ComponentEnterMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/components/component-enter-message";
-import { type ComponentHideMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/components/component-hide-message";
-import { type ComponentLeaveMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/components/component-leave-message";
-import { type ComponentShowMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/components/component-show-message";
+import { createComponentClickMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/components/component-click-message";
+import { createComponentEnterMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/components/component-enter-message";
+import { createComponentHideMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/components/component-hide-message";
+import { withHandlers } from "@matreshka/client-bff-protocol/messages/client-to-bff/components/component-interaction-message";
+import { createComponentLeaveMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/components/component-leave-message";
+import { createComponentShowMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/components/component-show-message";
 import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import type { ForEachConfig } from "@matreshka/client-bff-protocol/types/for-each-config";
 import type { PageConfig } from "@matreshka/client-bff-protocol/types/page-config";
@@ -22,7 +16,7 @@ import {
   componentIdMatchesInstance,
   hasComponentInstanceSuffix,
 } from "@matreshka/shared";
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   Client,
   ComponentInstance,
@@ -90,14 +84,15 @@ function serializePageWithSwitch(client: Client, page: Page): PageConfig {
   });
 }
 
-
 function sendComponentClick(
   client: Client,
   instanceId: string,
   handlers: number[] = [0],
 ): void {
   client.newMessage(
-    JSON.stringify(withHandlers(createComponentClickMessage(instanceId), handlers)),
+    JSON.stringify(
+      withHandlers(createComponentClickMessage(instanceId), handlers),
+    ),
   );
 }
 
@@ -107,7 +102,9 @@ function sendComponentShow(
   handlers: number[] = [0],
 ): void {
   client.newMessage(
-    JSON.stringify(withHandlers(createComponentShowMessage(instanceId), handlers)),
+    JSON.stringify(
+      withHandlers(createComponentShowMessage(instanceId), handlers),
+    ),
   );
 }
 
@@ -117,7 +114,9 @@ function sendComponentEnter(
   handlers: number[] = [0],
 ): void {
   client.newMessage(
-    JSON.stringify(withHandlers(createComponentEnterMessage(instanceId), handlers)),
+    JSON.stringify(
+      withHandlers(createComponentEnterMessage(instanceId), handlers),
+    ),
   );
 }
 
@@ -127,7 +126,9 @@ function sendComponentHide(
   handlers: number[] = [0],
 ): void {
   client.newMessage(
-    JSON.stringify(withHandlers(createComponentHideMessage(instanceId), handlers)),
+    JSON.stringify(
+      withHandlers(createComponentHideMessage(instanceId), handlers),
+    ),
   );
 }
 
@@ -137,7 +138,9 @@ function sendComponentLeave(
   handlers: number[] = [0],
 ): void {
   client.newMessage(
-    JSON.stringify(withHandlers(createComponentLeaveMessage(instanceId), handlers)),
+    JSON.stringify(
+      withHandlers(createComponentLeaveMessage(instanceId), handlers),
+    ),
   );
 }
 

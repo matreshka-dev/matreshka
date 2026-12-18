@@ -9,7 +9,7 @@ export function assertClientUpdateSchemaSupported(
   schema: z.ZodObject,
   path = "",
 ): void {
-  for (const [key, fieldSchema] of Object.entries(schema.shape)) {
+  for (const [key, fieldSchema] of Object.entries<z.ZodType>(schema.shape)) {
     const fieldPath = path ? `${path}.${key}` : key;
     assertClientUpdateFieldSupported(fieldSchema, fieldPath);
   }

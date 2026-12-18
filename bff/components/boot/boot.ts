@@ -1,4 +1,4 @@
-import { type AppPageMessage, createAppPageMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/app/index';
+import { createAppPageMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/app/index";
 import { ClientState } from "@matreshka/client-bff-protocol/types/client-state";
 import { pairwise } from "rxjs";
 import { Client, Matreshka, runWithClient } from "../../core";

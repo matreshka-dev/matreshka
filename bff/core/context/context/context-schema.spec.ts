@@ -14,32 +14,32 @@ describe("ContextSchema", () => {
       age: number;
     };
 
-    const fullUserSchema = z.object({
+    const _fullUserSchema = z.object({
       id: z.string(),
       name: z.string(),
       age: z.number(),
     });
-    const partialUserSchema = z.object({
+    const _partialUserSchema = z.object({
       name: z.string(),
       age: z.number(),
     });
 
     expectTypeOf<
-      ContextSchema<UserContext, typeof fullUserSchema>
+      ContextSchema<UserContext, typeof _fullUserSchema>
     >().not.toBeNever();
     expectTypeOf<
-      ContextSchema<UserContext, typeof partialUserSchema>
+      ContextSchema<UserContext, typeof _partialUserSchema>
     >().not.toBeNever();
   });
 
   it("отклоняет лишний ключ верхнего уровня", () => {
     type UserContext = { name: string };
-    const schema = z.object({
+    const _schema = z.object({
       name: z.string(),
       role: z.string(),
     });
 
-    expectTypeOf<ContextSchema<UserContext, typeof schema>>().toBeNever();
+    expectTypeOf<ContextSchema<UserContext, typeof _schema>>().toBeNever();
   });
 
   it("отклоняет лишний вложенный ключ в schema", () => {
@@ -47,7 +47,7 @@ describe("ContextSchema", () => {
       profile: { name: string };
     };
 
-    const nestedExtraSchema = z.object({
+    const _nestedExtraSchema = z.object({
       profile: z.object({
         name: z.string(),
         isAdmin: z.boolean(),
@@ -55,7 +55,7 @@ describe("ContextSchema", () => {
     });
 
     expectTypeOf<
-      ContextSchema<UserContext, typeof nestedExtraSchema>
+      ContextSchema<UserContext, typeof _nestedExtraSchema>
     >().toBeNever();
   });
 
@@ -64,7 +64,7 @@ describe("ContextSchema", () => {
       profile?: { name: string };
     };
 
-    const schema = z.object({
+    const _schema = z.object({
       profile: z
         .object({
           name: z.string(),
@@ -73,7 +73,7 @@ describe("ContextSchema", () => {
         .optional(),
     });
 
-    expectTypeOf<ContextSchema<UserContext, typeof schema>>().toBeNever();
+    expectTypeOf<ContextSchema<UserContext, typeof _schema>>().toBeNever();
   });
 
   it("отклоняет лишний ключ в nullable-объекте", () => {
@@ -81,7 +81,7 @@ describe("ContextSchema", () => {
       profile: { name: string } | null;
     };
 
-    const schema = z.object({
+    const _schema = z.object({
       profile: z
         .object({
           name: z.string(),
@@ -90,7 +90,7 @@ describe("ContextSchema", () => {
         .nullable(),
     });
 
-    expectTypeOf<ContextSchema<UserContext, typeof schema>>().toBeNever();
+    expectTypeOf<ContextSchema<UserContext, typeof _schema>>().toBeNever();
   });
 
   it("отклоняет лишний ключ в элементе массива объектов", () => {
@@ -98,7 +98,7 @@ describe("ContextSchema", () => {
       users: Array<{ name: string }>;
     };
 
-    const schema = z.object({
+    const _schema = z.object({
       users: z.array(
         z.object({
           name: z.string(),
@@ -107,7 +107,7 @@ describe("ContextSchema", () => {
       ),
     });
 
-    expectTypeOf<ContextSchema<UserContext, typeof schema>>().toBeNever();
+    expectTypeOf<ContextSchema<UserContext, typeof _schema>>().toBeNever();
   });
 
   it("отклоняет лишний ключ в optional-массиве объектов", () => {
@@ -115,7 +115,7 @@ describe("ContextSchema", () => {
       users?: Array<{ name: string }>;
     };
 
-    const schema = z.object({
+    const _schema = z.object({
       users: z
         .array(
           z.object({
@@ -126,88 +126,88 @@ describe("ContextSchema", () => {
         .optional(),
     });
 
-    expectTypeOf<ContextSchema<UserContext, typeof schema>>().toBeNever();
+    expectTypeOf<ContextSchema<UserContext, typeof _schema>>().toBeNever();
   });
 
   it("отклоняет несовместимый output-тип поля", () => {
     type UserContext = { age: number };
-    const schema = z.object({ age: z.string() });
+    const _schema = z.object({ age: z.string() });
 
-    expectTypeOf<ContextSchema<UserContext, typeof schema>>().toBeNever();
+    expectTypeOf<ContextSchema<UserContext, typeof _schema>>().toBeNever();
   });
 
   it("отклоняет nullable output при обязательном number в T", () => {
     type UserContext = { age: number };
-    const schema = z.object({ age: z.number().nullable() });
+    const _schema = z.object({ age: z.number().nullable() });
 
-    expectTypeOf<ContextSchema<UserContext, typeof schema>>().toBeNever();
+    expectTypeOf<ContextSchema<UserContext, typeof _schema>>().toBeNever();
   });
 
   it("отклоняет optional-значение output при обязательном number в T", () => {
     type UserContext = { age: number };
-    const schema = z.object({ age: z.number().optional() });
+    const _schema = z.object({ age: z.number().optional() });
 
-    expectTypeOf<ContextSchema<UserContext, typeof schema>>().toBeNever();
+    expectTypeOf<ContextSchema<UserContext, typeof _schema>>().toBeNever();
   });
 
   it("допускает nullable output, если T допускает null", () => {
     type UserContext = { age: number | null };
-    const schema = z.object({ age: z.number().nullable() });
+    const _schema = z.object({ age: z.number().nullable() });
 
-    expectTypeOf<ContextSchema<UserContext, typeof schema>>().not.toBeNever();
+    expectTypeOf<ContextSchema<UserContext, typeof _schema>>().not.toBeNever();
   });
 
   it("допускает transform string → number при T.number", () => {
     type UserContext = { age: number };
-    const schema = z.object({
+    const _schema = z.object({
       age: z.string().transform((value) => Number(value)),
     });
 
-    expectTypeOf<ContextSchema<UserContext, typeof schema>>().not.toBeNever();
+    expectTypeOf<ContextSchema<UserContext, typeof _schema>>().not.toBeNever();
   });
 
   it("допускает transform с совместимым output", () => {
     type UserContext = { name: string };
-    const schema = z.object({
+    const _schema = z.object({
       name: z.string().transform((value) => value.toUpperCase()),
     });
 
-    expectTypeOf<ContextSchema<UserContext, typeof schema>>().not.toBeNever();
+    expectTypeOf<ContextSchema<UserContext, typeof _schema>>().not.toBeNever();
   });
 
   it("отклоняет transform с несовместимым output", () => {
     type UserContext = { name: string };
-    const schema = z.object({
+    const _schema = z.object({
       name: z.string().transform((value) => Number(value)),
     });
 
-    expectTypeOf<ContextSchema<UserContext, typeof schema>>().toBeNever();
+    expectTypeOf<ContextSchema<UserContext, typeof _schema>>().toBeNever();
   });
 
   it("допускает вложенный transform с совместимым output", () => {
     type UserContext = {
       profile: { name: string; age: number };
     };
-    const schema = z.object({
+    const _schema = z.object({
       profile: z.object({
         name: z.string().transform((value) => value.toUpperCase()),
       }),
     });
 
-    expectTypeOf<ContextSchema<UserContext, typeof schema>>().not.toBeNever();
+    expectTypeOf<ContextSchema<UserContext, typeof _schema>>().not.toBeNever();
   });
 
   it("отклоняет вложенный transform с несовместимым output", () => {
     type UserContext = {
       profile: { name: string; age: number };
     };
-    const schema = z.object({
+    const _schema = z.object({
       profile: z.object({
         name: z.string().transform((value) => Number(value)),
       }),
     });
 
-    expectTypeOf<ContextSchema<UserContext, typeof schema>>().toBeNever();
+    expectTypeOf<ContextSchema<UserContext, typeof _schema>>().toBeNever();
   });
 
   it("допускает вложенное подмножество полей", () => {
@@ -216,13 +216,13 @@ describe("ContextSchema", () => {
       settings: { theme: string };
     };
 
-    const schema = z.object({
+    const _schema = z.object({
       profile: z.object({
         name: z.string(),
       }),
     });
 
-    expectTypeOf<ContextSchema<UserContext, typeof schema>>().not.toBeNever();
+    expectTypeOf<ContextSchema<UserContext, typeof _schema>>().not.toBeNever();
   });
 
   it("createContext() принимает вложенную partial schema", () => {
@@ -248,7 +248,7 @@ describe("ContextSchema", () => {
         | { type: "product"; product: { title: string } };
     };
 
-    const schema = z.object({
+    const _schema = z.object({
       payload: z.union([
         z.object({
           type: z.literal("user"),
@@ -261,7 +261,7 @@ describe("ContextSchema", () => {
       ]),
     });
 
-    expectTypeOf<ContextSchema<Data, typeof schema>>().not.toBeNever();
+    expectTypeOf<ContextSchema<Data, typeof _schema>>().not.toBeNever();
   });
 
   it("отклоняет лишний ключ во вложенном union объектов", () => {
@@ -269,7 +269,7 @@ describe("ContextSchema", () => {
       value: { type: "a"; a: string } | { type: "b"; b: number };
     };
 
-    const schema = z.object({
+    const _schema = z.object({
       value: z.union([
         z.object({
           type: z.literal("a"),
@@ -283,7 +283,7 @@ describe("ContextSchema", () => {
       ]),
     });
 
-    expectTypeOf<ContextSchema<Data, typeof schema>>().toBeNever();
+    expectTypeOf<ContextSchema<Data, typeof _schema>>().toBeNever();
   });
 
   it("отклоняет лишний ключ в ветке z.union", () => {
@@ -291,7 +291,7 @@ describe("ContextSchema", () => {
       value: { a: string } | { b: string };
     };
 
-    const schema = z.object({
+    const _schema = z.object({
       value: z.union([
         z.object({
           a: z.string(),
@@ -303,7 +303,7 @@ describe("ContextSchema", () => {
       ]),
     });
 
-    expectTypeOf<ContextSchema<Data, typeof schema>>().toBeNever();
+    expectTypeOf<ContextSchema<Data, typeof _schema>>().toBeNever();
   });
 
   it("createContext() отклоняет schema с лишним ключом", () => {
@@ -324,7 +324,7 @@ describe("ContextSchema", () => {
       searchQuery: z.number(),
     });
     // @ts-expect-error z.number() must not accept string output
-    const outputCheck: z.output<typeof badSchema> = { searchQuery: "" };
+    const _outputCheck: z.output<typeof badSchema> = { searchQuery: "" };
 
     // @ts-expect-error schema output должен быть совместим с типом data
     createContext<{ searchQuery: string }, typeof badSchema>({

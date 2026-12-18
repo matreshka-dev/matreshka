@@ -1,8 +1,8 @@
-import { withHandlers } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-interaction-message';
-import { createComponentShowMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-show-message';
-import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
-import { type NestedItemsSyncMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/nested-items/nested-items-sync-message';
-import { type ComponentShowMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/components/component-show-message';
+import { BffToClientType } from "@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type";
+import { type NestedItemsSyncMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/nested-items/nested-items-sync-message";
+import { withHandlers } from "@matreshka/client-bff-protocol/messages/client-to-bff/components/component-interaction-message";
+import { createComponentShowMessage } from "@matreshka/client-bff-protocol/messages/client-to-bff/components/component-show-message";
+import { isType } from "@matreshka/client-bff-protocol/messages/message";
 import { diffNestedItems } from "@matreshka/shared/utils/diff-nested-items";
 import { beforeAll, describe, expect, it } from "vitest";
 import { Client, createContext, runWithClient } from "../../../core";
@@ -10,8 +10,6 @@ import { Component } from "../../base/component";
 import { itemList, map, type MapMarker, type MapMarkerEntry } from "../../map";
 import { text } from "../../outputs/text";
 import { isItemList } from "./flatten-nested-items";
-import { isType } from '@matreshka/client-bff-protocol/messages/message';
-import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 
 function createClient(): Client {
   return new Client();
@@ -127,19 +125,19 @@ describe("itemList", () => {
 describe("diffNestedItems", () => {
   it("различает added, removed, updated, unchanged", () => {
     const prev = [
-      { id: "a", component: { id: "c-a", class: "text" } as any },
-      { id: "b", component: { id: "c-b", class: "text" } as any },
+      { id: "a", component: { id: "c-a", class: "text" } },
+      { id: "b", component: { id: "c-b", class: "text" } },
     ];
     const next = [
-      { id: "a", component: { id: "c-a", class: "text" } as any },
-      { id: "c", component: { id: "c-c", class: "text" } as any },
+      { id: "a", component: { id: "c-a", class: "text" } },
+      { id: "c", component: { id: "c-c", class: "text" } },
       {
         id: "b",
         component: {
           id: "c-b",
           class: "text",
           properties: { value: "2" },
-        } as any,
+        },
       },
     ];
     const diff = diffNestedItems(prev, next);
@@ -151,8 +149,7 @@ describe("diffNestedItems", () => {
 });
 
 describe("itemList sync", () => {
-  beforeAll(() => {
-  });
+  beforeAll(() => {});
 
   it("шлёт конфиги только новых ключей и не раздувает полную замену старыми элементами", async () => {
     const client = createClient();
@@ -196,8 +193,7 @@ describe("itemList sync", () => {
       }
     });
     client.newMessage(
-      JSON.stringify(withHandlers(createComponentShowMessage(config.id), [0],
-      )),
+      JSON.stringify(withHandlers(createComponentShowMessage(config.id), [0])),
     );
     expect(messages).toHaveLength(0);
     expect((staticMarker as Component).getInstances({ client })).toHaveLength(

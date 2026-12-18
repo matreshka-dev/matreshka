@@ -53,21 +53,21 @@ describe("ReliableDelivery", () => {
 
     const ping$ = new BehaviorSubject<number | undefined>(undefined);
     const sentMessages: ClientToBffMessage[] = [];
-    let delivery!: ReliableDelivery<BffToClientMessage, ClientToBffMessage>;
 
     const emitOutgoing = (message: ClientToBffMessage) => {
       delivery.observeOutgoing(message);
       sentMessages.push(message);
     };
 
-    delivery = new ReliableDelivery({
-      emitOutgoing,
-      createReceipt: (payload) =>
-        createClientToBffMessageReceivedMessage(payload),
-      isReceiptMessage: (message) =>
-        isType(BffToClientType.BffToClientMessageReceived)(message),
-      ping$,
-    });
+    const delivery: ReliableDelivery<BffToClientMessage, ClientToBffMessage> =
+      new ReliableDelivery({
+        emitOutgoing,
+        createReceipt: (payload) =>
+          createClientToBffMessageReceivedMessage(payload),
+        isReceiptMessage: (message) =>
+          isType(BffToClientType.BffToClientMessageReceived)(message),
+        ping$,
+      });
 
     const outgoing = createComponentLeaveMessage("entry-1");
     emitOutgoing(outgoing);
@@ -94,20 +94,20 @@ describe("ReliableDelivery", () => {
     vi.useFakeTimers();
 
     const ping$ = new BehaviorSubject<number | undefined>(undefined);
-    let delivery!: ReliableDelivery<BffToClientMessage, ClientToBffMessage>;
 
     const emitOutgoing = (message: ClientToBffMessage) => {
       delivery.observeOutgoing(message);
     };
 
-    delivery = new ReliableDelivery({
-      emitOutgoing,
-      createReceipt: (payload) =>
-        createClientToBffMessageReceivedMessage(payload),
-      isReceiptMessage: (message) =>
-        isType(BffToClientType.BffToClientMessageReceived)(message),
-      ping$,
-    });
+    const delivery: ReliableDelivery<BffToClientMessage, ClientToBffMessage> =
+      new ReliableDelivery({
+        emitOutgoing,
+        createReceipt: (payload) =>
+          createClientToBffMessageReceivedMessage(payload),
+        isReceiptMessage: (message) =>
+          isType(BffToClientType.BffToClientMessageReceived)(message),
+        ping$,
+      });
 
     const outgoing = createComponentLeaveMessage("entry-2");
     emitOutgoing(outgoing);
@@ -126,20 +126,20 @@ describe("ReliableDelivery", () => {
 
   it("waitForReceipt эмитит success после receipt для outgoing reliable-message", () => {
     const ping$ = new BehaviorSubject<number | undefined>(undefined);
-    let delivery!: ReliableDelivery<BffToClientMessage, ClientToBffMessage>;
 
     const emitOutgoing = (message: ClientToBffMessage) => {
       delivery.observeOutgoing(message);
     };
 
-    delivery = new ReliableDelivery({
-      emitOutgoing,
-      createReceipt: (payload) =>
-        createClientToBffMessageReceivedMessage(payload),
-      isReceiptMessage: (message) =>
-        isType(BffToClientType.BffToClientMessageReceived)(message),
-      ping$,
-    });
+    const delivery: ReliableDelivery<BffToClientMessage, ClientToBffMessage> =
+      new ReliableDelivery({
+        emitOutgoing,
+        createReceipt: (payload) =>
+          createClientToBffMessageReceivedMessage(payload),
+        isReceiptMessage: (message) =>
+          isType(BffToClientType.BffToClientMessageReceived)(message),
+        ping$,
+      });
 
     const outgoing = createComponentLeaveMessage("entry-wait");
     let nextCalls = 0;
@@ -208,21 +208,21 @@ describe("ReliableDelivery", () => {
 
     const ping$ = new BehaviorSubject<number | undefined>(undefined);
     const sentMessages: ClientToBffMessage[] = [];
-    let delivery!: ReliableDelivery<BffToClientMessage, ClientToBffMessage>;
 
     const emitOutgoing = (message: ClientToBffMessage) => {
       delivery.observeOutgoing(message);
       sentMessages.push(message);
     };
 
-    delivery = new ReliableDelivery({
-      emitOutgoing,
-      createReceipt: (payload) =>
-        createClientToBffMessageReceivedMessage(payload),
-      isReceiptMessage: (message) =>
-        isType(BffToClientType.BffToClientMessageReceived)(message),
-      ping$,
-    });
+    const delivery: ReliableDelivery<BffToClientMessage, ClientToBffMessage> =
+      new ReliableDelivery({
+        emitOutgoing,
+        createReceipt: (payload) =>
+          createClientToBffMessageReceivedMessage(payload),
+        isReceiptMessage: (message) =>
+          isType(BffToClientType.BffToClientMessageReceived)(message),
+        ping$,
+      });
 
     const outgoing = createComponentLeaveMessage("entry-pause");
     emitOutgoing(outgoing);
@@ -236,21 +236,21 @@ describe("ReliableDelivery", () => {
   it("сообщение, добавленное в pause, уходит при resume", () => {
     const ping$ = new BehaviorSubject<number | undefined>(undefined);
     const sentMessages: BffToClientMessage[] = [];
-    let delivery!: ReliableDelivery<ClientToBffMessage, BffToClientMessage>;
 
     const emitOutgoing = (message: BffToClientMessage) => {
       delivery.observeOutgoing(message);
       sentMessages.push(message);
     };
 
-    delivery = new ReliableDelivery({
-      emitOutgoing,
-      createReceipt: (payload) =>
-        createBffToClientMessageReceivedMessage(payload),
-      isReceiptMessage: (message) =>
-        isType(ClientToBffType.ClientToBffMessageReceived)(message),
-      ping$,
-    });
+    const delivery: ReliableDelivery<ClientToBffMessage, BffToClientMessage> =
+      new ReliableDelivery({
+        emitOutgoing,
+        createReceipt: (payload) =>
+          createBffToClientMessageReceivedMessage(payload),
+        isReceiptMessage: (message) =>
+          isType(ClientToBffType.ClientToBffMessageReceived)(message),
+        ping$,
+      });
 
     delivery.pause();
 
@@ -266,21 +266,21 @@ describe("ReliableDelivery", () => {
   it("resume не re-emit'ит уже подтверждённые сообщения", () => {
     const ping$ = new BehaviorSubject<number | undefined>(undefined);
     const sentMessages: BffToClientMessage[] = [];
-    let delivery!: ReliableDelivery<ClientToBffMessage, BffToClientMessage>;
 
     const emitOutgoing = (message: BffToClientMessage) => {
       delivery.observeOutgoing(message);
       sentMessages.push(message);
     };
 
-    delivery = new ReliableDelivery({
-      emitOutgoing,
-      createReceipt: (payload) =>
-        createBffToClientMessageReceivedMessage(payload),
-      isReceiptMessage: (message) =>
-        isType(ClientToBffType.ClientToBffMessageReceived)(message),
-      ping$,
-    });
+    const delivery: ReliableDelivery<ClientToBffMessage, BffToClientMessage> =
+      new ReliableDelivery({
+        emitOutgoing,
+        createReceipt: (payload) =>
+          createBffToClientMessageReceivedMessage(payload),
+        isReceiptMessage: (message) =>
+          isType(ClientToBffType.ClientToBffMessageReceived)(message),
+        ping$,
+      });
 
     const outgoing = createAppBackMessage();
     emitOutgoing(outgoing);
@@ -302,21 +302,21 @@ describe("ReliableDelivery", () => {
   it("destroy после pause очищает pending", () => {
     const ping$ = new BehaviorSubject<number | undefined>(undefined);
     const sentMessages: BffToClientMessage[] = [];
-    let delivery!: ReliableDelivery<ClientToBffMessage, BffToClientMessage>;
 
     const emitOutgoing = (message: BffToClientMessage) => {
       delivery.observeOutgoing(message);
       sentMessages.push(message);
     };
 
-    delivery = new ReliableDelivery({
-      emitOutgoing,
-      createReceipt: (payload) =>
-        createBffToClientMessageReceivedMessage(payload),
-      isReceiptMessage: (message) =>
-        isType(ClientToBffType.ClientToBffMessageReceived)(message),
-      ping$,
-    });
+    const delivery: ReliableDelivery<ClientToBffMessage, BffToClientMessage> =
+      new ReliableDelivery({
+        emitOutgoing,
+        createReceipt: (payload) =>
+          createBffToClientMessageReceivedMessage(payload),
+        isReceiptMessage: (message) =>
+          isType(ClientToBffType.ClientToBffMessageReceived)(message),
+        ping$,
+      });
 
     delivery.pause();
     delivery.observeOutgoing(createAppBackMessage());

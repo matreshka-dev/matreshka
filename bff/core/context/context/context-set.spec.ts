@@ -7,7 +7,7 @@ import { createContext } from "./context";
 
 vi.mock("../../session/client", () => {
   class FakeClient {
-    destroy$ = new BehaviorSubject<void>(undefined as any);
+    destroy$ = new BehaviorSubject<void>(undefined);
     outcomingMessage$ = new BehaviorSubject<any>(null as any);
     incomingMessage$ = new BehaviorSubject<any>(null as any);
     error$ = new BehaviorSubject<any>(null as any);
@@ -345,7 +345,7 @@ describe("Context.set", () => {
   it("ключ вне schema отклоняется целиком, даже если рядом валидное поле", async () => {
     const ctx = createContext({
       schema: z.object({ name: z.string() }),
-      data: async () => ({ name: "", role: "viewer" as string }),
+      data: async () => ({ name: "", role: "viewer" }),
     });
     const source = createDeliveryClient();
 
@@ -375,7 +375,7 @@ describe("Context.set", () => {
       schema: z.object({
         name: z.string().transform((value) => value.trim()),
       }),
-      data: async () => ({ name: "" as string }),
+      data: async () => ({ name: "" }),
     });
     const source = createDeliveryClient();
 
@@ -414,7 +414,7 @@ describe("Context.set", () => {
   it("явный undefined для обязательного поля отклоняется", async () => {
     const ctx = createContext({
       schema: z.object({ name: z.string() }),
-      data: async () => ({ name: "keep" as string }),
+      data: async () => ({ name: "keep" }),
     });
     const source = createDeliveryClient();
 
@@ -433,7 +433,7 @@ describe("Context.set", () => {
   it("отклоняет опасный сегмент пути", async () => {
     const ctx = createContext({
       schema: z.object({ name: z.string() }),
-      data: async () => ({ name: "" as string }),
+      data: async () => ({ name: "" }),
     });
     const source = createDeliveryClient();
 
@@ -545,7 +545,7 @@ describe("Context.set", () => {
   it("значение не того типа остаётся ZodError и не попадает в контекст", async () => {
     const ctx = createContext({
       schema: z.object({ name: z.string() }),
-      data: async () => ({ name: "" as string }),
+      data: async () => ({ name: "" }),
     });
     const source = createDeliveryClient();
 

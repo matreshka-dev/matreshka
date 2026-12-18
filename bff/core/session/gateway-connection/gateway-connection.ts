@@ -57,7 +57,7 @@ export class GatewayConnection {
 
     this.socket.on("message", (data: WebSocket.RawData) => {
       try {
-        this.handleGatewayMessage(data.toString());
+        this.handleGatewayMessage(rawDataToString(data));
       } catch (error) {
         this.error$.next(error);
       }
@@ -78,7 +78,7 @@ export class GatewayConnection {
   }
 
   private handleGatewayMessage(raw: string): void {
-    const unsafeMessage = JSON.parse(raw);
+    const unsafeMessage: unknown = JSON.parse(raw);
     const message = parseGatewayToBffMessage(unsafeMessage);
 
     switch (message.type) {
@@ -175,4 +175,14 @@ export function buildGatewayWebSocketUrl(
   url.searchParams.set("version", bffVersion);
 
   return url.toString();
+}
+
+function rawDataToString(data: WebSocket.RawData): string {
+  if (Array.isArray(data)) {
+    return Buffer.concat(data).toString();
+  }
+  if (data instanceof ArrayBuffer) {
+    return Buffer.from(data).toString();
+  }
+  return data.toString();
 }

@@ -1,5 +1,5 @@
-import { Subject } from "rxjs";
 import { describe, expect, it } from "vitest";
+import { Client } from "../../session/client";
 import { createContext } from "./context";
 
 type TestData = { name: string };
@@ -44,12 +44,8 @@ describe("Context.init race", () => {
 
   it("ошибка init() уходит в client.error$, а не в unhandledRejection", async () => {
     const errors: unknown[] = [];
-    const client = {
-      destroy$: new Subject<void>(),
-      incomingMessage$: new Subject<unknown>(),
-      outcomingMessage$: new Subject<unknown>(),
-      error$: { next: (error: unknown) => errors.push(error) },
-    } as any;
+    const client = new Client();
+    client.error$.subscribe((error) => errors.push(error));
 
     const context = createContext<TestData>({
       data: () => Promise.reject(new Error("load failed")),

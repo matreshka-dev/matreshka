@@ -1,6 +1,6 @@
 import { ScrollToPosition } from "@matreshka/client-bff-protocol/enums/scroll-to-position";
 import { ServerComponentClass } from "@matreshka/client-bff-protocol/enums/server-component-class";
-import { type ComponentScrollToMessage, createComponentScrollToMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/components/component-scroll-to-message';
+import { createComponentScrollToMessage } from "@matreshka/client-bff-protocol/messages/bff-to-client/components/component-scroll-to-message";
 import { normalizeFlexItem } from "@matreshka/client-bff-protocol/types/flex-item";
 import type { StackConfig } from "@matreshka/client-bff-protocol/types/stack-config";
 import {
@@ -184,10 +184,8 @@ export class Stack<
     instances?: ComponentInstance[],
   ) {
     const payload = { value, smooth };
-    return this.dispatchComponentCommand(
-      instances,
-      (target, actionScope) =>
-        createComponentScrollToMessage(target, { ...payload, actionScope }),
+    return this.dispatchComponentCommand(instances, (target, actionScope) =>
+      createComponentScrollToMessage(target, { ...payload, actionScope }),
     );
   }
 

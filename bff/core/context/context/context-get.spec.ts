@@ -4,7 +4,7 @@ import { createContext } from "./context";
 
 vi.mock("../../session/client", () => {
   class FakeClient {
-    destroy$ = new BehaviorSubject<void>(undefined as any);
+    destroy$ = new BehaviorSubject<void>(undefined);
     outcomingMessage$ = new BehaviorSubject<any>(null as any);
     incomingMessage$ = new BehaviorSubject<any>(null as any);
     error$ = new BehaviorSubject<any>(null as any);
@@ -18,11 +18,6 @@ vi.mock("../../session/client", () => {
 
 describe("Context.get", () => {
   it("возвращает копию объекта и массива, мутация не попадает в контекст", async () => {
-    type TestContext = {
-      meta: { count: number };
-      items: string[];
-    };
-
     const ctx = createContext({
       data: async () => ({
         meta: { count: 1 },
