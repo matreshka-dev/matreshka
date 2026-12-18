@@ -15,6 +15,9 @@ export default tseslint.config(
       "android/app/build/**",
       "android/build/**",
       "android/.gradle/**",
+      "android/app/src/main/assets/public/**",
+      "ios/App/App/public/**",
+      "plugins/*/dist/**",
       "ios/App/Pods/**",
       "ios/DerivedData/**",
     ],
@@ -47,7 +50,9 @@ export default tseslint.config(
       ecmaVersion: 5,
       sourceType: "module",
       parserOptions: {
-        projectService: true,
+        projectService: {
+          allowDefaultProject: ["scripts/*.mjs", "type-roots/*/index.d.ts"],
+        },
         tsconfigRootDir: import.meta.dirname,
       },
     },

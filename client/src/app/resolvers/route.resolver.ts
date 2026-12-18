@@ -7,7 +7,7 @@ import type { PageConfig } from '@matreshka/client-bff-protocol/types/page-confi
 import { filter, map } from 'rxjs';
 import { PostmanService } from '../services/postman.service';
 
-export const routeResolver: ResolveFn<PageConfig> = (route, state) => {
+export const routeResolver: ResolveFn<PageConfig> = () => {
   const postman = inject(PostmanService);
   return postman.incomingMessage$.pipe(
     filter((message): message is AppPageMessage =>

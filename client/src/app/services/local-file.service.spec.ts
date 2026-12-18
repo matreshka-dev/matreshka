@@ -1,4 +1,5 @@
 import '@angular/compiler';
+import { type ClientToBffMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message';
 import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
 
 import { HttpEventType } from '@angular/common/http';
@@ -18,8 +19,8 @@ describe('LocalFileService', () => {
   });
 
   it('register / destroy revoke object URL', () => {
-    const outcomingMessage$ = new Subject();
-    const next = vi.fn();
+    const outcomingMessage$ = new Subject<ClientToBffMessage>();
+    const next = vi.fn<(message: ClientToBffMessage) => void>();
     outcomingMessage$.subscribe(next);
     const revoke = vi.fn();
     vi.stubGlobal('URL', {
@@ -43,8 +44,8 @@ describe('LocalFileService', () => {
   });
 
   it('upload sends progress and success, abort cancels request', () => {
-    const outcomingMessage$ = new Subject();
-    const next = vi.fn();
+    const outcomingMessage$ = new Subject<ClientToBffMessage>();
+    const next = vi.fn<(message: ClientToBffMessage) => void>();
     outcomingMessage$.subscribe(next);
 
     const subscriptions: Subscription[] = [];

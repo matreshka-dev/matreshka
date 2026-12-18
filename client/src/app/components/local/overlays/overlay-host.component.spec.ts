@@ -121,9 +121,9 @@ describe('OverlayHostComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const host = fixture.nativeElement.querySelector(
-      '.overlay',
-    ) as HTMLElement | null;
+    const host = (
+      fixture.nativeElement as HTMLElement
+    ).querySelector<HTMLElement>('.overlay');
     expect(host).toBeTruthy();
     expect(host?.classList.contains('surface')).toBe(true);
     expect(
@@ -137,9 +137,9 @@ describe('OverlayHostComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const host = fixture.nativeElement.querySelector(
-      '.overlay',
-    ) as HTMLElement | null;
+    const host = (
+      fixture.nativeElement as HTMLElement
+    ).querySelector<HTMLElement>('.overlay');
     expect(host).toBeTruthy();
     expect(host?.classList.contains('surface')).toBe(false);
     expect(

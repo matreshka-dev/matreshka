@@ -105,14 +105,11 @@ describe('ServerComponent (abstract базовый компонент)', () => {
     fixture = TestBed.createComponent(TestServerComponent);
     fixture.componentRef.setInput('id', configId);
     component = fixture.componentInstance;
-    (
-      component as unknown as {
-        _configSignal: { set(value: ServerComponentConfig): void };
-      }
-    )._configSignal.set(config);
+    component._configSignal.set(config);
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     fixture.destroy(); // Уничтожение компонента до удаления конфига, иначе компонент теряет значение конфига
     componentHub.deleteConfig(config);
   });
@@ -282,8 +279,8 @@ describe('ServerComponent (abstract базовый компонент)', () => {
       const interactSpy = vi.spyOn(component, 'interact');
 
       config.interactions = {
-        mouseenter: [{ class: 'server-interaction' } as any],
-        mouseleave: [{ class: 'server-interaction' } as any],
+        mouseenter: [{ class: 'server-interaction', payload: {} }],
+        mouseleave: [{ class: 'server-interaction', payload: {} }],
       };
 
       component.onMouseEnter(new MouseEvent('mouseenter'));
@@ -315,13 +312,13 @@ describe('ServerComponent (abstract базовый компонент)', () => {
     it('должен писать текст в буфер обмена и отправлять сообщение на сервер при наличии server‑interaction', async () => {
       const writeText = vi.fn().mockResolvedValue(undefined);
 
-      (globalThis as any).navigator = {
+      vi.stubGlobal('navigator', {
         clipboard: {
           writeText,
         },
-      };
+      });
 
-      const sentMessages: any[] = [];
+      const sentMessages: unknown[] = [];
       postman.outcomingMessage$.subscribe((msg) => sentMessages.push(msg));
       const replaceSpy = vi.spyOn(contextHub, 'replacePlaceholders');
 
@@ -331,13 +328,13 @@ describe('ServerComponent (abstract базовый компонент)', () => {
             class: 'write-text-to-clipboard',
             payload: { text: 'raw text' },
           },
-          { class: 'server-interaction' } as any,
+          { class: 'server-interaction', payload: {} },
         ],
       };
 
-      const message = { type: 'test-message' };
+      const message = createComponentClickMessage(component.id());
 
-      component.interact('click', () => message as any); // indices не используются в заглушке
+      void component.interact('click', () => message); // indices не используются в заглушке
 
       expect(replaceSpy).toHaveBeenCalledWith('raw text');
       expect(writeText).toHaveBeenCalledWith('raw text');
@@ -356,7 +353,7 @@ describe('ServerComponent (abstract базовый компонент)', () => {
         ],
       };
 
-      component.interact('click', (handlers) =>
+      void component.interact('click', (handlers) =>
         withHandlers(createComponentClickMessage(component.id()), handlers),
       );
 
@@ -370,10 +367,15 @@ describe('ServerComponent (abstract базовый компонент)', () => {
       const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       config.interactions = {
-        click: [{ class: 'unknown-interaction' } as any],
+        // Имитирует неизвестный класс, пришедший с сервера
+        click: [
+          JSON.parse(
+            '{"class":"unknown-interaction"}',
+          ) as ServerComponentInteraction,
+        ],
       };
 
-      const factory = (_indices: number[]) => ({}) as any;
+      const factory = () => createComponentClickMessage(component.id());
 
       expect(() => component.interact('click', factory)).not.toThrow();
 
@@ -385,7 +387,7 @@ describe('ServerComponent (abstract базовый компонент)', () => {
     });
 
     it('не должен отправлять сообщение на сервер, если server‑interaction отсутствует', () => {
-      const sentMessages: any[] = [];
+      const sentMessages: unknown[] = [];
       postman.outcomingMessage$.subscribe((msg) => sentMessages.push(msg));
 
       config.interactions = {
@@ -397,9 +399,12 @@ describe('ServerComponent (abstract базовый компонент)', () => {
         ],
       };
 
-      const factory = (_indices: number[]) => ({}) as any;
+      vi.stubGlobal('navigator', {
+        clipboard: { writeText: vi.fn().mockResolvedValue(undefined) },
+      });
+      const factory = () => createComponentClickMessage(component.id());
 
-      component.interact('click', factory);
+      void component.interact('click', factory);
 
       expect(sentMessages).toHaveLength(0);
     });
@@ -411,7 +416,7 @@ describe('ServerComponent (abstract базовый компонент)', () => {
       config.interactions = {};
       HTMLElement.prototype.getAnimations = () => [];
 
-      component.interact('leave', (handlers) =>
+      void component.interact('leave', (handlers) =>
         withHandlers(createComponentLeaveMessage(component.id()), handlers),
       );
 
@@ -420,7 +425,7 @@ describe('ServerComponent (abstract базовый компонент)', () => {
     });
 
     it('должен выполнять локальную component-команду без сообщения на сервер', () => {
-      const sentMessages: any[] = [];
+      const sentMessages: unknown[] = [];
       postman.outcomingMessage$.subscribe((msg) => sentMessages.push(msg));
 
       config.interactions = {
@@ -433,12 +438,10 @@ describe('ServerComponent (abstract базовый компонент)', () => {
       };
 
       component.ngOnInit();
-      (
-        component as unknown as {
-          _configSignal: { set(value: ServerComponentConfig): void };
-        }
-      )._configSignal.set(config);
-      component.interact('click', (_indices) => ({}) as any);
+      component._configSignal.set(config);
+      void component.interact('click', () =>
+        createComponentClickMessage(component.id()),
+      );
 
       expect(component.localActions).toHaveLength(1);
       expect(component.localActions[0]).toEqual({
@@ -495,7 +498,9 @@ describe('ServerComponent (abstract базовый компонент)', () => {
         ],
       };
 
-      component.interact('click', (_indices) => ({}) as any);
+      void component.interact('click', () =>
+        createComponentClickMessage(component.id()),
+      );
 
       expect(setValuesSpy).toHaveBeenCalledTimes(1);
       expect(setValuesSpy).toHaveBeenCalledWith(contextId, [
@@ -523,7 +528,9 @@ describe('ServerComponent (abstract базовый компонент)', () => {
         ],
       };
 
-      component.interact('click', (_indices) => ({}) as any);
+      void component.interact('click', () =>
+        createComponentClickMessage(component.id()),
+      );
 
       expect(setValuesSpy).toHaveBeenCalledTimes(1);
       expect(setValuesSpy).toHaveBeenCalledWith(contextId, [
@@ -549,7 +556,9 @@ describe('ServerComponent (abstract базовый компонент)', () => {
         ],
       };
 
-      component.interact('click', (_indices) => ({}) as any);
+      void component.interact('click', () =>
+        createComponentClickMessage(component.id()),
+      );
 
       expect(contextHub.value(`${contextId}.quantity`)).toBe(1);
     });
@@ -582,7 +591,9 @@ describe('ServerComponent (abstract базовый компонент)', () => {
         ],
       };
 
-      component.interact('click', (_indices) => ({}) as any);
+      void component.interact('click', () =>
+        createComponentClickMessage(component.id()),
+      );
 
       expect(contextHub.value(`${contextId}.quantity`)).toBe(6);
     });
@@ -604,7 +615,9 @@ describe('ServerComponent (abstract базовый компонент)', () => {
         ],
       };
 
-      component.interact('click', (_indices) => ({}) as any);
+      void component.interact('click', () =>
+        createComponentClickMessage(component.id()),
+      );
 
       expect(contextHub.value(`${contextId}.quantity`)).toBe(1);
     });

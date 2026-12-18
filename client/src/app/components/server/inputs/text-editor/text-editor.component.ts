@@ -39,7 +39,6 @@ export class TextEditorComponent
   window = inject(WINDOW);
   codeValue = '';
   input = viewChild<ElementRef<HTMLDivElement>>('input');
-  savedSelection: any;
   focused = signal(false);
   selectionChangeHandler = () => {
     this.selectionChange();
@@ -245,7 +244,7 @@ export class TextEditorComponent
     const newSelection = this.document.getSelection()?.toString() ?? '';
     if (this.focused() && newSelection !== this.lastSelection) {
       this.lastSelection = newSelection;
-      this.interact(
+      void this.interact(
         'selection-change',
         this.componentInteractionMessage((target) =>
           createTextEditorSelectionChangeMessage(target, newSelection),
@@ -254,17 +253,20 @@ export class TextEditorComponent
     }
   }
 
-  paste(event: any) {
+  paste(event: ClipboardEvent) {
     event.preventDefault();
     // Очистка от метаданных, в частности Word'a
     this.document.execCommand(
       'insertHTML',
       false,
-      event.clipboardData.getData('text/plain'),
+      event.clipboardData?.getData('text/plain') ?? '',
     );
   }
 
-  changeInput(event: any) {
+  changeInput(event: Event) {
+    if (!(event.target instanceof HTMLElement)) {
+      return;
+    }
     this.codeValue = event.target.innerHTML;
     this.value.set(this.codeValue);
   }

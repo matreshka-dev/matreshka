@@ -53,8 +53,14 @@ import {
 
 export const PLATFORM = new InjectionToken<Platform>('');
 
+export interface PlatformStorage {
+  boot(): Promise<void>;
+  setItem(key: string, value: string | undefined): void;
+  values(): Readonly<Record<string, string>>;
+}
+
 export abstract class Platform {
-  abstract storage: any; // TODO убрать any
+  abstract storage: PlatformStorage;
   window = inject(WINDOW);
   document = inject(DOCUMENT);
   postman = inject(PostmanService);
@@ -216,10 +222,10 @@ export abstract class Platform {
         return;
       }
     });
-    this.router.events.subscribe(async (event) => {
+    this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
         this.componentHub.destroyActivePageEntry();
-        await this.syncClientState(
+        void this.syncClientState(
           new URL(this.window.location.origin + event.url),
         );
       }
@@ -238,7 +244,7 @@ export abstract class Platform {
       route: {
         visitedAt: Date.now(),
         path: url.pathname,
-        query: Object.fromEntries(new URLSearchParams(url.search) as any),
+        query: Object.fromEntries(new URLSearchParams(url.search)),
       },
       storage: this.storageValues(),
       language: await this.language(),
@@ -319,7 +325,7 @@ export abstract class Platform {
         },
         (error: unknown) => {
           sub.unsubscribe();
-          reject(error);
+          reject(error instanceof Error ? error : new Error(String(error)));
         },
       );
     });
@@ -455,7 +461,7 @@ export abstract class Platform {
   private getNativePickerAnchorElement(
     instance: ServerComponent<ServerComponentConfig>,
   ): HTMLElement | null {
-    let anchorElement = instance.elementRef.nativeElement as HTMLElement;
+    let anchorElement = instance.elementRef.nativeElement;
     if (
       this.window
         .getComputedStyle(anchorElement)

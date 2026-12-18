@@ -65,24 +65,23 @@ class MobileStorage {
   constructor() {}
 
   boot(): Promise<void> {
-    return new Promise((resolve) => {
-      Preferences.get({
-        key: 'storage',
-      }).then((result) => {
-        this._values = result.value ? JSON.parse(result.value) : {};
-        resolve();
-      });
+    return Preferences.get({
+      key: 'storage',
+    }).then((result) => {
+      this._values = result.value
+        ? (JSON.parse(result.value) as Record<string, string>)
+        : {};
     });
   }
 
   private save() {
-    Preferences.set({
+    void Preferences.set({
       key: 'storage',
       value: JSON.stringify(this._values),
     });
   }
 
-  setItem(key: string, value: string) {
+  setItem(key: string, value: string | undefined) {
     setObjectProperty(this._values, key, value);
     this.save();
   }
@@ -274,7 +273,7 @@ export abstract class MobilePlatform extends Platform {
 
   protected setStatusBarStyle() {
     const isDark = getEffectiveColorScheme(document) === 'dark';
-    StatusBar.setStyle({
+    void StatusBar.setStyle({
       style: isDark ? Style.Dark : Style.Light,
     });
   }
@@ -320,7 +319,7 @@ export abstract class MobilePlatform extends Platform {
       }
       if (isType(BffToClientType.MobileGetGeolocation)(message)) {
         const sendGeolocation = () => {
-          Geolocation.checkPermissions().then((res) => {
+          void Geolocation.checkPermissions().then((res) => {
             switch (res.location) {
               case 'denied':
                 this.postman.outcomingMessage$.next(
@@ -339,10 +338,11 @@ export abstract class MobilePlatform extends Platform {
                       }),
                     );
                   })
-                  .catch((err) => {
+                  .catch((err: unknown) => {
                     this.postman.outcomingMessage$.next(
                       createErrorMessage(message.target, {
-                        message: err.message,
+                        message:
+                          err instanceof Error ? err.message : String(err),
                       }),
                     );
                   });
@@ -353,10 +353,11 @@ export abstract class MobilePlatform extends Platform {
                   .then(() => {
                     sendGeolocation();
                   })
-                  .catch((err) => {
+                  .catch((err: unknown) => {
                     this.postman.outcomingMessage$.next(
                       createErrorMessage(message.target, {
-                        message: err.message,
+                        message:
+                          err instanceof Error ? err.message : String(err),
                       }),
                     );
                   });
@@ -368,15 +369,15 @@ export abstract class MobilePlatform extends Platform {
         return;
       }
       if (isType(BffToClientType.MobileRequestBleScan)(message)) {
-        this.requestBleScan(message);
+        void this.requestBleScan(message);
         return;
       }
       if (isType(BffToClientType.MobileRequestPushNotifications)(message)) {
-        this.requestPushNotifications(message);
+        void this.requestPushNotifications(message);
         return;
       }
       if (isType(BffToClientType.MobileConnectToBleDevice)(message)) {
-        this.connectToBleDevice(message);
+        void this.connectToBleDevice(message);
         return;
       }
       if (isType(BffToClientType.MobileDisconnect)(message)) {
@@ -389,24 +390,24 @@ export abstract class MobilePlatform extends Platform {
         return;
       }
       if (isType(BffToClientType.MobileReadBleCharacteristic)(message)) {
-        this.readBleCharacteristic(message);
+        void this.readBleCharacteristic(message);
         return;
       }
       if (isType(BffToClientType.MobileGetBleServices)(message)) {
-        this.getBleServices(message);
+        void this.getBleServices(message);
         return;
       }
       if (isType(BffToClientType.MobileDiscoverBleServices)(message)) {
-        this.discoverBleServices(message);
+        void this.discoverBleServices(message);
         return;
       }
     });
     await this.storage.boot();
-    App.addListener('appUrlOpen', (event: URLOpenListenerEvent) => {
+    void App.addListener('appUrlOpen', (event: URLOpenListenerEvent) => {
       // TODO Тут был this.zone.run(() => ....), но я его удалил после обновления до Angular 20, нужно проверить работу дип линков
       const slug = new URL(event.url).pathname;
       if (slug) {
-        this.router.navigateByUrl(slug);
+        void this.router.navigateByUrl(slug);
       }
     });
     this.setStatusBarStyle();
@@ -505,7 +506,7 @@ export abstract class MobilePlatform extends Platform {
   }
 
   enablePrivacyMode() {
-    PrivacyScreen.enable({
+    void PrivacyScreen.enable({
       ios: {
         blurEffect: 'light',
       },
@@ -516,7 +517,7 @@ export abstract class MobilePlatform extends Platform {
   }
 
   disablePrivacyMode() {
-    PrivacyScreen.disable();
+    void PrivacyScreen.disable();
   }
 
   override storageValues(): Record<string, string> {
@@ -564,10 +565,10 @@ export abstract class MobilePlatform extends Platform {
       errorSubscription.unsubscribe();
       this.postman.outcomingMessage$.next(
         createErrorMessage(message.target, {
-          message: err.toString(),
+          message: err.error,
         }),
       );
     });
-    PushNotifications.register();
+    await PushNotifications.register();
   }
 }

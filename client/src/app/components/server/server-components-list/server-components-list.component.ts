@@ -18,7 +18,6 @@ import { ContextHubService } from '../../../services/context-hub.service';
 import { NetworkStatusService } from '../../../services/network-status.service';
 import { PostmanService } from '../../../services/postman.service';
 import { watchConditions$ } from '../../../utils/watch-conditions';
-import { ServerComponent } from '../server-component';
 import { ServerComponentConfig } from '../server-component-config';
 import { ServerComponentWrapperComponent } from '../server-component-wrapper/server-component-wrapper.component';
 import {
@@ -95,9 +94,7 @@ export class ServerComponentsListComponent implements OnChanges {
         if (instances.length === 0) {
           return undefined;
         }
-        return (
-          instances[0] as ServerComponent<ServerComponentConfig>
-        ).renderRoot();
+        return instances[0].renderRoot();
       },
       hasHideAnimation: () => hasAnimateComponentHide(config.interactions),
       runHide: () => {
@@ -105,9 +102,7 @@ export class ServerComponentsListComponent implements OnChanges {
         if (instances.length === 0) {
           return Promise.resolve([]);
         }
-        return (
-          instances[0] as ServerComponent<ServerComponentConfig>
-        ).animateInteraction('hide');
+        return instances[0].animateInteraction('hide');
       },
     });
   }

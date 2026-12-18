@@ -42,7 +42,7 @@ export type ComponentDependencies = {
   pathsWithPlaceholdersInTemplate: string[];
   pathsWithPlaceholdersInCode: string[];
   requiredContextsPaths: string[];
-  getNestedConfigsPaths: (config: any) => ServerComponentConfig[];
+  getNestedConfigsPaths(config: ServerComponentConfig): ServerComponentConfig[];
 };
 
 export const ServerComponentDependencies: ComponentDependencies = {

@@ -20,7 +20,7 @@ import { ServerOutputComponent } from '../server-output-component';
   host: {
     class: 'image-output stack', // stack чтобы не было пустых пикселей
     '[class.interactive]': "config.interactions?.['click']?.length",
-    '(click)': 'onClick($event)',
+    '(click)': 'onClick()',
   },
 })
 export class ImageOutputComponent extends ServerOutputComponent<
@@ -50,8 +50,8 @@ export class ImageOutputComponent extends ServerOutputComponent<
     );
   }
 
-  onClick($event: MouseEvent) {
-    this.interact(
+  onClick() {
+    void this.interact(
       'click',
       this.componentInteractionMessage((target) =>
         createComponentClickMessage(target),

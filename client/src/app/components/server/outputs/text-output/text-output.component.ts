@@ -70,7 +70,7 @@ export class TextOutputComponent extends ServerOutputComponent<
   }
 
   override renderRoot(): HTMLElement {
-    const host = this.elementRef.nativeElement as HTMLElement;
+    const host = this.elementRef.nativeElement;
     const output = host.querySelector('.text-output');
     return (output as HTMLElement | null) ?? host;
   }

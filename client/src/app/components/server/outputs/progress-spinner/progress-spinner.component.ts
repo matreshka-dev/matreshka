@@ -27,7 +27,7 @@ export class ProgressSpinnerComponent extends ServerOutputComponent<
   }
 
   override renderRoot(): HTMLElement {
-    const host = this.elementRef.nativeElement as HTMLElement;
+    const host = this.elementRef.nativeElement;
     const spinner = host.querySelector('app-local-progress-spinner');
     return (spinner as HTMLElement | null) ?? host;
   }

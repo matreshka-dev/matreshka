@@ -8,10 +8,14 @@ import { Directive, ElementRef, output } from '@angular/core';
 })
 export class ClickOutsideDirective {
   clickOutside = output();
-  constructor(private elementRef: ElementRef) {}
+  constructor(private elementRef: ElementRef<HTMLElement>) {}
 
   onDocumentClick(event: MouseEvent) {
-    if (!this.elementRef.nativeElement.contains(event.target)) {
+    const target = event.target;
+    if (
+      !(target instanceof Node) ||
+      !this.elementRef.nativeElement.contains(target)
+    ) {
       this.clickOutside.emit();
     }
   }

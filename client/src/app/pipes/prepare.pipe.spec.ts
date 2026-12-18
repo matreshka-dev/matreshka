@@ -11,10 +11,7 @@ import { TestPostmanService } from '../services/tests/test-postman.service';
 import { PreparePipe } from './prepare.pipe';
 
 describe('PreparePipe', () => {
-  function setup(impl: (v: string) => string = (v) => v): {
-    pipe: PreparePipe;
-    spy: ReturnType<typeof vi.spyOn>;
-  } {
+  function setup(impl: (v: string) => string = (v) => v) {
     TestBed.configureTestingModule({
       providers: [
         {

@@ -13,6 +13,8 @@ import { filter, Subject } from 'rxjs';
 import { PLATFORM } from '../platforms/base/platform';
 import { WINDOW } from '../tokens/window';
 
+const HANDSHAKE_TYPE: string = BffToClientType.Handshake;
+
 const CLIENT_RELOAD_SAFETY_MARGIN_MS = 10_000;
 
 /**
@@ -62,7 +64,7 @@ export abstract class Source {
       .pipe(
         filter(
           (message): message is BffHandshakeMessage =>
-            message.type === BffToClientType.Handshake &&
+            message.type === HANDSHAKE_TYPE &&
             typeof (message as BffHandshakeMessage).payload?.token === 'string',
         ),
       )

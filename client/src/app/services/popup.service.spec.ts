@@ -69,26 +69,19 @@ describe('PopupService', () => {
   });
 
   it('оборачивает destroy popup entry в begin/end entry destroy', () => {
+    const destroy = vi.fn();
     const ref = {
       hostView: {},
-      destroy: vi.fn(),
+      destroy,
     } as unknown as ComponentRef<ServerComponentWrapperComponent>;
     const cleanup = vi.fn();
 
-    (
-      service as unknown as {
-        destroyEntryRef: (
-          configId: string,
-          ref: ComponentRef<ServerComponentWrapperComponent>,
-          cleanup: () => void,
-        ) => void;
-      }
-    ).destroyEntryRef('dialog-root', ref, cleanup);
+    service['destroyEntryRef']('dialog-root', ref, cleanup);
 
     expect(componentHub.beginEntryDestroy).toHaveBeenCalledWith('dialog-root');
     expect(cleanup).toHaveBeenCalled();
     expect(appRef.detachView).toHaveBeenCalledWith(ref.hostView);
-    expect(ref.destroy).toHaveBeenCalled();
+    expect(destroy).toHaveBeenCalled();
     expect(componentHub.endEntryDestroy).toHaveBeenCalledWith('dialog-root');
   });
 });

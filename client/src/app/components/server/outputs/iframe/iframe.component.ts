@@ -53,10 +53,7 @@ export class IframeComponent extends ServerOutputComponent<
   }
 
   override renderRoot(): HTMLElement {
-    return (
-      this.iframeRef()?.nativeElement ??
-      (this.elementRef.nativeElement as HTMLElement)
-    );
+    return this.iframeRef()?.nativeElement ?? this.elementRef.nativeElement;
   }
 
   private syncAllowAttribute() {

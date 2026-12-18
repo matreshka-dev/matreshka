@@ -62,7 +62,7 @@ export class CameraComponent extends ServerComponent<CameraConfig> {
 
   override ngAfterViewInit(): void {
     super.ngAfterViewInit();
-    this.startCamera();
+    void this.startCamera();
   }
 
   override ngOnDestroy(): void {
@@ -88,10 +88,10 @@ export class CameraComponent extends ServerComponent<CameraConfig> {
       }
 
       if (this.hasServerInteraction('qr-code')) {
-        this.startQrScanLoop();
+        void this.startQrScanLoop();
       }
     } catch (e: unknown) {
-      this.interact(
+      void this.interact(
         'error',
         this.componentInteractionMessage((target) =>
           createErrorMessage(target, {
@@ -115,7 +115,7 @@ export class CameraComponent extends ServerComponent<CameraConfig> {
 
     const deviceId = stream.getVideoTracks()?.[0]?.getSettings()?.deviceId;
     if (deviceId) {
-      this.interact(
+      void this.interact(
         'device-change',
         this.componentInteractionMessage((target) =>
           createCameraDeviceChangeMessage(target, { deviceId }),
@@ -148,7 +148,7 @@ export class CameraComponent extends ServerComponent<CameraConfig> {
     const canvas = this.document.createElement('canvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
 
-    const scan = async () => {
+    const scan = () => {
       if (!this.stream || video.readyState < 2) {
         this.qrScanRafId = window.requestAnimationFrame(scan);
         return;
@@ -187,7 +187,7 @@ export class CameraComponent extends ServerComponent<CameraConfig> {
             } else {
               this.lastQrCode = qr;
               this.lastQrCodeSentAt = sentNow;
-              this.interact(
+              void this.interact(
                 'qr-code',
                 this.componentInteractionMessage((target) =>
                   createCameraQrCodeMessage(target, qr),

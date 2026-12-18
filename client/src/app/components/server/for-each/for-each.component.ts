@@ -50,7 +50,7 @@ export class ForEachComponent
     return renderRootFromFirstNestedInstance(
       this.componentHub,
       firstRow,
-      this.elementRef.nativeElement as HTMLElement,
+      this.elementRef.nativeElement,
     );
   }
   /** Отсекает устаревший deferred hide при быстром ListSync. */

@@ -72,7 +72,9 @@ export class PostmanService {
         this.source = new ServerSentEventsSource(source.params);
         break;
       default:
-        throw new Error(`${source} transport not supported`);
+        throw new Error(
+          `${JSON.stringify(source satisfies never)} transport not supported`,
+        );
     }
 
     this.reliableDelivery = new ReliableDelivery<

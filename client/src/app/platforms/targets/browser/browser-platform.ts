@@ -1,7 +1,10 @@
 import { inject } from '@angular/core';
 import { SwPush } from '@angular/service-worker';
 import { PlatformId } from '@matreshka/client-bff-protocol/enums/platform-id';
-import { HandshakePayload } from '@matreshka/client-bff-protocol/messages/bff-to-client/app/handshake-message';
+import {
+  type HandshakePayload,
+  type HandshakeSettings,
+} from '@matreshka/client-bff-protocol/messages/bff-to-client/app/handshake-message';
 import { BffToClientType } from '@matreshka/client-bff-protocol/messages/bff-to-client/bff-to-client-type';
 import { type BrowserRequestPushNotificationsMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/browser/browser-request-push-notifications-message';
 import { createErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
@@ -33,6 +36,20 @@ import {
   handlePlatformWebAuthnCreateCredentialMessage,
   handlePlatformWebAuthnGetCredentialMessage,
 } from '../../utils/webauthn';
+
+function hasGetCapabilities(
+  device: MediaDeviceInfo,
+): device is MediaDeviceInfo & { getCapabilities(): MediaTrackCapabilities } {
+  return (
+    'getCapabilities' in device && typeof device.getCapabilities === 'function'
+  );
+}
+
+function hasGetSettings(
+  device: MediaDeviceInfo,
+): device is MediaDeviceInfo & { getSettings(): MediaTrackSettings } {
+  return 'getSettings' in device && typeof device.getSettings === 'function';
+}
 
 export class BrowserPlatform extends WebPlatform {
   swPush = inject(SwPush);
@@ -194,7 +211,7 @@ export class BrowserPlatform extends WebPlatform {
     await super.boot();
     this.postman.incomingMessage$.subscribe((message) => {
       if (isType(BffToClientType.Handshake)(message)) {
-        this.init(message.payload.settings);
+        void this.init(message.payload.settings);
         return;
       }
       if (isType(BffToClientType.EnablePrivacyMode)(message)) {
@@ -260,7 +277,7 @@ export class BrowserPlatform extends WebPlatform {
         return;
       }
       if (isType(BffToClientType.PlatformEnumerateDevices)(message)) {
-        this.enumerateMediaDevices(message.target);
+        void this.enumerateMediaDevices(message.target);
         return;
       }
       if (isType(BffToClientType.PlatformWebAuthnCreateCredential)(message)) {
@@ -272,8 +289,8 @@ export class BrowserPlatform extends WebPlatform {
         return;
       }
     });
-    this.storage.boot();
-    this.updateService.checkForUpdate();
+    await this.storage.boot();
+    void this.updateService.checkForUpdate();
     return this;
   }
 
@@ -289,17 +306,16 @@ export class BrowserPlatform extends WebPlatform {
         };
 
         // InputDeviceInfo может иметь getCapabilities/getSettings, но это не гарантировано
-        const anyDev = d as any;
         try {
-          if (typeof anyDev.getCapabilities === 'function') {
-            base.capabilities = anyDev.getCapabilities();
+          if (hasGetCapabilities(d)) {
+            base.capabilities = { ...d.getCapabilities() };
           }
         } catch {
           // ignore
         }
         try {
-          if (typeof anyDev.getSettings === 'function') {
-            base.settings = anyDev.getSettings();
+          if (hasGetSettings(d)) {
+            base.settings = { ...d.getSettings() };
           }
         } catch {
           // ignore
@@ -312,7 +328,7 @@ export class BrowserPlatform extends WebPlatform {
           devices: normalized,
         }),
       );
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.postman.outcomingMessage$.next(
         createErrorMessage(scope, {
           message: e instanceof Error ? e.message : String(e),
@@ -321,7 +337,7 @@ export class BrowserPlatform extends WebPlatform {
     }
   }
 
-  private initPWA(settings: any) {
+  private initPWA(settings: HandshakeSettings) {
     const myDynamicManifest = {
       name: settings.appName,
       short_name: settings.appShortName,
@@ -391,14 +407,14 @@ export class BrowserPlatform extends WebPlatform {
             ),
           );
         })
-        .catch((e) => {
+        .catch((e: unknown) => {
           this.postman.outcomingMessage$.next(
             createErrorMessage(message.target, {
-              message: e.toString(),
+              message: e instanceof Error ? e.message : String(e),
             }),
           );
         });
-    } catch (e) {
+    } catch {
       // this.postman.outcomingMessage$.next({type: 'error', scope: message.target, payload: {text: e}});
     }
     // } else {
@@ -413,7 +429,7 @@ export class BrowserPlatform extends WebPlatform {
     }
 
     const serviceWorker: ServiceWorkerContainer | undefined =
-      this.swPush?.['sw']?.['serviceWorker'];
+      this.navigator.serviceWorker;
 
     if (!serviceWorker) {
       return;

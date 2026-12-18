@@ -13,6 +13,30 @@ import type { LocationData, WebApp } from 'telegram-web-app';
 import { loadScript } from '../../../utils/load-script';
 import { WebPlatform } from '../../base/web-platform';
 
+type TelegramWebViewEventHandler = (
+  eventType: string,
+  eventData: { result?: string } | undefined,
+) => void;
+
+/** Недокументированный API Telegram WebView. */
+interface TelegramWebView {
+  onEvent(eventType: string, handler: TelegramWebViewEventHandler): void;
+  offEvent(eventType: string, handler: TelegramWebViewEventHandler): void;
+}
+
+declare module 'telegram-web-app' {
+  interface Telegram {
+    WebView: TelegramWebView;
+  }
+}
+
+type TelegramContact = {
+  phone_number: string;
+  first_name: string;
+  last_name?: string;
+  user_id: number;
+};
+
 let webApp: WebApp;
 
 class TelegramMiniAppStorage {
@@ -20,20 +44,24 @@ class TelegramMiniAppStorage {
 
   boot(): Promise<void> {
     if (webApp.isVersionAtLeast('9.0')) {
-      return new Promise((resolve, reject) => {
-        webApp.DeviceStorage.getItem(
-          'storage',
-          (error: any, serializedValues: string) => {
-            this._values = serializedValues ? JSON.parse(serializedValues) : {};
-            resolve();
-          },
-        );
+      return new Promise((resolve) => {
+        webApp.DeviceStorage.getItem('storage', (_error, serializedValues) => {
+          this._values = this.parseValues(serializedValues);
+          resolve();
+        });
       });
     } else {
-      const serializedValues = localStorage.getItem('storage');
-      this._values = serializedValues ? JSON.parse(serializedValues) : {};
+      this._values = this.parseValues(localStorage.getItem('storage'));
       return Promise.resolve();
     }
+  }
+
+  private parseValues(
+    serializedValues: string | null | undefined,
+  ): Record<string, string> {
+    return serializedValues
+      ? (JSON.parse(serializedValues) as Record<string, string>)
+      : {};
   }
 
   private save() {
@@ -44,7 +72,7 @@ class TelegramMiniAppStorage {
     }
   }
 
-  setItem(key: string, value: string) {
+  setItem(key: string, value: string | undefined) {
     setObjectProperty(this._values, key, value);
     this.save();
   }
@@ -54,7 +82,8 @@ class TelegramMiniAppStorage {
   }
 
   getItem(key: string): string | null {
-    return (fetchFromObject(this.values(), key) as unknown as string) || null;
+    const value = fetchFromObject(this.values(), key);
+    return typeof value === 'string' && value ? value : null;
   }
 }
 
@@ -179,7 +208,7 @@ export class TelegramMiniAppPlatform extends WebPlatform {
       this.document,
       'https://telegram.org/js/telegram-web-app.js?59',
     );
-    webApp = (this.window as any).Telegram?.WebApp;
+    webApp = this.window.Telegram.WebApp;
     await this.storage.boot();
     if (webApp.initData !== 'query_id') {
       this.storage.setItem('telegram_init_data', webApp.initData);
@@ -205,20 +234,15 @@ export class TelegramMiniAppPlatform extends WebPlatform {
   }
 
   requestContact(message: TelegramMiniAppRequestContactMessage) {
-    const webView = (this.window as any)['Telegram']['WebView'];
-    const handler = (type: any, payload: any) => {
-      if (type === 'custom_method_invoked') {
+    const webView = this.window.Telegram.WebView;
+    const handler: TelegramWebViewEventHandler = (type, payload) => {
+      if (type === 'custom_method_invoked' && payload?.result) {
         try {
           const contact = new URLSearchParams(
             decodeURIComponent(payload.result),
           ).get('contact');
           if (contact) {
-            const contactObject: {
-              phone_number: string;
-              first_name: string;
-              last_name?: string;
-              user_id: number;
-            } = JSON.parse(contact);
+            const contactObject = JSON.parse(contact) as TelegramContact;
             webView.offEvent('custom_method_invoked', handler); // Разово получаем данные метода и отписываемся
             this.postman.outcomingMessage$.next(
               createTelegramMiniAppRequestContactActionSuccessMessage(

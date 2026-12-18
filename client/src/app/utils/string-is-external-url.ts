@@ -5,6 +5,8 @@ export function stringIsExternalUrl(value: string) {
     if (url.origin !== window.location.origin) {
       external = true;
     }
-  } catch (e) {}
+  } catch {
+    return false;
+  }
   return external;
 }

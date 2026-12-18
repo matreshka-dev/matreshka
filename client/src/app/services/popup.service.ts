@@ -14,6 +14,7 @@ import type { DialogConfig } from '@matreshka/client-bff-protocol/types/dialog-c
 import type { PopoverConfig } from '@matreshka/client-bff-protocol/types/popover-config';
 import { Subject, take } from 'rxjs';
 import type { ServerComponent } from '../components/server/server-component';
+import type { ServerComponentConfig } from '../components/server/server-component-config';
 import type { ServerComponentWrapperComponent } from '../components/server/server-component-wrapper/server-component-wrapper.component';
 import { SERVER_COMPONENT_WRAPPER_COMPONENT } from '../tokens/server-component-wrapper-component';
 import { completeTargetedAction } from '../utils/targeted-action';
@@ -28,9 +29,15 @@ export class PopupService {
   private dialogStack: string[] = [];
   private popoverStack: string[] = [];
   /** BFF-экземпляр визуального якоря; DOM — {@link ServerComponent.renderRoot}. */
-  readonly popoverAnchorInstances = new Map<string, ServerComponent<any>>();
+  readonly popoverAnchorInstances = new Map<
+    string,
+    ServerComponent<ServerComponentConfig>
+  >();
   /** BFF-экземпляр source (инициатор открытия). */
-  readonly popoverSourceInstances = new Map<string, ServerComponent<any>>();
+  readonly popoverSourceInstances = new Map<
+    string,
+    ServerComponent<ServerComponentConfig>
+  >();
   /** Явный CSS anchor-name / position-anchor (в payload был `anchor`). */
   readonly popoverExplicitPositionAnchor = new Set<string>();
   private componentHub = inject(ComponentHubService);
@@ -162,8 +169,8 @@ export class PopupService {
   }
 
   showPopover(properties: {
-    source: ServerComponent<any>;
-    anchor: ServerComponent<any>;
+    source: ServerComponent<ServerComponentConfig>;
+    anchor: ServerComponent<ServerComponentConfig>;
     explicitPositionAnchor: boolean;
     config: PopoverConfig;
     platformActionTarget?: string;
@@ -229,7 +236,7 @@ export class PopupService {
   }
 
   private findOpenPopoverIdForSource(
-    source: ServerComponent<any>,
+    source: ServerComponent<ServerComponentConfig>,
   ): string | undefined {
     for (let i = this.popoverStack.length - 1; i >= 0; i--) {
       const id = this.popoverStack[i];

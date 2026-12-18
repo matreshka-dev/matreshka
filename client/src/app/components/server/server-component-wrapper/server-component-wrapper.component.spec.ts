@@ -122,7 +122,7 @@ describe('ServerComponentWrapperComponent', () => {
         },
       });
 
-      const host: HTMLElement = fixture.nativeElement;
+      const host = fixture.nativeElement as HTMLElement;
       expect(
         host.classList.contains('color-token-test-scheme-1-background'),
       ).toBe(true);
@@ -154,7 +154,7 @@ describe('ServerComponentWrapperComponent', () => {
         },
       });
 
-      const host: HTMLElement = fixture.nativeElement;
+      const host = fixture.nativeElement as HTMLElement;
       expect(
         host.classList.contains('color-token-test-scheme-1-background'),
       ).toBe(true);
@@ -166,7 +166,7 @@ describe('ServerComponentWrapperComponent', () => {
         properties: {},
       });
 
-      const host: HTMLElement = fixture.nativeElement;
+      const host = fixture.nativeElement as HTMLElement;
       expect(
         Array.from(host.classList).some((cls) =>
           cls.startsWith('color-token-'),

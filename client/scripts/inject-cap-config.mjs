@@ -5,6 +5,7 @@
  * получили assets/config.json. В npm-пакет @matreshka/client-* config
  * не входит (angular.json ignore); publish-packages inject не вызывает.
  */
+import console from "node:console";
 import { copyFile, mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

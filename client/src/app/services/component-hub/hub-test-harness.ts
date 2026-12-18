@@ -9,11 +9,17 @@ import { ComponentHubService } from '../component-hub.service';
 import { ContextHubService } from '../context-hub.service';
 import { PostmanService } from '../postman.service';
 import { TestPostmanService } from '../tests/test-postman.service';
+import type { ConfigEntry } from './component-config-entry.types';
 
-export function hubConfigEntry(service: ComponentHubService, configId: string) {
-  return (
-    service as unknown as { store: { getEntry: (id: string) => any } }
-  ).store.getEntry(configId);
+export function hubConfigEntry(
+  service: ComponentHubService,
+  configId: string,
+): ConfigEntry {
+  const entry = service['store'].getEntry(configId);
+  if (!entry) {
+    throw new Error(`Config entry "${configId}" not found`);
+  }
+  return entry;
 }
 
 export type ComponentHubTestEnv = {

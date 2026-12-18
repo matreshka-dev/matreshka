@@ -77,10 +77,10 @@ describe('PostmanService connected$', () => {
     expect(FakeWebSocket.instances.length).toBe(1);
     expect(postman.connected()).toBe(false);
 
-    FakeWebSocket.instances[0]!.open();
+    FakeWebSocket.instances[0].open();
     expect(postman.connected()).toBe(true);
 
-    FakeWebSocket.instances[0]!.remoteClose();
+    FakeWebSocket.instances[0].remoteClose();
     expect(postman.connected()).toBe(false);
 
     postman.detachSource();

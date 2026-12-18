@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { firstValueFrom, Observable, Subject } from 'rxjs';
+import { Router } from '@angular/router';
+import { firstValueFrom, from, isObservable, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { ServerComponentClass } from '@matreshka/client-bff-protocol/enums/server-component-class';
 import { createAppPageMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/app/index';
 import type { PageConfig } from '@matreshka/client-bff-protocol/types/page-config';
 import { PostmanService } from '../services/postman.service';
@@ -16,27 +18,32 @@ describe('routeResolver', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [{ provide: PostmanService, useClass: TestPostmanService }],
+      providers: [
+        TestPostmanService,
+        { provide: PostmanService, useExisting: TestPostmanService },
+      ],
     });
 
-    postman = TestBed.inject(PostmanService) as unknown as TestPostmanService;
+    postman = TestBed.inject(TestPostmanService);
   });
+
+  function resolvePage() {
+    const router = TestBed.inject(Router);
+    const { snapshot } = router.routerState;
+    const result = TestBed.runInInjectionContext(() =>
+      routeResolver(snapshot.root, snapshot),
+    );
+    return firstValueFrom(isObservable(result) ? result : from([result]));
+  }
 
   it('должен резолвить PageConfig из AppPageMessage', async () => {
     const payload: PageConfig = {
       id: 'test-page',
-      title: 'Test page',
-    } as unknown as PageConfig;
+      class: ServerComponentClass.Page,
+      properties: { title: 'Test page', content: [] },
+    };
 
-    const resultPromise = firstValueFrom(
-      TestBed.runInInjectionContext(
-        () =>
-          routeResolver(
-            {} as any,
-            {} as any,
-          ) as unknown as Observable<PageConfig>,
-      ),
-    );
+    const resultPromise = resolvePage();
 
     postman.incomingMessage$.next(createAppPageMessage(payload));
 
@@ -48,18 +55,11 @@ describe('routeResolver', () => {
   it('должен игнорировать сообщения, не являющиеся AppPageMessage', async () => {
     const payload: PageConfig = {
       id: 'test-page-2',
-      title: 'Test page 2',
-    } as unknown as PageConfig;
+      class: ServerComponentClass.Page,
+      properties: { title: 'Test page 2', content: [] },
+    };
 
-    const resultPromise = firstValueFrom(
-      TestBed.runInInjectionContext(
-        () =>
-          routeResolver(
-            {} as any,
-            {} as any,
-          ) as unknown as Observable<PageConfig>,
-      ),
-    );
+    const resultPromise = resolvePage();
 
     // Сначала отправляем нерелевантное сообщение
     postman.incomingMessage$.next({ some: 'other-message' });

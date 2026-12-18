@@ -54,7 +54,7 @@ export type ConfigEntry = {
   /** Сигнал компонентам: контекст изменился, вызовите markForCheck / обновите view. */
   requestRerender$: Subject<void>;
   /** Живые Angular-инстансы ServerComponent с этим config id. */
-  instances: ServerComponent<any>[];
+  instances: ServerComponent<ServerComponentConfig>[];
   /** Карта «путь в конфиге или служебный ключ → список зависимостей от контекста». */
   contextDependencies: Map<string, PathContextDependency[]>;
   /**

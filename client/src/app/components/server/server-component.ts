@@ -97,7 +97,7 @@ export abstract class ServerComponent<T extends ServerComponentConfig>
   popupService = inject(PopupService);
   private injector = inject(Injector);
   cdr = inject(ChangeDetectorRef);
-  elementRef = inject(ElementRef);
+  elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   document = inject(DOCUMENT);
   componentStyles: object = {};
   id = input.required<string>();
@@ -124,7 +124,7 @@ export abstract class ServerComponent<T extends ServerComponentConfig>
    * Обычно это хост Angular; переопределяется, если хост не совпадает с видимым корнем (dialog, popover).
    */
   renderRoot(): HTMLElement {
-    return this.elementRef.nativeElement as HTMLElement;
+    return this.elementRef.nativeElement;
   }
 
   @HostBinding('style') get hostStyle() {
@@ -134,7 +134,7 @@ export abstract class ServerComponent<T extends ServerComponentConfig>
   ngAfterViewInit() {
     afterNextRender(
       () => {
-        this.triggerLifecycle(this.enterInteractionType());
+        void this.triggerLifecycle(this.enterInteractionType());
       },
       { injector: this.injector },
     );
@@ -201,7 +201,7 @@ export abstract class ServerComponent<T extends ServerComponentConfig>
    */
   protected subscribeThrottledScrollReporting(
     getPayloadOrSkip: () => ComponentScrollPayload | null,
-    scrollTarget: EventTarget = this.elementRef.nativeElement as HTMLElement,
+    scrollTarget: EventTarget = this.elementRef.nativeElement,
   ): void {
     const reportScroll = () => {
       if (!this._configSignal()) {
@@ -211,7 +211,7 @@ export abstract class ServerComponent<T extends ServerComponentConfig>
       if (payload === null) {
         return;
       }
-      this.interact(
+      void this.interact(
         'scroll',
         this.componentInteractionMessage((target) =>
           createComponentScrollMessage(target, payload),
@@ -228,7 +228,7 @@ export abstract class ServerComponent<T extends ServerComponentConfig>
    */
   protected subscribeThrottledResizeReporting(
     getPayloadOrSkip: () => ComponentResizePayload | null,
-    measureElement: Element = this.elementRef.nativeElement as HTMLElement,
+    measureElement: Element = this.elementRef.nativeElement,
   ): void {
     const reportResize = () => {
       if (!this._configSignal()) {
@@ -238,7 +238,7 @@ export abstract class ServerComponent<T extends ServerComponentConfig>
       if (payload === null) {
         return;
       }
-      this.interact(
+      void this.interact(
         'resize',
         this.componentInteractionMessage((target) =>
           createComponentResizeMessage(target, payload),
@@ -350,7 +350,7 @@ export abstract class ServerComponent<T extends ServerComponentConfig>
   ngOnDestroy() {
     this.componentHub.deleteInstance(this.id(), this);
     if (!this.componentHub.isEntryDestroyActive()) {
-      this.triggerLifecycle(this.leaveInteractionType());
+      void this.triggerLifecycle(this.leaveInteractionType());
     }
     this.destroy$.next();
     this.destroy$.complete();
@@ -361,7 +361,9 @@ export abstract class ServerComponent<T extends ServerComponentConfig>
    * Вешается на хост ServerComponent (не на wrapper с display:contents).
    */
   onAnimateLeave(event: AnimationCallbackEvent): void {
-    this.animateInteraction('hide').finally(() => event.animationComplete());
+    void this.animateInteraction('hide').finally(() =>
+      event.animationComplete(),
+    );
   }
 
   protected enterInteractionType(): 'show' | 'enter' {
@@ -387,7 +389,7 @@ export abstract class ServerComponent<T extends ServerComponentConfig>
     if (!this.config.interactions?.['mouseenter']?.length) {
       return;
     }
-    this.interact(
+    void this.interact(
       'mouseenter',
       this.componentInteractionMessage((target) =>
         createComponentMouseEnterMessage(target),
@@ -399,7 +401,7 @@ export abstract class ServerComponent<T extends ServerComponentConfig>
     if (!this.config.interactions?.['mouseleave']?.length) {
       return;
     }
-    this.interact(
+    void this.interact(
       'mouseleave',
       this.componentInteractionMessage((target) =>
         createComponentMouseLeaveMessage(target),
@@ -468,8 +470,6 @@ export abstract class ServerComponent<T extends ServerComponentConfig>
     type: string,
     createMessage: (handlers: number[]) => ClientToBffMessage,
   ): Promise<Animation[]> {
-    // Накопление animate-component по целевому id до явного сброса (не применяем по одному в цикле).
-    const animateByTarget = new Map<string, ComponentAnimationPayload[]>();
     const handlers: number[] = [];
 
     // Conditions снимаем до выполнения: иначе первый set-context меняет

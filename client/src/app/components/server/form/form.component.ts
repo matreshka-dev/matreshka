@@ -21,7 +21,7 @@ import { renderRootFromFirstNestedInstance } from '../utils/render-root-from-nes
 })
 export class FormComponent extends ServerComponent<FormConfig> {
   onSubmit() {
-    this.interact(
+    void this.interact(
       'submit',
       this.componentInteractionMessage((target) =>
         createFormSubmitMessage(target),
@@ -33,7 +33,7 @@ export class FormComponent extends ServerComponent<FormConfig> {
     return renderRootFromFirstNestedInstance(
       this.componentHub,
       this.config.properties.content,
-      this.elementRef.nativeElement as HTMLElement,
+      this.elementRef.nativeElement,
     );
   }
 }

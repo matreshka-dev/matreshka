@@ -57,7 +57,7 @@ export abstract class ServerInputComponent<
     const initialValue = this.castValueForComponent(
       !initial.loaded || typeof initial.value === 'undefined'
         ? this.default()
-        : initial.value,
+        : (initial.value as ValueType),
     );
     this.updatingFromContext.set(true);
     this.value.set(initialValue);
@@ -171,18 +171,18 @@ export abstract class ServerInputComponent<
     ]);
   }
 
-  castValueForComponent(value: any): ValueType {
+  castValueForComponent(value: ValueType): ValueType {
     // Иногда нужно изменить значение при получении его из контекста, например в select всегда должен попадать массив
     return value;
   }
 
-  castValueForContext(value: ValueType): any {
+  castValueForContext(value: ValueType): unknown {
     // Обратное действие
     return value;
   }
 
   override renderRoot(): HTMLElement {
-    const host = this.elementRef.nativeElement as HTMLElement;
+    const host = this.elementRef.nativeElement;
     const nativeField = host.querySelector(
       'input.native-input, textarea.textarea__input',
     );

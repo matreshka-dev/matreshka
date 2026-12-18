@@ -12,6 +12,7 @@ import { PreparePipe } from '../../../pipes/prepare.pipe';
 import { PLATFORM } from '../../../platforms/base/platform';
 import { TestPlatform } from '../../../platforms/tests/test-platform';
 import { ComponentHubService } from '../../../services/component-hub.service';
+import { hubConfigEntry } from '../../../services/component-hub/hub-test-harness';
 import { ContextHubService } from '../../../services/context-hub.service';
 import { EnvironmentService } from '../../../services/environment.service';
 import { PostmanService } from '../../../services/postman.service';
@@ -122,20 +123,12 @@ describe('ServerOutputComponent', () => {
       const { component } = createOutputComponent(config);
       expect(component.value()).toBe('light-asset');
 
-      const entry = (
-        componentHub as unknown as {
-          store: {
-            getEntry: (id: string) => {
-              config: OutputConfig<string>;
-              configSubject: { next: (value: OutputConfig<string>) => void };
-            };
-          };
-        }
-      ).store.getEntry(config.id);
-      entry.config.properties.value = 'dark-asset';
-      entry.configSubject.next(
-        structuredClone(entry.config) as OutputConfig<string>,
-      );
+      const entry = hubConfigEntry(componentHub, config.id);
+      entry.config.properties = {
+        ...entry.config.properties,
+        value: 'dark-asset',
+      };
+      entry.configSubject.next(structuredClone(entry.config));
 
       expect(component.value()).toBe('dark-asset');
     });

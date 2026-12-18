@@ -117,7 +117,7 @@ export class DialogComponent
       )
       .subscribe(() => {
         this.componentHub.destroyEntry(this.id());
-        Promise.all([
+        void Promise.all([
           this.triggerLifecycle('leave'),
           this.componentHub.animateSubtree(this.id(), 'hide', {
             skipRoot: true,

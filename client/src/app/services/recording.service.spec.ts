@@ -2,6 +2,7 @@ import { MediaKind } from '@matreshka/client-bff-protocol/enums/media-kind';
 import { createRecordingCreateMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-create-message';
 import { createRecordingStartMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-start-message';
 import { createRecordingStopMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/recording-stop-message';
+import { type ClientToBffMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message';
 import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
 import { type RecordingStopSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/recording-stop-success-message';
 import { Subject } from 'rxjs';
@@ -87,8 +88,8 @@ describe('RecordingService', () => {
       revokeObjectURL: vi.fn(),
     });
 
-    const outcomingMessage$ = new Subject();
-    const next = vi.fn();
+    const outcomingMessage$ = new Subject<ClientToBffMessage>();
+    const next = vi.fn<(message: ClientToBffMessage) => void>();
     outcomingMessage$.subscribe(next);
 
     const register = vi.fn();

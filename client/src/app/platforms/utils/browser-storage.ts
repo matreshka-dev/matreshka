@@ -10,7 +10,7 @@ export class BrowserStorage {
     localStorage.setItem('storage', JSON.stringify(this._values));
   }
 
-  setItem(key: string, value: string) {
+  setItem(key: string, value: string | undefined) {
     setObjectProperty(this._values, key, value);
     this.save();
   }
@@ -25,7 +25,9 @@ export class BrowserStorage {
 
   boot(): Promise<void> {
     const serializedValues = localStorage.getItem('storage');
-    this._values = serializedValues ? JSON.parse(serializedValues) : {};
+    this._values = serializedValues
+      ? (JSON.parse(serializedValues) as Record<string, string>)
+      : {};
     return Promise.resolve();
   }
 }

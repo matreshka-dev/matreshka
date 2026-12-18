@@ -35,8 +35,8 @@ export class RouterComponent implements OnInit {
   ngOnInit() {
     this.route.data
       .pipe(
-        map((res) => res['page']),
-        switchMap((page: PageConfig) => {
+        map((res) => res['page'] as PageConfig),
+        switchMap((page) => {
           return from(this.runRegisteredPageLeave()).pipe(
             switchMap(() => {
               if (this.registeredPage) {

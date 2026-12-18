@@ -11,7 +11,7 @@ export function serializeColorTokenMask(mask: ColorTokenMask): string {
       return serializeColorTokenLinearGradientMask(mask);
     default:
       throw new Error(
-        `Unsupported color token mask type: ${String((mask as ColorTokenMask).type)}`,
+        `Unsupported color token mask type: ${String(mask.type)}`,
       );
   }
 }

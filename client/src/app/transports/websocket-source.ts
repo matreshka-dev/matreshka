@@ -43,7 +43,7 @@ export class WebsocketSource extends Source {
       params['token'] = this.token;
     }
     this.socket = new this.webSocketClass(
-      this.params.url + '?' + new URLSearchParams(params),
+      `${this.params.url}?${new URLSearchParams(params).toString()}`,
     );
 
     // Обработчики вешаем сразу: handshake может не успеть открыться
@@ -55,7 +55,7 @@ export class WebsocketSource extends Source {
       this.connect$.next();
     };
 
-    this.socket.onmessage = (event) => {
+    this.socket.onmessage = (event: MessageEvent<string>) => {
       this.incomingMessage$.next(JSON.parse(event.data) as BffToClientMessage);
     };
 

@@ -121,7 +121,7 @@ describe('ComponentHubService', () => {
           pathsWithPlaceholdersInTemplate: [],
           pathsWithPlaceholdersInCode: [],
           requiredContextsPaths: [],
-          getNestedConfigsPaths: vi.fn((config) =>
+          getNestedConfigsPaths: vi.fn((config: ServerComponentConfig) =>
             config.id === 'page-entry-1' ? [childConfig] : [],
           ),
         },
@@ -171,23 +171,21 @@ describe('ComponentHubService', () => {
       };
 
       // Мокаем getNestedConfigsPaths для родителя - возвращает дочерний конфиг
-      mockServerComponents[
-        ServerComponentClass.UnitTest
-      ].dependencies.getNestedConfigsPaths = vi.fn((config) => {
+      const getNestedConfigsPaths = vi.fn((config: ServerComponentConfig) => {
         // Для родителя возвращаем дочерний конфиг, для дочернего - пустой массив
         if (config.id === 'parent-config') {
           return [childConfig];
         }
         return [];
       });
+      mockServerComponents[
+        ServerComponentClass.UnitTest
+      ].dependencies.getNestedConfigsPaths = getNestedConfigsPaths;
 
       service.registerConfig(parentConfig);
 
       expect(service.getConfigSnapshot('child-config')).toBe(childConfig);
-      expect(
-        mockServerComponents[ServerComponentClass.UnitTest].dependencies
-          .getNestedConfigsPaths,
-      ).toHaveBeenCalledWith(parentConfig);
+      expect(getNestedConfigsPaths).toHaveBeenCalledWith(parentConfig);
     });
   });
 
@@ -235,13 +233,15 @@ describe('ComponentHubService', () => {
       // Мокаем getNestedConfigsPaths для родителя - возвращает дочерний конфиг
       mockServerComponents[
         ServerComponentClass.UnitTest
-      ].dependencies.getNestedConfigsPaths = vi.fn((config) => {
-        // Для родителя возвращаем дочерний конфиг, для дочернего - пустой массив
-        if (config.id === 'parent-to-delete') {
-          return [childConfig];
-        }
-        return [];
-      });
+      ].dependencies.getNestedConfigsPaths = vi.fn(
+        (config: ServerComponentConfig) => {
+          // Для родителя возвращаем дочерний конфиг, для дочернего - пустой массив
+          if (config.id === 'parent-to-delete') {
+            return [childConfig];
+          }
+          return [];
+        },
+      );
 
       service.registerConfig(parentConfig);
       expect(service.getConfigSnapshot('child-to-delete')).toBe(childConfig);
@@ -817,7 +817,7 @@ describe('ComponentHubService', () => {
       const deps = entry.contextDependencies.get('title');
       expect(deps).toBeDefined();
       expect(deps).toHaveLength(1);
-      expect(deps[0]).toEqual({
+      expect(deps?.[0]).toEqual({
         contextId: 'ctx1',
         key: 'field',
         rerender: true,
@@ -929,15 +929,17 @@ describe('ComponentHubService', () => {
       // Мокаем getNestedConfigsPaths для создания иерархии
       mockServerComponents[
         ServerComponentClass.UnitTest
-      ].dependencies.getNestedConfigsPaths = vi.fn((config) => {
-        if (config.id === 'parent-config') {
-          return [childConfig];
-        }
-        if (config.id === 'child-config') {
-          return [grandchildConfig];
-        }
-        return [];
-      });
+      ].dependencies.getNestedConfigsPaths = vi.fn(
+        (config: ServerComponentConfig) => {
+          if (config.id === 'parent-config') {
+            return [childConfig];
+          }
+          if (config.id === 'child-config') {
+            return [grandchildConfig];
+          }
+          return [];
+        },
+      );
 
       service.registerConfig(parentConfig);
 
@@ -1281,11 +1283,13 @@ describe('ComponentHubService', () => {
 
       service.registerConfig(parentConfig);
 
+      const parentAnimate = vi.fn(() => Promise.resolve([]));
       const parentInstance = {
-        animateInteraction: vi.fn(() => Promise.resolve([])),
+        animateInteraction: parentAnimate,
       } as unknown as ServerComponent<ServerComponentConfig>;
+      const childAnimate = vi.fn(() => Promise.resolve([]));
       const childInstance = {
-        animateInteraction: vi.fn(() => Promise.resolve([])),
+        animateInteraction: childAnimate,
       } as unknown as ServerComponent<ServerComponentConfig>;
 
       service.addInstance('parent-hide', parentInstance);
@@ -1293,8 +1297,8 @@ describe('ComponentHubService', () => {
 
       await service.animateSubtree('parent-hide', 'hide');
 
-      expect(parentInstance.animateInteraction).toHaveBeenCalledWith('hide');
-      expect(childInstance.animateInteraction).toHaveBeenCalledWith('hide');
+      expect(parentAnimate).toHaveBeenCalledWith('hide');
+      expect(childAnimate).toHaveBeenCalledWith('hide');
     });
 
     it('должен пропускать конфиги без onHide', async () => {
@@ -1304,14 +1308,15 @@ describe('ComponentHubService', () => {
       };
       service.registerConfig(parentConfig);
 
+      const parentAnimate = vi.fn(() => Promise.resolve([]));
       const parentInstance = {
-        animateInteraction: vi.fn(() => Promise.resolve([])),
+        animateInteraction: parentAnimate,
       } as unknown as ServerComponent<ServerComponentConfig>;
       service.addInstance('parent-no-hide', parentInstance);
 
       await service.animateSubtree('parent-no-hide', 'hide');
 
-      expect(parentInstance.animateInteraction).not.toHaveBeenCalled();
+      expect(parentAnimate).not.toHaveBeenCalled();
     });
 
     it('может пропускать root и запускать hide только у вложенных конфигов', async () => {
@@ -1339,11 +1344,13 @@ describe('ComponentHubService', () => {
 
       service.registerConfig(parentConfig);
 
+      const parentAnimate = vi.fn(() => Promise.resolve([]));
       const parentInstance = {
-        animateInteraction: vi.fn(() => Promise.resolve([])),
+        animateInteraction: parentAnimate,
       } as unknown as ServerComponent<ServerComponentConfig>;
+      const childAnimate = vi.fn(() => Promise.resolve([]));
       const childInstance = {
-        animateInteraction: vi.fn(() => Promise.resolve([])),
+        animateInteraction: childAnimate,
       } as unknown as ServerComponent<ServerComponentConfig>;
 
       service.addInstance('parent-skip-root-hide', parentInstance);
@@ -1353,8 +1360,8 @@ describe('ComponentHubService', () => {
         skipRoot: true,
       });
 
-      expect(parentInstance.animateInteraction).not.toHaveBeenCalled();
-      expect(childInstance.animateInteraction).toHaveBeenCalledWith('hide');
+      expect(parentAnimate).not.toHaveBeenCalled();
+      expect(childAnimate).toHaveBeenCalledWith('hide');
     });
   });
 

@@ -89,7 +89,7 @@ import { SERVER_COMPONENTS_LIST_COMPONENT } from './tokens/server-components-lis
 let popState = false;
 if (typeof window !== 'undefined') {
   // Только в браузере
-  window.addEventListener('popstate', (event) => {
+  window.addEventListener('popstate', () => {
     popState = true;
   });
 }

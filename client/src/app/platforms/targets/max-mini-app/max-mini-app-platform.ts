@@ -7,7 +7,20 @@ import { loadScript } from '../../../utils/load-script';
 import { WebPlatform } from '../../base/web-platform';
 import { BrowserStorage } from '../../utils/browser-storage';
 
-let webApp: any;
+/** Используемая часть MAX Bridge (https://dev.max.ru/docs/webapps/bridge). */
+interface MaxWebApp {
+  initData: string;
+  requestContact(): Promise<{ phone: string }>;
+  openLink(url: string): void;
+}
+
+declare global {
+  interface Window {
+    WebApp?: MaxWebApp;
+  }
+}
+
+let webApp: MaxWebApp;
 
 export class MaxMiniAppPlatform extends WebPlatform {
   storage = new BrowserStorage();
@@ -36,13 +49,16 @@ export class MaxMiniAppPlatform extends WebPlatform {
         return;
       }
       if (isType(BffToClientType.MaxMiniAppRequestContact)(message)) {
-        this.requestContact(message);
+        void this.requestContact(message);
         return;
       }
     });
     await this.storage.boot();
     await loadScript(this.document, 'https://st.max.ru/js/max-web-app.js');
-    webApp = (this.window as any).WebApp;
+    if (!this.window.WebApp) {
+      throw new Error('MAX WebApp is not available');
+    }
+    webApp = this.window.WebApp;
     if (webApp.initData.includes('auth_date=')) {
       // При перезагрузке в хэше есть только параметр hash=...
       this.storage.setItem('max_init_data', webApp.initData);
@@ -50,15 +66,14 @@ export class MaxMiniAppPlatform extends WebPlatform {
     return this;
   }
 
-  requestContact(message: MaxMiniAppRequestContactMessage) {
-    webApp.requestContact().then((response: { phone: string }) => {
-      this.postman.outcomingMessage$.next(
-        createMaxMiniAppRequestContactActionSuccessMessage(
-          message.target,
-          response,
-        ),
-      );
-    });
+  async requestContact(message: MaxMiniAppRequestContactMessage) {
+    const response = await webApp.requestContact();
+    this.postman.outcomingMessage$.next(
+      createMaxMiniAppRequestContactActionSuccessMessage(
+        message.target,
+        response,
+      ),
+    );
   }
 
   override storageValues(): Record<string, string> {

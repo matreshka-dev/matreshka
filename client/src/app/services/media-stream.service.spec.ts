@@ -1,6 +1,7 @@
 import { MediaKind } from '@matreshka/client-bff-protocol/enums/media-kind';
 import { createPlatformGetUserMediaMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-get-user-media-message';
 import { createPlatformMediaStreamStopMessage } from '@matreshka/client-bff-protocol/messages/bff-to-client/platforms/platform-media-stream-stop-message';
+import { type ClientToBffMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-message';
 import { ClientToBffType } from '@matreshka/client-bff-protocol/messages/client-to-bff/client-to-bff-type';
 import { type ErrorMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/error-message';
 import { type PlatformMediaStreamSuccessMessage } from '@matreshka/client-bff-protocol/messages/client-to-bff/platforms/platform-media-stream-success-message';
@@ -31,8 +32,8 @@ describe('MediaStreamService', () => {
       mediaDevices: { getUserMedia },
     });
 
-    const outcomingMessage$ = new Subject();
-    const next = vi.fn();
+    const outcomingMessage$ = new Subject<ClientToBffMessage>();
+    const next = vi.fn<(message: ClientToBffMessage) => void>();
     outcomingMessage$.subscribe(next);
     const host = new MediaStreamService({
       outcomingMessage$,
@@ -80,8 +81,8 @@ describe('MediaStreamService', () => {
       },
     });
 
-    const outcomingMessage$ = new Subject();
-    const next = vi.fn();
+    const outcomingMessage$ = new Subject<ClientToBffMessage>();
+    const next = vi.fn<(message: ClientToBffMessage) => void>();
     outcomingMessage$.subscribe(next);
     const host = new MediaStreamService({
       outcomingMessage$,
@@ -118,8 +119,8 @@ describe('MediaStreamService', () => {
       },
     });
 
-    const outcomingMessage$ = new Subject();
-    const next = vi.fn();
+    const outcomingMessage$ = new Subject<ClientToBffMessage>();
+    const next = vi.fn<(message: ClientToBffMessage) => void>();
     outcomingMessage$.subscribe(next);
     const host = new MediaStreamService({
       outcomingMessage$,

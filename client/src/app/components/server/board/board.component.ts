@@ -340,13 +340,13 @@ export class BoardComponent extends NestedItemsHostComponent<
     }
     this.currentCenter = center;
     this.currentZoom = zoom;
-    this.interact(
+    void this.interact(
       'center-change',
       this.componentInteractionMessage((target) =>
         createBoardCenterChangeMessage(target, center),
       ),
     );
-    this.interact(
+    void this.interact(
       'zoom-change',
       this.componentInteractionMessage((target) =>
         createBoardZoomChangeMessage(target, zoom),

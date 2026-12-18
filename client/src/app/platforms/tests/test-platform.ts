@@ -1,8 +1,28 @@
 import { PlatformId } from '@matreshka/client-bff-protocol/enums/platform-id';
-import { Platform } from '../base/platform';
+import { Platform, type PlatformStorage } from '../base/platform';
+
+class TestStorage implements PlatformStorage {
+  private _values: Record<string, string> = {};
+
+  boot(): Promise<void> {
+    return Promise.resolve();
+  }
+
+  setItem(key: string, value: string | undefined): void {
+    if (value === undefined) {
+      delete this._values[key];
+    } else {
+      this._values[key] = value;
+    }
+  }
+
+  values(): Readonly<Record<string, string>> {
+    return this._values;
+  }
+}
 
 export class TestPlatform extends Platform {
-  storage: Record<string, unknown> = {};
+  storage = new TestStorage();
 
   id(): PlatformId {
     return PlatformId.TestPlatform;

@@ -2,7 +2,6 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   inject,
   OnDestroy,
   ViewEncapsulation,
@@ -74,13 +73,12 @@ export class ChartComponent
 {
   chart?: Chart;
   tagId = 'chart-' + randomString();
-  el = inject(ElementRef);
   window = inject(WINDOW);
   override ngOnInit() {
     super.ngOnInit();
     void loadChartJs().then(({ Chart }) => {
       Chart.defaults.borderColor = this.window
-        .getComputedStyle(this.el.nativeElement)
+        .getComputedStyle(this.elementRef.nativeElement)
         .getPropertyValue('--line-color');
     });
     // this.componentHub.stateChange$
@@ -107,7 +105,10 @@ export class ChartComponent
     //   });
   }
 
-  private generateDataset(response: any, index: number) {
+  private generateDataset(
+    response: ChartConfig['properties']['datasets'][number],
+    index: number,
+  ) {
     const defaultColors = ['#F56B8E', '#F5B76E', '#2CE2E2', '#2CE891'];
     const addAlpha = (color: string, opacity: number) => {
       // coerce values so it is between 0 and 1.
@@ -145,7 +146,11 @@ export class ChartComponent
     return {};
   }
 
-  override async ngAfterViewInit() {
+  override ngAfterViewInit() {
+    void this.initChart();
+  }
+
+  private async initChart() {
     const { Chart } = await loadChartJs();
     this.chart = new Chart(this.tagId, {
       type: this.config.properties.type,

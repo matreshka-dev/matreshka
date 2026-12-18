@@ -149,7 +149,6 @@ export class PopoverComponent
    * Явный focus() на source до destroyEntry — иначе Tab в modal снова с «Номер».
    */
   private closeEntryAfterPopoverDismissed(): void {
-    const el = this.popoverRef().nativeElement;
     const sourceEl = this.popupService.popoverSourceInstances
       .get(this.id())
       ?.renderRoot();

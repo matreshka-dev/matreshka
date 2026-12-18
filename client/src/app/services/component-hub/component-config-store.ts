@@ -71,7 +71,7 @@ export class ComponentConfigStore {
         configSubject: new BehaviorSubject(structuredClone(config)),
         activeRulesKey: '',
         resolvedConfigs: new Map<string, ServerComponentConfig>(),
-        instances: [] as ServerComponent<any>[],
+        instances: [] as ServerComponent<ServerComponentConfig>[],
         readyGeneration: 0,
         useCount: 1,
         subscriptions,
@@ -122,7 +122,10 @@ export class ComponentConfigStore {
   /**
    * Связывает Angular-компонент с конфигом; возвращает поток requestRerender$.
    */
-  addInstance(configId: string, instance: ServerComponent<any>) {
+  addInstance(
+    configId: string,
+    instance: ServerComponent<ServerComponentConfig>,
+  ) {
     const entry = this.map.get(configId);
     if (!entry) {
       throw new Error(
@@ -134,7 +137,10 @@ export class ComponentConfigStore {
   }
 
   /** Убирает инстанс из списка (обычно в ngOnDestroy). */
-  deleteInstance(configId: string, instance: ServerComponent<any>) {
+  deleteInstance(
+    configId: string,
+    instance: ServerComponent<ServerComponentConfig>,
+  ) {
     const entry = this.map.get(configId);
     if (entry) {
       entry.instances = entry.instances.filter((item) => item !== instance);
@@ -157,20 +163,22 @@ export class ComponentConfigStore {
   }
 
   /** Все живые инстансы с точным config id. */
-  getInstances(configId: string): ServerComponent<any>[] {
+  getInstances(configId: string): ServerComponent<ServerComponentConfig>[] {
     return this.map.get(configId)?.instances || [];
   }
 
   /**
    * Инстансы по id с сервера: точный instance id или базовый id (все копии forEach).
    */
-  getInstancesByComponentId(componentId: string): ServerComponent<any>[] {
+  getInstancesByComponentId(
+    componentId: string,
+  ): ServerComponent<ServerComponentConfig>[] {
     const exact = this.map.get(componentId);
     if (exact) {
       return [...exact.instances];
     }
     if (!hasComponentInstanceSuffix(componentId)) {
-      const instances: ServerComponent<any>[] = [];
+      const instances: ServerComponent<ServerComponentConfig>[] = [];
       for (const [configId, entry] of this.map) {
         if (componentBaseId(configId) === componentId) {
           instances.push(...entry.instances);

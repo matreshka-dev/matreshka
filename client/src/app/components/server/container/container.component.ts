@@ -22,7 +22,7 @@ export class ContainerComponent extends ServerComponent<ContainerConfig> {
     return renderRootFromFirstNestedInstance(
       this.componentHub,
       this.config.properties.content,
-      this.elementRef.nativeElement as HTMLElement,
+      this.elementRef.nativeElement,
     );
   }
 }

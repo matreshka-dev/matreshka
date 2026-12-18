@@ -21,7 +21,13 @@ import type {
 import type { ServerComponentInteraction } from '@matreshka/client-bff-protocol/types/server-component-interaction';
 import type { NestedItemsDiff } from '@matreshka/shared/utils/diff-nested-items';
 import { BehaviorSubject, filter } from 'rxjs';
-import { type LngLat, type YMapLocationRequest } from 'ymaps3';
+import {
+  type LngLat,
+  type YMap,
+  type YMapDefaultFeaturesLayer,
+  type YMapLocationRequest,
+  type YMapMarker,
+} from 'ymaps3';
 import { loadScript } from '../../../utils/load-script';
 import { randomString } from '../../../utils/random-string';
 import { rem } from '../../../utils/rem';
@@ -50,12 +56,12 @@ export class MapComponent extends NestedItemsHostComponent<
   static yandexMapsStatus$ = new BehaviorSubject<
     'pending' | 'loading' | 'loaded'
   >('pending');
-  private yMap?: any;
+  private yMap?: YMap;
   private currentCenter?: LngLat;
   private currentZoom?: number;
   private featuresLayerAdded = false;
   /** Живые `YMapMarker` по `marker.id` для incremental sync. */
-  private readonly yMapMarkers = new Map<string, any>();
+  private readonly yMapMarkers = new Map<string, YMapMarker>();
 
   /** Имя nested-slot'а в конфиге и `NestedItemsSyncMessage`. */
   protected nestedItemsSlot(): string {
@@ -252,22 +258,18 @@ export class MapComponent extends NestedItemsHostComponent<
         map.addChild(new YMapDefaultSchemeLayer({}));
         map.addChild(
           new YMapListener({
-            onUpdate: (event: any) => {
+            onUpdate: (event) => {
               if (event.mapInAction) return;
-              const centerArr = event.location.center as [
-                number,
-                number,
-                number?,
-              ];
+              const centerArr = event.location.center;
               this.currentCenter = centerArr;
               this.currentZoom = event.location.zoom;
-              this.interact(
+              void this.interact(
                 'zoom-change',
                 this.componentInteractionMessage((target) =>
                   createMapZoomChangeMessage(target, event.location.zoom),
                 ),
               );
-              this.interact(
+              void this.interact(
                 'center-change',
                 this.componentInteractionMessage((target) => {
                   const alt = centerArr[2];
@@ -292,17 +294,19 @@ export class MapComponent extends NestedItemsHostComponent<
   /** Загружает скрипт Yandex Maps v3 и публикует `yandexMapsStatus$ = loaded`. */
   initYandexMaps() {
     MapComponent.yandexMapsStatus$.next('loading');
-    loadScript(
+    void this.loadYandexMaps();
+  }
+
+  private async loadYandexMaps() {
+    await loadScript(
       this.document,
       `https://api-maps.yandex.ru/v3/?apikey=${
         this.config.properties.apiKey
       }&lang=${this.getYandexMapsLang()}`,
-    ).then(() => {
-      ymaps3.strictMode = true;
-      ymaps3.ready.then(() => {
-        MapComponent.yandexMapsStatus$.next('loaded');
-      });
-    });
+    );
+    ymaps3.strictMode = true;
+    await ymaps3.ready;
+    MapComponent.yandexMapsStatus$.next('loaded');
   }
 
   /** Программно обновляет center/zoom карты (команды с BFF). */
@@ -324,19 +328,23 @@ export class MapComponent extends NestedItemsHostComponent<
 
   /** Добавляет features layer один раз, когда появляются маркеры. */
   private ensureFeaturesLayer(
-    YMapDefaultFeaturesLayer: new (opts: object) => unknown,
+    YMapDefaultFeaturesLayerCtor: typeof YMapDefaultFeaturesLayer,
   ) {
-    if (this.featuresLayerAdded || this.nestedItems().length === 0) {
+    if (
+      !this.yMap ||
+      this.featuresLayerAdded ||
+      this.nestedItems().length === 0
+    ) {
       return;
     }
-    this.yMap.addChild(new YMapDefaultFeaturesLayer({}));
+    this.yMap.addChild(new YMapDefaultFeaturesLayerCtor({}));
     this.featuresLayerAdded = true;
   }
 
   /** Создаёт `YMapMarker` для всех nested-маркеров при первой инициализации карты. */
-  private syncAllYMapMarkers(YMapMarker: new (...args: any[]) => any) {
+  private syncAllYMapMarkers(YMapMarkerCtor: typeof YMapMarker) {
     for (const marker of this.nestedItems()) {
-      this.scheduleCreateYMapMarker(marker, YMapMarker);
+      this.scheduleCreateYMapMarker(marker, YMapMarkerCtor);
     }
   }
 
@@ -346,12 +354,14 @@ export class MapComponent extends NestedItemsHostComponent<
    */
   private scheduleCreateYMapMarker(
     markerConfig: SerializedMapMarker,
-    YMapMarkerCtor?: new (...args: any[]) => any,
+    YMapMarkerCtor?: typeof YMapMarker,
   ) {
     afterNextRender(
       () => {
-        const YMapMarker = YMapMarkerCtor ?? ymaps3.YMapMarker;
-        this.createYMapMarker(markerConfig, YMapMarker);
+        this.createYMapMarker(
+          markerConfig,
+          YMapMarkerCtor ?? ymaps3.YMapMarker,
+        );
       },
       { injector: this.mapRenderInjector },
     );
@@ -360,7 +370,7 @@ export class MapComponent extends NestedItemsHostComponent<
   /** Монтирует Angular-host маркера в `YMapMarker` и регистрирует в кэше. */
   private createYMapMarker(
     markerConfig: SerializedMapMarker,
-    YMapMarker: new (...args: any[]) => any,
+    YMapMarkerCtor: typeof YMapMarker,
   ) {
     if (!this.yMap || this.yMapMarkers.has(markerConfig.id)) {
       return;
@@ -376,7 +386,7 @@ export class MapComponent extends NestedItemsHostComponent<
     markerElement.style.width = rem(markerConfig.width) || '';
     markerElement.style.transform = `translate(-${translateX}%, -${translateY}%)`;
 
-    const marker = new YMapMarker(
+    const marker = new YMapMarkerCtor(
       {
         coordinates: [
           markerConfig.coordinates.longitude,

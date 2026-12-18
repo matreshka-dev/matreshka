@@ -1,1 +1,1 @@
-export { PLATFORM, Platform } from './platform';
+export { PLATFORM, Platform, type PlatformStorage } from './platform';

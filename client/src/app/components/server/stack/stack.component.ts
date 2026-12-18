@@ -98,7 +98,7 @@ export class StackComponent extends ServerComponent<StackConfig> {
       if (!this.stackScrollableVertical && !this.stackScrollableHorizontal) {
         return null;
       }
-      const el = this.elementRef.nativeElement as HTMLElement;
+      const el = this.elementRef.nativeElement;
       return this.stackLayoutHorizontal
         ? readHorizontalScrollPayload(el)
         : readVerticalScrollPayload(el);
@@ -121,7 +121,7 @@ export class StackComponent extends ServerComponent<StackConfig> {
         this.runComponentCommand(message, async () => {
           const smooth = message.payload.smooth ?? false;
           const behavior = smooth ? 'smooth' : 'instant';
-          const el = this.elementRef.nativeElement as HTMLElement;
+          const el = this.elementRef.nativeElement;
           if (this.stackLayoutHorizontal) {
             const left = resolveScrollToOffset(
               { scrollSize: el.scrollWidth, viewportSize: el.clientWidth },
@@ -153,7 +153,7 @@ export class StackComponent extends ServerComponent<StackConfig> {
     };
     const smooth = payload.smooth ?? false;
     const behavior = smooth ? 'smooth' : 'instant';
-    const el = this.elementRef.nativeElement as HTMLElement;
+    const el = this.elementRef.nativeElement;
     if (this.stackLayoutHorizontal) {
       const left = resolveScrollToOffset(
         { scrollSize: el.scrollWidth, viewportSize: el.clientWidth },
@@ -377,7 +377,7 @@ export class StackComponent extends ServerComponent<StackConfig> {
     if (!this.config.properties.link) {
       $event.stopPropagation();
     }
-    this.interact(
+    void this.interact(
       'click',
       this.componentInteractionMessage((target) =>
         createComponentClickMessage(target),
@@ -392,7 +392,7 @@ export class StackComponent extends ServerComponent<StackConfig> {
 
     if (this.hasServerKeyDownInteraction) {
       event.stopPropagation();
-      this.interact(
+      void this.interact(
         'keydown',
         this.componentInteractionMessage((target) =>
           createComponentKeyDownMessage(target, { key: event.key }),
@@ -418,10 +418,9 @@ export class StackComponent extends ServerComponent<StackConfig> {
     // Не совсем корректно, нужно чтобы в случае popover на кнопку якорем была кнопка а не ее обертка, иначе табуляция будет неправильной и следующий таб придется опять на кнопку вместо popover.
     if (this.useNativeClickButton) {
       return (
-        this.stackActionRef()?.nativeElement ??
-        (this.elementRef.nativeElement as HTMLElement)
+        this.stackActionRef()?.nativeElement ?? this.elementRef.nativeElement
       );
     }
-    return this.elementRef.nativeElement as HTMLElement;
+    return this.elementRef.nativeElement;
   }
 }

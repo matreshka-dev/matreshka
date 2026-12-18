@@ -18,7 +18,7 @@ export function resolveScrollToOffset(
 ): number {
   const maxScroll = Math.max(0, metrics.scrollSize - metrics.viewportSize);
 
-  if (value === ScrollToPosition.End || Object.is(value, -0)) {
+  if (value === Number(ScrollToPosition.End) || Object.is(value, -0)) {
     return maxScroll;
   }
   if (value < 0) {

@@ -45,7 +45,7 @@ export class ServerSentEventsSource extends Source {
       params['token'] = this.token;
     }
     const eventSource = (this.eventSource = new this.eventSourceClass(
-      this.params.url + '?' + new URLSearchParams(params),
+      `${this.params.url}?${new URLSearchParams(params).toString()}`,
     ));
 
     eventSource.addEventListener('open', () => {
@@ -53,7 +53,7 @@ export class ServerSentEventsSource extends Source {
       this.connect$.next();
     });
 
-    eventSource.addEventListener('message', (event) => {
+    eventSource.addEventListener('message', (event: MessageEvent<string>) => {
       this.incomingMessage$.next(JSON.parse(event.data) as BffToClientMessage);
     });
 

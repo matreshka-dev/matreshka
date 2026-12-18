@@ -191,12 +191,18 @@ export class ComponentHubService {
   }
 
   /** Регистрирует живой ServerComponent; возвращает поток requestRerender$. */
-  addInstance(configId: string, instance: ServerComponent<any>) {
+  addInstance(
+    configId: string,
+    instance: ServerComponent<ServerComponentConfig>,
+  ) {
     return this.store.addInstance(configId, instance);
   }
 
   /** Убирает инстанс при destroy компонента. */
-  deleteInstance(configId: string, instance: ServerComponent<any>) {
+  deleteInstance(
+    configId: string,
+    instance: ServerComponent<ServerComponentConfig>,
+  ) {
     this.store.deleteInstance(configId, instance);
   }
 
@@ -211,12 +217,14 @@ export class ComponentHubService {
   }
 
   /** Инстансы с точным config id. */
-  getInstances(configId: string): ServerComponent<any>[] {
+  getInstances(configId: string): ServerComponent<ServerComponentConfig>[] {
     return this.store.getInstances(configId);
   }
 
   /** Инстансы по id с сервера (instance id или базовый id всех копий). */
-  getInstancesByComponentId(componentId: string): ServerComponent<any>[] {
+  getInstancesByComponentId(
+    componentId: string,
+  ): ServerComponent<ServerComponentConfig>[] {
     return this.store.getInstancesByComponentId(componentId);
   }
 

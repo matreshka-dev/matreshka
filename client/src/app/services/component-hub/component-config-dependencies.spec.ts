@@ -60,7 +60,9 @@ describe('calculateConfigContextDependencies', () => {
       'config-condition-placeholder-ref',
     );
     const deps = entry.contextDependencies.get('%%%conditions%%%');
-    const contextIds = deps.map((d: { contextId: string }) => d.contextId);
+    const contextIds = (deps ?? []).map(
+      (d: { contextId: string }) => d.contextId,
+    );
 
     expect(contextIds).toContain(userCtx);
     expect(contextIds).toContain(shopCtx);
@@ -88,7 +90,9 @@ describe('calculateConfigContextDependencies', () => {
     expect(entry).toBeDefined();
 
     const deps = entry.contextDependencies.get('title');
-    const contextIds = deps.map((d: { contextId: string }) => d.contextId);
+    const contextIds = (deps ?? []).map(
+      (d: { contextId: string }) => d.contextId,
+    );
 
     expect(contextIds).toContain('ctx1');
     expect(contextIds).toContain('ctx2');
@@ -171,7 +175,9 @@ describe('calculateConfigContextDependencies', () => {
 
     const entry = hubConfigEntry(env.service, config.id);
     const deps = entry.contextDependencies.get('%%%actions%%%');
-    const contextIds = deps.map((d: { contextId: string }) => d.contextId);
+    const contextIds = (deps ?? []).map(
+      (d: { contextId: string }) => d.contextId,
+    );
     expect(contextIds).toEqual(
       expect.arrayContaining([
         'target-ctx',
