@@ -105,13 +105,10 @@ export class NativeUpdateService extends UpdateService {
       if (result.status !== DownloadStatus.Ready) {
         return;
       }
-      const mode = this.chooseApplyMode(critical);
-      console.log(`${UPDATE_LOG_PREFIX} apply ${result.version}: ${mode}`);
-      if (mode === UpdateApplyMode.Now) {
-        await ClientUpdate.applyNow();
-      } else {
-        await ClientUpdate.applyOnNextLaunch();
-      }
+      // Пока в обоих случаях применяем сразу; applyOnNextLaunch будет
+      // использоваться в зависимости от стратегии, переданной с bff.
+      console.log(`${UPDATE_LOG_PREFIX} apply ${result.version}: now`);
+      await ClientUpdate.applyNow();
     } catch (error) {
       // Код ошибки (ClientUpdateErrorCode) — в error.code.
       console.error(`${UPDATE_LOG_PREFIX} update failed`, error);
