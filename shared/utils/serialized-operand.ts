@@ -60,16 +60,15 @@ export function collectConditionPayloadRefs(payload: object): string[] {
     refs.push(...collectSerializedOperandRefs(record["length"]));
   }
 
-  if (Array.isArray(record["conditions"])) {
-    for (const condition of record["conditions"]) {
-      if (
-        condition !== null &&
-        typeof condition === "object" &&
-        "payload" in condition &&
-        condition.payload !== null &&
-        typeof condition.payload === "object"
-      ) {
-        refs.push(...collectConditionPayloadRefs(condition.payload));
+  const conditions: unknown = record["conditions"];
+  if (Array.isArray(conditions)) {
+    for (const condition of conditions as unknown[]) {
+      if (condition === null || typeof condition !== "object") {
+        continue;
+      }
+      const nested = (condition as Record<string, unknown>)["payload"];
+      if (nested !== null && typeof nested === "object") {
+        refs.push(...collectConditionPayloadRefs(nested));
       }
     }
   }

@@ -199,7 +199,7 @@ export class Gateway implements GatewayInternals {
     this.emitActiveBffs();
   }
 
-  onClientRegistered(client: ClientConnection): void {
+  onClientRegistered(_client: ClientConnection): void {
     this.clientSessionCountSubject.next(this.clients.size);
   }
 

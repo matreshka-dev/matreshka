@@ -5,7 +5,9 @@ function loadPackageJson(fromDir: string): { version: string } {
   let dir = fromDir;
   for (;;) {
     try {
-      return JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+      return JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as {
+        version: string;
+      };
     } catch {
       const parent = dirname(dir);
       if (parent === dir) {
