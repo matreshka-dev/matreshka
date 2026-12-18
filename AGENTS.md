@@ -1,5 +1,3 @@
-Я бы использовал ту же стратегию, что и для Comin: Prettier с --log-level=error, npm с --silent, ESLint и TypeScript с сохранением диагностического вывода.
-
 Matreshka — инструкции для агентов
 
 Структура

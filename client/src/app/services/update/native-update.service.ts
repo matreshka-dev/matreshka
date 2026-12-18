@@ -91,7 +91,7 @@ export class NativeUpdateService extends UpdateService {
     serverProtocolVersion: string,
     critical: boolean,
   ): Promise<void> {
-    console.log(`${UPDATE_LOG_PREFIX} download`, {
+    console.log(`${UPDATE_LOG_PREFIX} checking for new client version`, {
       protocolVersion: serverProtocolVersion,
       currentClientVersion: clientVersion,
       critical,

@@ -10,9 +10,18 @@
  * затем публикует workspace-пакеты и уже собранные client-*. dist-tag
  * совместимости ставится только на пакеты, опубликованные в этом запуске
  * (bff и/или client-*).
+ *
+ * Из пакетов с новой версией можно выбрать подмножество: интерактивно
+ * или через --only. По умолчанию публикуется всё помеченное.
+ *
+ *   node scripts/publish-packages.mjs
+ *   node scripts/publish-packages.mjs --dry-run
+ *   node scripts/publish-packages.mjs --only protocol,bff
  */
 import { execFile, spawn } from "node:child_process";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { stdin as input, stdout as output } from "node:process";
+import { createInterface } from "node:readline/promises";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -21,7 +30,6 @@ const execFileAsync = promisify(execFile);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const clientDir = path.join(root, "client");
 const clientBuildOut = path.join(clientDir, "dist", "matreshka", "browser");
-const dryRun = process.argv.includes("--dry-run");
 
 const packages = {
   "@matreshka/client-bff-protocol":
@@ -44,6 +52,149 @@ const clientPlatforms = ["browser", "android", "ios"];
 
 function clientPackageName(platform) {
   return `@matreshka/client-${platform}`;
+}
+
+function isClientPackage(name) {
+  return clientPlatforms.some(
+    (platform) => name === clientPackageName(platform),
+  );
+}
+
+function allPackageNames() {
+  return [...Object.keys(packages), ...clientPlatforms.map(clientPackageName)];
+}
+
+function printHelp() {
+  console.log(`Публикация пакетов Matreshka, у которых локальная version новее registry.
+
+  node scripts/publish-packages.mjs [--dry-run] [--only <список>]
+
+  --dry-run   показать план без публикации
+  --only      опубликовать только выбранные пакеты из помеченных к публикации
+              имена: bff, shared, gateway, client-bff-protocol, client-browser, …
+              группы: protocol / protocols — оба протокола; clients — все client-*
+              по умолчанию публикуется всё помеченное
+  --help      эта справка
+
+В терминале без --only скрипт спрашивает выбор; Enter публикует всё помеченное.`);
+}
+
+function parseArgs(argv) {
+  const options = { dryRun: false, help: false, only: null };
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === "--dry-run") {
+      options.dryRun = true;
+      continue;
+    }
+    if (arg === "--help" || arg === "-h") {
+      options.help = true;
+      continue;
+    }
+    if (arg === "--only") {
+      const value = argv[i + 1];
+      if (!value || value.startsWith("-")) {
+        throw new Error(
+          "--only требует список пакетов, например --only protocol,bff",
+        );
+      }
+      options.only = options.only ? `${options.only},${value}` : value;
+      i += 1;
+      continue;
+    }
+    if (arg.startsWith("--only=")) {
+      const value = arg.slice("--only=".length);
+      if (!value) {
+        throw new Error(
+          "--only требует список пакетов, например --only=protocol,bff",
+        );
+      }
+      options.only = options.only ? `${options.only},${value}` : value;
+      continue;
+    }
+    throw new Error(`неизвестный аргумент: ${arg}`);
+  }
+  return options;
+}
+
+function expandSelectionToken(token, universe) {
+  const raw = token.trim();
+  if (!raw) return [];
+  const lower = raw.toLowerCase();
+  if (lower === "all" || lower === "*") return [...universe];
+  if (lower === "protocol" || lower === "protocols") {
+    return universe.filter((name) => name.endsWith("-protocol"));
+  }
+  if (lower === "client" || lower === "clients") {
+    return universe.filter(isClientPackage);
+  }
+  if (/^\d+$/.test(raw)) {
+    const index = Number(raw);
+    if (index < 1 || index > universe.length) {
+      throw new Error(`нет пакета с номером ${raw}`);
+    }
+    return [universe[index - 1]];
+  }
+  const full = raw.startsWith("@") ? raw : `@matreshka/${raw}`;
+  if (!universe.includes(full) && !allPackageNames().includes(full)) {
+    throw new Error(`неизвестный пакет: ${raw}`);
+  }
+  return [full];
+}
+
+function resolveSelection(spec, universe) {
+  const selected = [];
+  const seen = new Set();
+  for (const token of spec.split(/[,\s]+/)) {
+    for (const name of expandSelectionToken(token, universe)) {
+      if (seen.has(name)) continue;
+      seen.add(name);
+      selected.push(name);
+    }
+  }
+  if (!selected.length) {
+    throw new Error("пустой выбор пакетов");
+  }
+  return selected;
+}
+
+async function choosePackages(candidates, only) {
+  const names = candidates.map((item) => item.name);
+  if (only) {
+    const requested = resolveSelection(only, allPackageNames());
+    const selected = requested.filter((name) => names.includes(name));
+    return selected;
+  }
+  if (!input.isTTY) return names;
+
+  logSection("select");
+  logLine("номера или имена через запятую; группы: protocol, clients");
+  logLine("Enter — опубликовать всё помеченное");
+  for (const [index, item] of candidates.entries()) {
+    logLine(`${index + 1}  ${item.name}@${item.local}`);
+  }
+
+  const rl = createInterface({ input, output });
+  try {
+    for (;;) {
+      const answer = (await rl.question("выбор: ")).trim();
+      if (!answer) return names;
+      try {
+        const requested = resolveSelection(answer, names);
+        const selected = requested.filter((name) => names.includes(name));
+        if (!selected.length) {
+          throw new Error(
+            "ни один из выбранных пакетов не помечен к публикации",
+          );
+        }
+        return selected;
+      } catch (error) {
+        logLine(error.message);
+      }
+    }
+  } finally {
+    rl.close();
+  }
 }
 
 function pad(value, width) {
@@ -262,6 +413,21 @@ async function publishClientPackage(name, version, staging) {
   logLine(`ok  ${name}@${version}`);
 }
 
+let options;
+try {
+  options = parseArgs(process.argv.slice(2));
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
+
+if (options.help) {
+  printHelp();
+  process.exit(0);
+}
+
+const dryRun = options.dryRun;
+
 const who = await npm(["whoami"], { allowFailure: true });
 if (!who && !dryRun) {
   console.error(
@@ -273,6 +439,7 @@ if (!who && !dryRun) {
 logSection("session");
 if (who) logKv("npm", who);
 logKv("mode", dryRun ? "dry-run" : "publish");
+if (options.only) logKv("only", options.only);
 if (!dryRun) explainNpmAuthPrompt();
 
 const published = [];
@@ -307,13 +474,67 @@ const allDecisions = [...waveDecisions.flat(), ...clientDecisions];
 logSection("plan");
 printDecisionTable(allDecisions);
 
-const workspaceToPublish = waveDecisions.map((decisions) =>
+let workspaceToPublish = waveDecisions.map((decisions) =>
   decisions.filter((item) => item.remote !== item.local),
 );
 
-const clientToPublish = clientDecisions.filter(
+let clientToPublish = clientDecisions.filter(
   (item) => item.remote !== item.local,
 );
+
+const packageDeps = {
+  "@matreshka/shared": ["@matreshka/client-bff-protocol"],
+  "@matreshka/gateway": ["@matreshka/client-bff-protocol"],
+  "@matreshka/bff": [
+    "@matreshka/client-bff-protocol",
+    "@matreshka/gateway-bff-protocol",
+    "@matreshka/shared",
+  ],
+};
+
+const candidates = [...workspaceToPublish.flat(), ...clientToPublish];
+if (candidates.length) {
+  let selectedList;
+  try {
+    selectedList = await choosePackages(candidates, options.only);
+  } catch (error) {
+    console.error(error.message);
+    process.exit(1);
+  }
+  const selectedNames = new Set(selectedList);
+  workspaceToPublish = workspaceToPublish.map((wave) =>
+    wave.filter((item) => selectedNames.has(item.name)),
+  );
+  clientToPublish = clientToPublish.filter((item) =>
+    selectedNames.has(item.name),
+  );
+  if (options.only || input.isTTY) {
+    logSection("selected");
+    const selected = [...workspaceToPublish.flat(), ...clientToPublish];
+    if (selected.length) {
+      for (const item of selected) {
+        logLine(`${item.name}@${item.local}`);
+      }
+    } else {
+      logLine("ничего из выбора не помечено к публикации");
+    }
+    if (options.only) {
+      const requested = resolveSelection(options.only, allPackageNames());
+      const idle = requested.filter((name) => !selectedNames.has(name));
+      if (idle.length) {
+        logLine(`не требуют публикации: ${idle.join(", ")}`);
+      }
+    }
+    const pending = new Set(candidates.map((item) => item.name));
+    for (const item of selected) {
+      for (const dep of packageDeps[item.name] ?? []) {
+        if (pending.has(dep) && !selectedNames.has(dep)) {
+          logLine(`внимание: ${item.name} зависит от ещё не выбранного ${dep}`);
+        }
+      }
+    }
+  }
+}
 
 const willPublish =
   workspaceToPublish.some((wave) => wave.length > 0) ||
