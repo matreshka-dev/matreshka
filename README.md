@@ -20,21 +20,13 @@
 
 Точка входа — [`docs/README.md`](docs/README.md).
 
-**Быстрый маршрут для BFF-разработчика:**
+Разделы:
 
-1. [`docs/getting-started/overview.md`](docs/getting-started/overview.md)
-2. [`docs/getting-started/local-setup.md`](docs/getting-started/local-setup.md)
-3. [`docs/getting-started/first-app.md`](docs/getting-started/first-app.md)
-4. [`docs/getting-started/state-and-events.md`](docs/getting-started/state-and-events.md)
-5. [`docs/getting-started/next-steps.md`](docs/getting-started/next-steps.md)
-
-Дополнительно:
-
-- [`docs/guides/README.md`](docs/guides/README.md) — тематические руководства
-- [`docs/reference/README.md`](docs/reference/README.md) — справочники API
-- [`docs/architecture/README.md`](docs/architecture/README.md) — протокол и эксплуатация
-- [`docs/gateway/README.md`](docs/gateway/README.md) — gateway
-- [`docs/ai/agent-skills.md`](docs/ai/agent-skills.md) — agent skills для AI-ассистентов
+1. [Установка и настройка](docs/1-install/README.md) — starter, ручная установка, клиент, мобильные сборки, обновление, Agent Skills.
+2. [Основные понятия](docs/2-concepts/README.md) — клиент, страницы и компоненты, контексты, события, роутинг.
+3. [API и рецепты](docs/3-api/README.md) — справочники, рецепты, gateway.
+4. [Для опытных](docs/advanced/README.md) — тонкие сценарии.
+5. [Архитектура](docs/architecture/README.md) — протокол и внутреннее устройство, для тех, кто пишет саму matreshka.
 
 ## Команды
 

@@ -1,9 +1,9 @@
-# Advanced
+# Продвинутые темы
 
-Материалы **после** базовых guides и [state-and-events](../getting-started/state-and-events.md).
+Раздел для разработчиков, которые уже пишут приложения на matreshka. При первом знакомстве он не нужен: сначала прочитайте [Основные понятия](../2-concepts/README.md), особенно [Контекст](../2-concepts/context.md) и [Компоненты](../2-concepts/components.md).
 
-- [component-instance.md](component-instance.md) — `ComponentInstance`, target, команды одному инстансу
-- [context-destroy-scenarios.md](context-destroy-scenarios.md) — когда вызывать `destroy()`, entry / client / component-scoped контексты
-- [principles.md](principles.md) — приоритеты при решении любой задачи: локальные действия, длина сообщений, бандл против payload
+- [Component и ComponentInstance](component-instance.md) — один компонент в нескольких местах экрана, поле `target` и команды одному инстансу.
+- [Когда уничтожать контекст](context-destroy-scenarios.md) — когда вызывать `destroy()` и чем отличаются контексты страницы, сессии и компонента.
+- [Принципы решений](principles.md) — что важнее при выборе решения: локальные действия, размер сообщений, размер бандла.
 
-Протокол команд на wire — также [protocol.md](../architecture/protocol.md).
+Как устроены команды внутри протокола, описано в разделе для разработчиков самой matreshka — [Протокол](../architecture/protocol.md).

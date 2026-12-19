@@ -23,8 +23,8 @@ import { when } from "@matreshka/bff/core/conditions";
 ## Документация
 
 - [Документация Matreshka](https://github.com/matreshka-dev/matreshka/tree/main/docs/README.md)
-- [Getting started](https://github.com/matreshka-dev/matreshka/tree/main/docs/getting-started/overview.md)
-- [Первое приложение](https://github.com/matreshka-dev/matreshka/tree/main/docs/getting-started/first-app.md)
+- [Установка и настройка](https://github.com/matreshka-dev/matreshka/tree/main/docs/1-install/README.md)
+- [Первое приложение](https://github.com/matreshka-dev/matreshka/tree/main/docs/1-install/first-app.md)
 
 ## Лицензия
 

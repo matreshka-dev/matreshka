@@ -9,7 +9,7 @@ Matreshka — инструкции для агентов
 - protocols/gateway-bff-protocol/ — wire-контракт gateway ↔ BFF (@matreshka/gateway-bff-protocol).
 - shared/ — утилиты рантайма для BFF и клиента.
 - docs/ — документация проекта.
-- .cursor/skills/ — скиллы для агентов (platform-action — платформенные команды; component-action — imperative-команды BFF-компонентов на клиент; bff-architecture — структура файлов и папок в bff/).
+- .cursor/skills/ — скиллы для агентов (platform-action — платформенные команды; component-action — imperative-команды BFF-компонентов на клиент; bff-architecture — структура файлов и папок в bff/; docs-writing — структура и стиль документации в docs/).
 
 Работа с изменениями
 

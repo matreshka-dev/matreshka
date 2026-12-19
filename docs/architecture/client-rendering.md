@@ -1,24 +1,24 @@
 # Рендеринг, контексты и условия на клиенте
 
-Как Angular-клиент matreshka превращает `ServerComponentConfig` в UI: загрузка контекстов, проверка conditions, монтирование компонентов и реакция на изменения данных.
+Страница описывает, как Angular-клиент matreshka превращает `ServerComponentConfig` в интерфейс: загружает контексты, проверяет условия, монтирует компоненты и обновляет их при изменении данных.
 
-См. также [`../guides/conditions.md`](../guides/conditions.md) — синтаксис conditions в конфигах.
+Синтаксис условий в конфигах описан на странице [Условия](../2-concepts/conditions.md).
 
 ## Три слоя
 
-| Слой | Где в коде | Задача |
-| --- | --- | --- |
-| Данные | `ContextHubService` | хранит значения контекстов, запрашивает недостающие, шлёт `change$` |
-| Конфигурация | `ComponentHubService` | регистрирует конфиги, считает зависимости, управляет `ready$` |
-| Видимость | `ServerComponentsListComponent` | считает `display$`, решает, монтировать wrapper или нет |
+| Слой         | Где в коде                      | Задача                                                         |
+| ------------ | ------------------------------- | -------------------------------------------------------------- |
+| Данные       | `ContextHubService`             | Хранит значения контекстов, запрашивает недостающие, шлёт `change$` |
+| Конфигурация | `ComponentHubService`           | Регистрирует конфиги, считает зависимости, управляет `ready$`  |
+| Видимость    | `ServerComponentsListComponent` | Считает `display$` и решает, монтировать ли обёртку компонента |
 
-Клиент получает **дерево конфигов** и по мере работы — **значения контекстов**. Его job:
+Клиент получает дерево конфигов, а по ходу работы — значения контекстов. Его задача:
 
 1. понять, какие `contextId` нужны каждому конфигу;
-2. дождаться их в hub;
-3. проверить conditions видимости;
+2. дождаться, пока они появятся в хранилище;
+3. проверить условия видимости;
 4. смонтировать компонент;
-5. обновлять UI при последующих изменениях.
+5. обновлять интерфейс при следующих изменениях.
 
 ## Общая схема
 
@@ -37,53 +37,53 @@ display$ = conditionsMet(conditions)
 @if (ready$ && display$)  →  ServerComponentWrapper
 ```
 
-Компонент монтируется только когда **оба** ответа «да»:
+Компонент монтируется, только когда выполнены оба условия:
 
-- **ready$** — «все контексты из зависимостей конфига уже в hub?»
-- **display$** — «conditions видимости выполнены?»
+- `ready$` — все контексты, от которых зависит конфиг, уже загружены;
+- `display$` — условия видимости выполнены.
 
 ## ContextHubService
 
-In-memory хранилище контекстов на клиенте.
+Хранилище контекстов в памяти клиента.
 
-| API | Назначение |
-| --- | --- |
-| `init$(contextId)` | если контекста нет — запросить его; вернуть поток «контекст готов» |
-| `loaded(contextId)` | есть ли контекст в hub |
-| `value(ref)` | прочитать значение по пути `contextId.key.nested` |
-| `replacePlaceholders(str)` | подставить `@{contextId.path}` в строку |
-| `change$` | событие при каждом обновлении контекста |
+| API                        | Назначение                                                       |
+| -------------------------- | ---------------------------------------------------------------- |
+| `init$(contextId)`         | Запрашивает контекст, если его ещё нет, и возвращает поток «контекст готов» |
+| `loaded(contextId)`        | Проверяет, загружен ли контекст                                  |
+| `value(ref)`               | Читает значение по пути `contextId.key.nested`                   |
+| `replacePlaceholders(str)` | Подставляет значения `@{contextId.path}` в строку                |
+| `change$`                  | Событие при каждом изменении контекста                           |
 
-**init$** вызывается из `ready$`. Компонент не должен читать ref, пока соответствующий контекст не loaded.
+`init$` вызывается из `ready$`. Компонент не должен читать ссылку (`ref`), пока нужный контекст не загружен.
 
-**change$** — шина реактивности. На неё подписаны `ComponentHubService` (rerender, rules) и `ServerComponentsListComponent` (пересчёт `display$`).
+`change$` — основа реактивности. На него подписаны `ComponentHubService` (перерисовка и правила) и `ServerComponentsListComponent` (пересчёт `display$`).
 
-Если `value()` или `replacePlaceholders()` обращаются к ещё не loaded контексту — бросается `ContextNotLoadedError`. Вызывающий код (conditions, dependency matching) должен трактовать это как «данные пока недоступны», а не как фatal error.
+Если `value()` или `replacePlaceholders()` обращаются к незагруженному контексту, они бросают `ContextNotLoadedError`. Вызывающий код (проверка условий, поиск затронутых зависимостей) должен понимать это как «данных пока нет», а не как фатальную ошибку.
 
 ## ComponentHubService
 
 ### registerConfig
 
-При появлении конфига hub:
+Когда появляется конфиг, сервис:
 
-1. сохраняет `ServerComponentConfig` в entry;
+1. сохраняет `ServerComponentConfig` в своей записи;
 2. рекурсивно регистрирует вложенные конфиги;
-3. вызывает `updateResolvedConfig` — применяет rules, считает зависимости;
-4. запускает цикл **ready$**.
+3. вызывает `updateResolvedConfig`: применяет правила и считает зависимости;
+4. запускает цикл `ready$`.
 
 ### Зависимости от контекстов
 
 `calculateConfigContextDependencies` собирает все `contextId`, без которых конфиг не может работать:
 
-| Источник в конфиге | Зачем на клиенте |
-| --- | --- |
-| `properties` с ref | input/output читают и пишут значение |
-| плейсхолдеры `@{ctx.field}` в properties | текст, заголовки, динамические ключи |
-| `conditions` | проверка видимости в `display$` |
-| `rules[].conditions` | выбор overrides до рендера |
-| `@{…}` внутри condition ref | кросс-контекстный путь (см. ниже) |
+| Источник в конфиге                  | Зачем он нужен клиенту                              |
+| ----------------------------------- | --------------------------------------------------- |
+| `properties` со ссылкой             | Поля ввода и вывода читают и записывают значение    |
+| Плейсхолдеры `@{ctx.field}` в `properties` | Текст, заголовки, динамические ключи         |
+| `conditions`                        | Проверка видимости в `display$`                     |
+| `rules[].conditions`                | Выбор переопределений до рендеринга                 |
+| `@{…}` внутри ссылки в условии      | Путь через другой контекст (см. ниже)               |
 
-Строка ref может содержать плейсхолдер — фрагмент `@{otherContext.path}`, который резолвится в runtime:
+Строка ссылки может содержать плейсхолдер — фрагмент `@{otherContext.path}`, который подставляется во время работы:
 
 ```text
 userCtx.cart.items.@{shopCtx.offers.0.id}
@@ -93,72 +93,72 @@ userCtx.cart.items.@{shopCtx.offers.0.id}
   shopCtx → offers.0.id
 ```
 
-Разбор таких ref — `collectContextRefDependencies()`. Hub добавляет **каждый** контекст в deps, чтобы `ready$` дождался всех участников пути.
+Такие ссылки разбирает `collectContextRefDependencies()`. Сервис добавляет в зависимости каждый контекст из пути, чтобы `ready$` дождался их всех.
 
-Для properties с **вложенными** плейсхолдерами hub рекурсивно расширяет deps: значение поля в уже loaded контексте может оказаться строкой с новым `@{…}`.
+Для `properties` с вложенными плейсхолдерами зависимости расширяются рекурсивно: значение поля в уже загруженном контексте может оказаться строкой с новым `@{…}`.
 
 ### ready$
 
-Поток `Observable<true>`, shared между подписчиками одного конфига.
+Поток `Observable<true>`, общий для всех подписчиков одного конфига.
 
 Цикл `loadRequiredContextsForEntry`:
 
 ```text
-1. updateResolvedConfig() — актуальные rules и deps
-2. собрать contextId, которых ещё нет в hub
+1. updateResolvedConfig() — актуальные правила и зависимости
+2. собрать contextId, которых ещё нет в хранилище
 3. forkJoin(init$ для каждого) — параллельная загрузка
-4. если появились новые deps (вложенные плейсхолдеры) — повторить
-5. readyGeneration++, emit true
+4. если появились новые зависимости (вложенные плейсхолдеры) — повторить
+5. readyGeneration++, выдать true
 ```
 
-**Зачем per-config ready$:** у карточки в `forEach` и у заголовка страницы разные deps. Hub не ждёт «всю страницу» — только то, что нужно конкретному `config.id`.
+Поток `ready$` свой у каждого конфига, потому что у карточки внутри `forEach` и у заголовка страницы разные зависимости. Сервис не ждёт загрузки данных всей страницы, а только того, что нужно конкретному `config.id`.
 
-При **rerender** (новые deps после смены rules) hub шлёт `readyReload$` и запускает новый цикл, не пересоздавая поток — активные подписки в шаблоне не отваливаются.
+При перерисовке (смена правил дала новые зависимости) сервис шлёт `readyReload$` и запускает новый цикл, не пересоздавая поток. Подписки в шаблоне при этом не обрываются.
 
 ### conditionsMet
 
-Единая точка проверки conditions на клиенте. Используется в:
+Единственное место, где клиент проверяет условия. Используется:
 
-- `display$` — видимость компонента;
-- `getActiveRulesKey` — какие rule overrides применить;
-- interaction conditions — выполнять ли действие.
+- в `display$` — для видимости компонента;
+- в `getActiveRulesKey` — для выбора переопределений из правил;
+- в условиях взаимодействий — чтобы решить, выполнять ли действие.
 
-Логика — `evaluateConditions()` на клиенте (`client/src/app/utils/evaluate-conditions/`). Для каждого ref hub вызывает `conditionValue()`:
+Проверку выполняет `evaluateConditions()` (`client/src/app/utils/evaluate-conditions/`). Для каждой ссылки сервис вызывает `conditionValue()`:
 
-- контекст не loaded → `UNLOADED_CONTEXT_VALUE`;
-- ref с плейсхолдером, внутренний контекст не loaded → тоже `UNLOADED`;
-- `UNLOADED` → условие **false**, без throw.
+- контекст не загружен — возвращается `UNLOADED_CONTEXT_VALUE`;
+- в ссылке есть плейсхолдер, а его контекст не загружен — тоже `UNLOADED`;
+- при `UNLOADED` условие считается ложным, исключение не бросается.
 
-Несколько conditions в массиве — логическое **И**.
+Условия в массиве объединяются логическим «И».
 
 ### rules
 
-`rules` — conditions не для монтирования, а для **overrides** properties (другой текст, цвет, ref).
+`rules` — условия не для монтирования, а для переопределения `properties`: другого текста, цвета, ссылки.
 
-Hub применяет rules **внутри** цикла `ready$`:
+Правила применяются внутри цикла `ready$`:
 
 ```text
 conditionsMet(rule.conditions)  →  mergeOverride(properties)
-  → пересчёт deps  →  догрузка новых контекстов
+  → пересчёт зависимостей  →  догрузка новых контекстов
 ```
 
-Rule может добавить в конфиг новый плейсхолдер — тогда ready$-цикл не завершится, пока новый контекст не loaded.
+Если правило добавило в конфиг новый плейсхолдер, цикл `ready$` не завершится, пока не загрузится новый контекст.
 
-### change$ на стороне ComponentHub
+### Реакция ComponentHubService на change$
 
-Подписка в конструкторе `ComponentHubService`. На каждое событие hub для каждого entry решает:
+Подписка создаётся в конструкторе `ComponentHubService`. На каждое событие сервис решает для каждой записи:
 
-| Ситуация | Действие |
-| --- | --- |
-| изменилось поле из rule condition | `rerender$` → новый ready$-цикл + обновление config |
-| изменилось поле с `rerender: true` в deps | `requestRerender$` → markForCheck у instances |
-| конфиг frozen (forEach leave) | игнорировать |
+| Ситуация                                           | Действие                                                  |
+| -------------------------------------------------- | --------------------------------------------------------- |
+| Изменилось поле из условия правила                 | `rerender$`: новый цикл `ready$` и обновление конфига     |
+| Изменилось поле из зависимостей с `rerender: true` | `requestRerender$`: `markForCheck` у экземпляров          |
+| Конфиг заморожен (элемент уходит из `forEach`)     | Событие игнорируется                                      |
 
-Сопоставление «этот change затрагивает dep?» — `dependencyChanged()` через `contextChangeAffectsRefDependency()`. Та же модель плейсхолдеров, что и для `display$`. Если плейсхолдер не резолвится — fallback по статическому префиксу до `@{` (например `cart.items.`).
+Затрагивает ли изменение зависимость, определяет `dependencyChanged()` через `contextChangeAffectsRefDependency()`. Плейсхолдеры здесь разбираются так же, как в `display$`. Если плейсхолдер пока не подставляется, сравнивается статическая часть пути до `@{` (например, `cart.items.`).
 
 ## ServerComponentsListComponent
 
-Рендерит список конфигов через `@for`. Для каждого config — два потока.
+Выводит список конфигов через `@for`. Для каждого конфига есть два потока.
 
 ### display$
 
@@ -170,9 +170,9 @@ prepareConditions(config):
     .map(() => componentHub.conditionsMet(conditions))
 ```
 
-Фильтр change$ смотрит на **все** deps ref — включая контексты из `@{…}` (`contextChangeAffectsRef`).
+Фильтр по `change$` учитывает все контексты из ссылки, включая контексты из `@{…}` (`contextChangeAffectsRef`).
 
-`prepareDisplay` добавляет leave-анимацию: при переходе `true → false` компонент может ненадолго остаться в DOM до конца hide.
+`prepareDisplay` добавляет анимацию скрытия: при переходе `true → false` компонент может ненадолго остаться в DOM, пока анимация не закончится.
 
 ### Шаблон
 
@@ -182,65 +182,65 @@ prepareConditions(config):
 }
 ```
 
-Short-circuit в `&&`: **display$ подписывается только после truthy ready$**. Сначала данные, потом проверка видимости.
+Оператор `&&` вычисляется слева направо, поэтому на `display$` шаблон подписывается только после того, как `ready$` вернул `true`. Сначала загружаются данные, потом проверяется видимость.
 
-Компонент без conditions → `display$ = of(true)`.
+Если у компонента нет условий, `display$ = of(true)`.
 
-## Плейсхолдеры в ref: зачем и как
+## Плейсхолдеры в ссылках
 
-Кросс-контекстный путь на клиенте всегда строка с `@{…}`:
+Путь через другой контекст на клиенте всегда записывается строкой с `@{…}`:
 
 ```text
 userCtx.cart.items.@{shopCtx.offers.0.id}
 ```
 
-Три места, где клиент с этим работает:
+Клиент работает с ним в трёх местах:
 
-| Место | Поведение |
-| --- | --- |
-| `ready$` | оба contextId в deps |
-| `display$` | пересчёт при change$ в userCtx **или** shopCtx |
-| `dependencyChanged` | rerender без throw, если плейсхолдер ещё не резолвится |
+| Место               | Поведение                                                           |
+| ------------------- | ------------------------------------------------------------------- |
+| `ready$`            | Оба `contextId` попадают в зависимости                              |
+| `display$`          | Пересчитывается при `change$` в `userCtx` или в `shopCtx`           |
+| `dependencyChanged` | Перерисовка без исключения, даже если плейсхолдер ещё не подставляется |
 
 Утилиты: `collectContextRefDependencies`, `contextChangeAffectsRef`, `contextChangeAffectsRefDependency`.
 
-## Пример: карточка с условием «товар в корзине»
+## Пример: карточка «товар в корзине»
 
-Конфиг карточки приходит с condition ref `userCtx.cart.items.@{shopCtx.offers.0.id}`.
+Конфиг карточки приходит с условием по ссылке `userCtx.cart.items.@{shopCtx.offers.0.id}`.
 
 ```text
 registerConfig(card)
-  deps: userCtx, shopCtx
+  зависимости: userCtx, shopCtx
   ready$ → init$(userCtx), init$(shopCtx) → true
 
-шаблон: ready$ true → display$ подписался
+шаблон: ready$ = true → подписка на display$
   conditionsMet([defined(inCartRef)]) → false (корзина пуста)
-  wrapper не монтируется
+  обёртка не монтируется
 
 пользователь добавил товар
   change$ { contextId: userCtx, key: cart.items.7, … }
   display$ пересчитался → true
-  wrapper монтируется
+  обёртка монтируется
 ```
 
 ## Шпаргалка
 
-| Вопрос | Ответ |
-| --- | --- |
-| Когда wrapper монтируется? | `ready$ && display$` |
-| Что делает ready$? | Загружает все contextId из deps конфига |
-| Что делает display$? | `conditionsMet` для `config.conditions` |
-| Контекст не loaded? | condition = false; `conditionValue` не бросает |
-| Когда пересчитывается display$? | `change$` по релевантным ref (включая `@{…}`) |
-| Зачем rules-conditions? | Overrides + новые deps до emit ready$ |
-| Порядок ready$ и display$? | ready$ первым; display$ ждёт loaded deps |
+| Вопрос                                 | Ответ                                                       |
+| -------------------------------------- | ----------------------------------------------------------- |
+| Когда монтируется обёртка компонента?  | Когда `ready$ && display$`                                  |
+| Что делает `ready$`?                   | Загружает все `contextId` из зависимостей конфига           |
+| Что делает `display$`?                 | Вызывает `conditionsMet` для `config.conditions`            |
+| Что, если контекст не загружен?        | Условие ложно, `conditionValue` не бросает исключение       |
+| Когда пересчитывается `display$`?      | При `change$` по связанным ссылкам, включая `@{…}`          |
+| Зачем условия в `rules`?               | Переопределения и новые зависимости до выдачи `ready$`      |
+| Что раньше: `ready$` или `display$`?   | Сначала `ready$`, `display$` ждёт загрузки зависимостей     |
 
 ## Файлы
 
-| Механизм | Путь |
-| --- | --- |
-| ContextHub | `client/src/app/services/context-hub.service.ts` |
-| ComponentHub | `client/src/app/services/component-hub.service.ts` |
-| display$, шаблон | `client/src/app/components/server/server-components-list/` |
-| Плейсхолдеры в ref | `client/src/app/utils/collect-context-ref-dependencies.ts` |
-| evaluate conditions | `client/src/app/utils/evaluate-conditions/` |
+| Механизм              | Путь                                                         |
+| --------------------- | ------------------------------------------------------------ |
+| `ContextHubService`   | `client/src/app/services/context-hub.service.ts`             |
+| `ComponentHubService` | `client/src/app/services/component-hub.service.ts`           |
+| `display$`, шаблон    | `client/src/app/components/server/server-components-list/`   |
+| Плейсхолдеры в ссылках | `client/src/app/utils/collect-context-ref-dependencies.ts`  |
+| Проверка условий      | `client/src/app/utils/evaluate-conditions/`                  |
