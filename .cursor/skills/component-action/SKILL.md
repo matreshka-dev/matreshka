@@ -1,32 +1,34 @@
 ---
 name: component-action
 description: >-
-  Добавляет или меняет imperative-команды BFF-компонентов (map, stack, text-editor,
-  dialog close и т.д.): hot Observable, actionScope, ActionCompletedMessage.
-  Use when adding component command methods, PingableComponentCommandMessage,
-  dispatchComponentCommand, runComponentCommand on client.
+  Imperative-команды BFF-компонентов на клиент (map, stack, text-editor, dialog close и т. д.):
+  hot Observable, actionScope, ActionCompletedMessage. Применяй при добавлении или изменении
+  методов-команд компонентов, PingableComponentCommandMessage, dispatchComponentCommand,
+  runComponentCommand на клиенте.
 ---
 
-# Component-action (Matreshka)
+# Команды компонентов
 
-Публичные методы BFF-компонентов, которые **шлют команду на клиент** (`map.setCenter`, `stack.scrollTo`, `dialog.close`, команды text-editor, …), — **component-action**: hot **`Observable<void>`** на BFF и **обязательный ack** с клиента.
+Публичный метод BFF-компонента, который шлёт команду на клиент (`map.setCenter`, `stack.scrollTo`, `dialog.close`, команды text-editor), возвращает hot `Observable<void>`, а клиент обязан подтвердить результат. Так BFF узнаёт, что команда действительно выполнена, а не просто отправлена.
 
-Не путать с **reliable sync** (`ForEachSyncComponentsMessage`, `NestedItemsSyncMessage`) — это синхронизация состояния без component-action ack.
+От этого отличается reliable sync (`ForEachSyncComponentsMessage`, `NestedItemsSyncMessage`): это синхронизация состояния, и ack по component-action к ней не добавляется.
 
-Подробнее: `docs/architecture/component-actions.md`, instance id — `docs/advanced/component-instance.md`, API компонентов — `docs/reference/components-list.md`. Общий terminal ack — см. `.cursor/skills/platform-action/SKILL.md` (`ActionCompletedMessage`).
+Подробнее: `docs/architecture/component-actions.md`, instance id — `docs/advanced/component-instance.md`, API компонентов — `docs/reference/components-list.md`. Общий terminal ack (`ActionCompletedMessage`) описан в скилле `platform-action`.
 
-## Базовый контракт
+## Как устроен обмен
 
-1. **BFF** — метод компонента → **`Observable<void>`** (hot); отправка при вызове, не при подписке.
-2. **Wire (BFF→client)** — `PingableComponentCommandMessage` (`payload` extends **`ComponentCommandActionPayload`**):
-   - **`target`** — instance id (адресация + RTT ping);
-   - **`payload.actionScope`** — `component-action-<uuid>` (correlation для ack); **обязателен**.
-3. **Wire (client→BFF)** — terminal с **`target === actionScope`**:
-   - успех без payload — `ActionCompletedMessage` (`action-completed`);
-   - ошибка — `ErrorMessage` с `payload.message`.
-4. **Protocol** — payload extends `ComponentCommandActionPayload` (compile-time); схема + `createXxxMessage` в `@matreshka/client-bff-protocol`; на клиенте/BFF — `isType(BffToClientType.X)` / `isPingableComponentCommandMessage`.
+Метод возвращает `Observable<void>`, и отправка происходит при вызове, не при подписке.
 
-### BFF: dispatch из класса Component
+BFF → клиент идёт `PingableComponentCommandMessage`, payload которого расширяет `ComponentCommandActionPayload`. В нём два адреса с разными ролями:
+
+- `target` — instance id компонента: куда доставить команду и по чему мерить RTT ping;
+- `payload.actionScope` — `component-action-<uuid>`, обязательный: по нему связывается ack.
+
+Клиент → BFF отвечает terminal-сообщением с `target === actionScope`: `ActionCompletedMessage` (`action-completed`) при успехе или `ErrorMessage` с `payload.message` при ошибке. Instance id для ack использовать нельзя, только `actionScope`.
+
+В `@matreshka/client-bff-protocol` добавляется схема и `createXxxMessage`; payload обязан расширять `ComponentCommandActionPayload` (проверяется на этапе компиляции). Сообщения распознаются через `isType(BffToClientType.X)` / `isPingableComponentCommandMessage`.
+
+### BFF
 
 ```ts
 setCenter(center: MapSetCenterPayload, instances?: ComponentInstance[]) {
@@ -38,11 +40,9 @@ setCenter(center: MapSetCenterPayload, instances?: ComponentInstance[]) {
 }
 ```
 
-- Без `instances` — все `this.instances` с `client`; с `instances` — только переданные.
-- Несколько instances → `forkJoin` observables.
-- Нет подключённых clients → `of(undefined)` (сразу complete).
+Без `instances` команда уходит на все `this.instances` с `client`, с `instances` — только на переданные. Если instances несколько, их observables объединяются через `forkJoin`. Если подключённых clients нет, возвращается `of(undefined)`, то есть Observable сразу завершается.
 
-Файлы: `bff/components/base/component/component.ts` (`dispatchComponentCommand`), `bff/components/utils/targeted-client-component-action/targeted-client-component-action.ts`, общая логика ack — `bff/core/utils/targeted-client-action.ts`.
+Файлы: `bff/components/base/component/component.ts` (`dispatchComponentCommand`), `bff/components/utils/targeted-client-component-action/targeted-client-component-action.ts`; общая логика ack — `bff/core/utils/targeted-client-action.ts`.
 
 ### Client
 
@@ -56,32 +56,26 @@ this.componentCommandMessages$.subscribe((message) => {
 });
 ```
 
-- `runComponentCommand` — `ServerComponent`, внутри `runTargetedAction(postman, message.actionScope, action)`.
-- Утилиты: `client/src/app/utils/targeted-action.ts`.
-- **Завершение action** = момент, когда UI/API реально отработали (не раньше):
-  - async — `await` в action (`camera.switchToCamera`);
-  - smooth scroll — `waitForElementScrollEnd`;
-  - dialog/popover close — после `destroyed$` (`waitForPopupDestroyed`).
+`runComponentCommand` есть в `ServerComponent`; внутри он вызывает `runTargetedAction(postman, message.actionScope, action)` (утилиты в `client/src/app/utils/targeted-action.ts`). Входящие фильтрует `componentCommandMessages$` — по `target` / `componentIdMatchesInstance`.
 
-Фильтр входящих: `componentCommandMessages$` (по `target` / `componentIdMatchesInstance`).
+Подтверждать нужно в момент, когда UI или API действительно отработали, не раньше:
 
-## Чеклист новой команды
+- для async-действия — `await` внутри action (`camera.switchToCamera`);
+- для smooth scroll — `waitForElementScrollEnd`;
+- для закрытия dialog/popover — после `destroyed$` (`waitForPopupDestroyed`).
 
-- [ ] `protocols/client-bff-protocol/messages/bff-to-client/components/...`: тип + `createXxxMessage` через `pingable()`, payload с `ComponentCommandActionPayload`; enum + union. Без zod-схемы.
-- [ ] `bff/components/*.ts`: публичный метод → `return this.dispatchComponentCommand(...)`, не `broadcast` / `outcomingMessage$.next` без Observable.
-- [ ] `client/.../server/**/*.component.ts`: ветка в `componentCommandMessages$` + `runComponentCommand`.
-- [ ] `docs/reference/components-list.md` (+ `component-actions.md` при новой семантике завершения).
-- [ ] Формат/линт затронутых пакетов (`AGENTS.md`).
+## Чего не делать
 
-## Антипаттерны
+Публичный метод команды не должен быть void или `return this` без `Observable`. Не отправляй pingable-команду из публичного API через `broadcast()` или прямой `outcomingMessage$.next`. И не добавляй component-action ack к sync-сообщениям `ReliableComponentCommandMessage`, если об этом не просили.
 
-- Void / `return this` без `Observable` для imperative-команды на клиент.
-- `broadcast()` или прямой `outcomingMessage$.next` для pingable-команды из публичного API.
-- Использовать `target` instance id как correlation ack (ack только по **`actionScope`**).
-- Клиент выполнил команду, но не отправил `ActionCompletedMessage` / `ErrorMessage`.
-- Добавлять component-action ack к `ReliableComponentCommandMessage` sync без явного запроса.
+## Что обновить при добавлении команды
 
-## Связь с platform-action
+- `protocols/client-bff-protocol/messages/bff-to-client/components/...`: тип и `createXxxMessage` через `pingable()`, payload с `ComponentCommandActionPayload`, член enum и union. Zod-схема не нужна.
+- `bff/components/*.ts`: публичный метод с `return this.dispatchComponentCommand(...)`.
+- `client/.../server/**/*.component.ts`: ветка в `componentCommandMessages$` с `runComponentCommand`.
+- Документация: `docs/reference/components-list.md` (и `component-actions.md`, если у завершения новая семантика).
+
+## Сравнение с platform-action
 
 |                   | Platform                            | Component                                                    |
 | ----------------- | ----------------------------------- | ------------------------------------------------------------ |
