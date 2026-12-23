@@ -42,7 +42,10 @@ import {
   applyStoredColorSchemePreference,
   getStoredPrefersColorScheme,
 } from '../../../utils/apply-color-scheme-preference';
-import { registerColors } from '../../../utils/register-colors';
+import {
+  registerColors,
+  registerDefaultColors,
+} from '../../../utils/register-colors';
 import { stringIsExternalUrl } from '../../../utils/string-is-external-url';
 import { syncConfigColorsToElement } from '../../../utils/sync-config-colors-to-element';
 import {
@@ -145,6 +148,7 @@ export abstract class Platform {
           this.window.location.reload();
         }
         registerColors(payload.settings.colors.registry);
+        registerDefaultColors(payload.settings.colors.default);
         syncConfigColorsToElement(
           this.document,
           this.document.documentElement,

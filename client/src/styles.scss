@@ -15,6 +15,17 @@ body {
   --line-height: calc(1em * 1.5);
   --flex-direction: column;
 }
+/*
+Фон canvas под страницей. Во время view transition old(root) растворяется до
+opacity: 0, и сквозь ::view-transition виден фон документа. Без него в тёмной
+теме мелькает белый.
+Переменную выставляет RouterComponent для страницы с surface: true. Отдельная
+переменная, а не роль --background-color: html — общий предок всех оверлеев
+(включая app-level), и роль на html протекла бы в оверлеи без своих colors.
+*/
+html {
+  background-color: var(--page-background-color, transparent);
+}
 * {
   color: var(--text-color);
   ::placeholder {

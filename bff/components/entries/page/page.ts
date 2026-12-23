@@ -77,6 +77,22 @@ export abstract class Page<
   }
 
   /**
+   * Фон поверхности страницы, как у `stack({ surface: true })`.
+   *
+   * Если `true`, клиент рисует фон на корне страницы и дополнительно
+   * выставляет цвет роли ColorRole.Background как фон документа
+   * (`html`) — только для canvas под view transition, отдельной CSS-переменной,
+   * чтобы не утекать в оверлеи внутри `html`. Цвет берётся из
+   * `ColorRole.Background` в {@link colors}, а если страница его не задала —
+   * из настроек handshake (`colors.default`).
+   *
+   * По умолчанию `false`, как `surface` у `stack`.
+   */
+  protected surface(): boolean {
+    return false;
+  }
+
+  /**
    * Обработчики прокрутки корня страницы (`window`), с троттлингом на клиенте.
    * Переопредели в наследнике для дозагрузки списков и т.п.
    */
@@ -110,6 +126,7 @@ export abstract class Page<
       title: this.title(),
       content: this.content(),
       overlays: this.overlays(),
+      surface: this.surface() || undefined,
     };
   }
 

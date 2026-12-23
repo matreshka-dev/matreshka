@@ -21,6 +21,7 @@ describe('PageComponent', () => {
   let contextHub: ContextHubService;
   let postman: TestPostmanService;
   let title: Title;
+  let componentHub: ComponentHubService;
   const configId = 'page-title-test';
 
   async function initContext(
@@ -62,6 +63,7 @@ describe('PageComponent', () => {
     contextHub = TestBed.inject(ContextHubService);
     postman = TestBed.inject(PostmanService) as unknown as TestPostmanService;
     title = TestBed.inject(Title);
+    componentHub = TestBed.inject(ComponentHubService);
 
     const config: PageConfig = {
       id: configId,
@@ -73,11 +75,38 @@ describe('PageComponent', () => {
       },
     };
 
-    TestBed.inject(ComponentHubService).registerConfig(config);
+    componentHub.registerConfig(config);
 
     fixture = TestBed.createComponent(PageComponent);
     fixture.componentRef.setInput('id', configId);
     fixture.detectChanges();
+  });
+
+  it('вешает класс surface только при properties.surface === true', () => {
+    expect(
+      (fixture.nativeElement as HTMLElement).classList.contains('surface'),
+    ).toBe(false);
+
+    const surfaceConfigId = 'page-surface-test';
+    componentHub.registerConfig({
+      id: surfaceConfigId,
+      class: ServerComponentClass.Page,
+      properties: {
+        title: 'Surface',
+        content: [],
+        overlays: [],
+        surface: true,
+      },
+    });
+    const surfaceFixture = TestBed.createComponent(PageComponent);
+    surfaceFixture.componentRef.setInput('id', surfaceConfigId);
+    surfaceFixture.detectChanges();
+
+    expect(
+      (surfaceFixture.nativeElement as HTMLElement).classList.contains(
+        'surface',
+      ),
+    ).toBe(true);
   });
 
   it('обновляет document title при изменении контекста в плейсхолдере', async () => {

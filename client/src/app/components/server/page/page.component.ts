@@ -27,13 +27,22 @@ import { readWindowVerticalScrollPayload } from '../utils/subscribe-throttled-sc
   styleUrl: './page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { class: 'page stack surface' },
+  // `.surface` — как у стека: включает фон поверхности страницы (и фон
+  // документа для view transition). Без флага корень страницы прозрачен.
+  host: {
+    class: 'page stack',
+    '[class.surface]': 'surface',
+  },
 })
 export class PageComponent
   extends EntryServerComponent<PageConfig>
   implements OnInit
 {
   title = inject(Title);
+
+  get surface(): boolean {
+    return this._configSignal()?.properties.surface === true;
+  }
 
   constructor() {
     super();

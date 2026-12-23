@@ -8,6 +8,14 @@ import type {
 export interface PageConfigProperties extends EntryServerComponentProperties {
   title: string;
   content: ServerComponentConfig[];
+  /**
+   * Страница рисует фон поверхности (`surface()` у Page).
+   *
+   * Клиент дополнительно подкладывает цвет роли `Background` под view
+   * transition как фон документа (`html`), чтобы между снимками root не был
+   * виден пустой canvas.
+   */
+  surface?: boolean;
 }
 
 export type PageConfig = Omit<

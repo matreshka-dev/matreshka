@@ -2,7 +2,11 @@ import { ColorRole } from '@matreshka/client-bff-protocol/enums/color-role';
 import { ColorTokenMaskType } from '@matreshka/client-bff-protocol/enums/color-token-mask-type';
 import { TimingFunction } from '@matreshka/client-bff-protocol/enums/timing-function';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { registerColorRole, registerColors } from './register-colors';
+import {
+  registerColorRole,
+  registerColors,
+  registerPageBackground,
+} from './register-colors';
 
 describe('registerColorRole', () => {
   beforeEach(() => {
@@ -157,5 +161,31 @@ describe('registerColorRole', () => {
     expect(css).toContain(
       '--background-color-mask-image: linear-gradient(180deg, black 70%, transparent 100%)',
     );
+  });
+
+  it('регистрирует фон документа только как --page-background-color на html', () => {
+    registerColors({
+      'page-bg-scheme': {
+        light: { default: '#ffffff' },
+        dark: { default: '#101010' },
+      },
+    });
+
+    registerPageBackground(document, 'page-bg-scheme');
+
+    const css = Array.from(document.head.querySelectorAll('style'))
+      .map((style) => style.innerHTML)
+      .join('\n');
+
+    expect(css).toContain('html.page-background-page-bg-scheme');
+    expect(css).toContain(
+      'html[data-color-scheme="dark"].page-background-page-bg-scheme',
+    );
+    expect(css).toContain(
+      'html[data-color-scheme="light"].page-background-page-bg-scheme',
+    );
+    expect(css).toContain('--page-background-color: #ffffff');
+    expect(css).toContain('--page-background-color: #101010');
+    expect(css).not.toContain('--background-color:');
   });
 });
