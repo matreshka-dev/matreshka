@@ -1,6 +1,6 @@
+import { assertSafeDottedPath } from "@matreshka/shared/utils/assert-safe-dotted-path";
 import { describe, expect, it } from "vitest";
 import { assertNonOverlappingContextPaths } from "./assert-non-overlapping-context-paths";
-import { assertSafeDottedPath } from "./assert-safe-dotted-path";
 
 describe("assertSafeDottedPath", () => {
   it("отклоняет опасные сегменты пути", () => {

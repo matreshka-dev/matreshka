@@ -23,6 +23,30 @@ describe("parseContextPath", () => {
 });
 
 describe("setObjectProperty", () => {
+  it.each([
+    "",
+    ".a",
+    "a..b",
+    "a.",
+    "__proto__",
+    "a.constructor.b",
+    "a.b.prototype",
+  ])("отклоняет путь '%s' до создания промежуточных объектов", (path) => {
+    const target = {};
+    expect(() => setObjectProperty(target, path, 1)).toThrow(
+      /Invalid context path/,
+    );
+    expect(target).toStrictEqual({});
+  });
+
+  it("создаёт собственную ветку вместо изменения унаследованной", () => {
+    const parent = { settings: { theme: "light" } };
+    const target = Object.create(parent) as typeof parent;
+    setObjectProperty(target, "settings.theme", "dark");
+    expect(target.settings.theme).toBe("dark");
+    expect(parent.settings.theme).toBe("light");
+  });
+
   it("создаёт вложенный объект и записывает значение", () => {
     const target: Record<string, unknown> = {};
     setObjectProperty(target, "cart.total", 10);

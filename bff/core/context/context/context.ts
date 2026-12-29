@@ -9,6 +9,7 @@ import {
   isType,
 } from "@matreshka/client-bff-protocol/messages/message";
 import { JsonObject } from "@matreshka/client-bff-protocol/types/json";
+import { assertSafeDottedPath } from "@matreshka/shared/utils/assert-safe-dotted-path";
 import { fetchFromObject } from "@matreshka/shared/utils/fetch-from-object";
 import { setObjectProperty } from "@matreshka/shared/utils/set-object-property";
 import {
@@ -27,7 +28,6 @@ import type { Client } from "../../session/client";
 import { currentClient } from "../../session/client-context";
 import { ContextUpdateDelivery } from "../../types/context-update-delivery";
 import { assertNonOverlappingContextPaths } from "../../utils/assert-non-overlapping-context-paths";
-import { assertSafeDottedPath } from "../../utils/assert-safe-dotted-path";
 import { replaceContextKeys } from "../../utils/replace-context-keys";
 import { assertClientUpdateSchemaSupported } from "../assert-client-update-schema";
 import { ContextRef } from "../context-ref";
@@ -441,6 +441,8 @@ export class Context<
       Object.prototype.hasOwnProperty.call(patch, path),
     );
     assertNonOverlappingContextPaths(paths);
+    // setObjectProperty проверяет только один путь. Здесь отклоняем весь patch
+    // до первой записи, даже если недопустимый путь идёт последним.
     for (const path of paths) {
       assertSafeDottedPath(path);
     }

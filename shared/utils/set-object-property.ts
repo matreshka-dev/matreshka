@@ -1,4 +1,5 @@
 import { Paths, PathValue } from "ts-essentials";
+import { assertSafeDottedPath } from "./assert-safe-dotted-path";
 
 /**
  * Записывает значение по dotted-пути, создавая промежуточные объекты и массивы.
@@ -16,27 +17,25 @@ export function setObjectProperty(
   value: unknown,
 ): void;
 export function setObjectProperty(object: object, key: string, value: unknown) {
-  const path = key.split(".");
-  let target: Record<string, any> = object as Record<string, any>;
-  path.forEach((part, index) => {
-    if (index < path.length - 1) {
-      // Последний элемент участвует в вычислениях, но не в формировании
-      if (target[part] === undefined) {
-        if (/^[0-9]*$/.test(path[index + 1])) {
-          // Если следующий элемент число, значит нужно создать массив
-          target[part] = [];
-        } else {
-          // Иначе объект
-          target[part] = {};
-        }
-      }
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-      target = target[part];
+  // Утилита доступна и вне BFF: проверяем весь путь до создания первой ветки.
+  const path = assertSafeDottedPath(key);
+  let target = object as Record<string, unknown>;
+  for (let index = 0; index < path.length - 1; index++) {
+    const part = path[index];
+    // Даже под разрешённым именем может быть унаследованный объект,
+    // общий для нескольких экземпляров. Не записываем в него.
+    let next = Object.prototype.hasOwnProperty.call(target, part)
+      ? target[part]
+      : undefined;
+    if (next === undefined) {
+      next = /^\d+$/.test(path[index + 1]) ? [] : {};
+      target[part] = next;
     }
-  });
-  target[path[path.length - 1]] = value;
-  if (typeof value === "undefined" && Array.isArray(target)) {
-    // На случай если элемент массива становится undefined, нужно его удалить из массива
-    target.splice(parseInt(path[path.length - 1]), 1);
+    target = next as Record<string, unknown>;
+  }
+  const last = path[path.length - 1];
+  target[last] = value;
+  if (value === undefined && Array.isArray(target)) {
+    target.splice(parseInt(last), 1);
   }
 }

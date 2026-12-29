@@ -21,6 +21,10 @@ import { HandshakeMessage } from "@matreshka/client-bff-protocol/messages/bff-to
 
 Subpath-импорты утилит: `@matreshka/shared/utils/...`. Типы и сообщения протокола — только через `@matreshka/client-bff-protocol/...`.
 
+## Запись по пути
+
+`setObjectProperty` проверяет весь путь до записи. Пустой путь, пустые сегменты и сегменты `__proto__`, `constructor`, `prototype` вызывают исключение. При обходе пути учитываются только собственные свойства. Запись выполняется обычным присваиванием, поэтому у объектов с нестандартным прототипом могут сработать унаследованные сеттеры.
+
 ## Документация
 
 - [Документация Matreshka](https://github.com/matreshka-dev/matreshka/tree/main/docs/README.md)

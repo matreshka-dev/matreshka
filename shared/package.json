@@ -1,6 +1,6 @@
 {
   "name": "@matreshka/shared",
-  "version": "0.26.0",
+  "version": "0.26.1",
   "description": "Shared runtime utilities for Matreshka BFF and client",
   "main": "./dist/cjs/index.js",
   "module": "./dist/esm/index.js",

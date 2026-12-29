@@ -1,6 +1,6 @@
+import { assertSafeDottedPath } from "@matreshka/shared/utils/assert-safe-dotted-path";
 import { z } from "zod";
 import { assertNonOverlappingContextPaths } from "../../utils/assert-non-overlapping-context-paths";
-import { assertSafeDottedPath } from "../../utils/assert-safe-dotted-path";
 import { zodDeepPick } from "../../utils/deep-pick";
 
 export type ClientValueChange = { key: string; value: unknown };
@@ -30,6 +30,7 @@ export async function parseClientChange(
   key: string,
   value: unknown,
 ): Promise<unknown> {
+  // Проверка безопасности пути (prototype pollution) и корректности dotted-пути. Без нее с клиента можно прислать `__proto__.x` и сломать сервер.
   assertSafeDottedPath(key);
 
   if (!schema) {
